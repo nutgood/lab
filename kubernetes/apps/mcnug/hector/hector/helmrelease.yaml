@@ -15,6 +15,8 @@ spec:
     name: hector
   values:
     publicUrl: https://hector.${TAILNET}
+    providers:
+      existingSecret: hector-providers
     trustedProxies:
       - 10.42.0.0/16
     ingress:
