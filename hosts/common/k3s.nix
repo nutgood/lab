@@ -113,10 +113,8 @@ in
           relay.enabled = true;
           ui.enabled = true;
         };
-        cni = {
-          binPath = "/var/lib/rancher/k3s/data/cni";
-          confPath = "/var/lib/rancher/k3s/agent/etc/cni/net.d";
-        };
+        # with flannel disabled k3s leaves containerd on its default
+        # /opt/cni/bin + /etc/cni/net.d, which are also cilium's defaults
       };
     };
 
