@@ -1,0 +1,16 @@
+# hector CI pushes <version>-main.<run> for every green main build, with images
+# from the same commit; this follows the newest one
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: hector
+  namespace: hector
+spec:
+  interval: 5m
+  url: oci://ghcr.io/nutgood/hector/charts/hector
+  ref:
+    semver: ">=0.0.0-0"
+    semverFilter: ".*-main\\.\\d+$"
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: copy
