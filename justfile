@@ -1,6 +1,8 @@
 set positional-arguments
 
 key := env("LAB_SSH_KEY", env("HOME") / ".ssh/key_nuggets")
+# nixos-rebuild puts ssh control sockets in TMPDIR; nix develop on macOS makes it too long
+export TMPDIR := "/tmp"
 export NIX_SSHOPTS := "-o IdentitiesOnly=yes -o IdentityAgent=none -i " + key
 
 default:
