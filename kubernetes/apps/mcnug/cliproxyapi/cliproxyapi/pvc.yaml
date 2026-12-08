@@ -1,0 +1,12 @@
+# config.yaml, OAuth credentials (auths/), kv.db and the management panel
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: cliproxyapi-data
+  namespace: cliproxyapi
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: ceph-block
+  resources:
+    requests:
+      storage: 2Gi

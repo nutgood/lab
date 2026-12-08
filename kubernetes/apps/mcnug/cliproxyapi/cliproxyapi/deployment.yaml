@@ -1,0 +1,83 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cliproxyapi
+  namespace: cliproxyapi
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate # RWO volume
+  selector:
+    matchLabels:
+      app: cliproxyapi
+  template:
+    metadata:
+      labels:
+        app: cliproxyapi
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        # The app rewrites its own config (management panel, server-id), so it
+        # lives on the PVC. The secret only seeds it on first boot; edit it
+        # afterwards in the panel, or delete /data/config.yaml to re-seed.
+        - name: seed-config
+          image: &image eceasy/cli-proxy-api:v8.1.18@sha256:070b9b60b93edfb691a80b00335fda5822afd08e99cff5c26bdc36640d745f41
+          command: [sh, -c, "mkdir -p /data/auths && { [ -e /data/config.yaml ] || cp /seed/config.yaml /data/config.yaml; }"]
+          securityContext: &containerSecurity
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - { name: data, mountPath: /data }
+            - { name: seed, mountPath: /seed, readOnly: true }
+      containers:
+        - name: cliproxyapi
+          image: *image
+          command: [/CLIProxyAPI/CLIProxyAPI, -config, /data/config.yaml]
+          env:
+            - name: TZ
+              value: UTC
+            - name: WRITABLE_PATH
+              value: /data
+            # enables the management API and panel (/management.html) remotely
+            - name: MANAGEMENT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: cliproxyapi
+                  key: MANAGEMENT_PASSWORD
+          ports:
+            - name: http
+              containerPort: 8317
+          readinessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 1Gi
+          securityContext: *containerSecurity
+          volumeMounts:
+            - { name: data, mountPath: /data }
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: cliproxyapi-data
+        - name: seed
+          secret:
+            secretName: cliproxyapi
+            items:
+              - { key: config.yaml, path: config.yaml }
