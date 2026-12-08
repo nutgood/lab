@@ -23,8 +23,9 @@ let
   };
 in
 {
-  sops.secrets.k3s_token = { };
-  sops.secrets.flux_age_key = { };
+  sops.secrets = lib.genAttrs [ "k3s_token" "flux_age_key" ] (_: {
+    sopsFile = ../../../secrets/k3s.yaml;
+  });
 
   # Flux decryption key, rendered straight into k3s's auto-deploy dir.
   sops.templates."flux-sops-age.yaml" = {

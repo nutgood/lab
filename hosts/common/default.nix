@@ -8,13 +8,10 @@
   imports = [
     (modulesPath + "/installer/scan/not-detected.nix")
     ./disko.nix
-    ./network.nix
     ./sops.nix
     ./tailscale.nix
-    ./k3s.nix
   ];
 
-  # Minisforum MS-01 (Intel 12th/13th gen, X710 + i226)
   boot.initrd.availableKernelModules = [
     "nvme"
     "xhci_pci"
@@ -23,8 +20,6 @@
     "usb_storage"
     "sd_mod"
   ];
-  boot.kernelModules = [ "kvm-intel" ];
-  hardware.cpu.intel.updateMicrocode = true;
   hardware.enableRedistributableFirmware = true;
   nixpkgs.hostPlatform = "x86_64-linux";
 
@@ -44,11 +39,12 @@
       KbdInteractiveAuthentication = false;
       PermitRootLogin = "prohibit-password";
     };
-    # Pre-generated host key (secrets/hosts/<host>.yaml), injected by nixos-anywhere.
+    # Pre-generated P-384 host key (secrets/hosts/<host>.yaml), injected by nixos-anywhere.
     hostKeys = [
       {
-        path = "/etc/ssh/ssh_host_ed25519_key";
-        type = "ed25519";
+        path = "/etc/ssh/ssh_host_ecdsa_key";
+        type = "ecdsa";
+        bits = 384;
       }
     ];
   };

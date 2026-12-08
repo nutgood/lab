@@ -1,8 +1,14 @@
+# Each host decrypts with its own age key (secrets/hosts/<host>.yaml), installed
+# by nixos-anywhere. The SSH host keys are P-384, which age can't use.
 { ... }:
 {
   sops = {
     defaultSopsFile = ../../secrets/common.yaml;
-    age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
+    age = {
+      keyFile = "/var/lib/sops-nix/key.txt";
+      sshKeyPaths = [ ];
+      generateKey = false;
+    };
     gnupg.sshKeyPaths = [ ];
   };
 }

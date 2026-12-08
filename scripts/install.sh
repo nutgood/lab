@@ -10,17 +10,18 @@ wipe_ceph=${2:-}
 cd "$(dirname "$0")/.."
 
 ip=$(nix eval --raw ".#inventory.hosts.${host}.mgmtIp")
-ceph_disk=$(nix eval --raw ".#inventory.hosts.${host}.cephDisk")
 os_disk=$(nix eval --raw ".#inventory.hosts.${host}.osDisk")
-key=${LAB_SSH_KEY:-$HOME/.ssh/key_nuggets}
+key=${LAB_SSH_KEY:-$HOME/.ssh/key_nuggets_p384}
 ssh_opts=(-o IdentitiesOnly=yes -o IdentityAgent=none -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -i "$key")
 
 extra=$(mktemp -d)
 trap 'rm -rf "$extra"' EXIT
 install -d -m 755 "$extra/etc/ssh"
-sops decrypt --extract '["ssh_host_ed25519_key"]' "secrets/hosts/${host}.yaml" >"$extra/etc/ssh/ssh_host_ed25519_key"
-chmod 600 "$extra/etc/ssh/ssh_host_ed25519_key"
-cp "keys/${host}.pub" "$extra/etc/ssh/ssh_host_ed25519_key.pub"
+install -d -m 700 "$extra/var/lib/sops-nix"
+sops decrypt --extract '["ssh_host_ecdsa_key"]' "secrets/hosts/${host}.yaml" >"$extra/etc/ssh/ssh_host_ecdsa_key"
+sops decrypt --extract '["age_key"]' "secrets/hosts/${host}.yaml" >"$extra/var/lib/sops-nix/key.txt"
+chmod 600 "$extra/etc/ssh/ssh_host_ecdsa_key" "$extra/var/lib/sops-nix/key.txt"
+cp "keys/${host}.pub" "$extra/etc/ssh/ssh_host_ecdsa_key.pub"
 
 na=(nixos-anywhere --flake ".#${host}" --target-host "root@${ip}" --build-on remote -i "$key"
   --ssh-option IdentitiesOnly=yes --ssh-option IdentityAgent=none)
@@ -41,6 +42,7 @@ echo ">> zapping ${os_disk}"
 zap "$os_disk"
 
 if [[ $wipe_ceph == --wipe-ceph ]]; then
+  ceph_disk=$(nix eval --raw ".#inventory.hosts.${host}.cephDisk")
   echo ">> zapping ${ceph_disk}"
   zap "$ceph_disk"
 fi

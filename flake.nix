@@ -41,6 +41,7 @@
             disko.nixosModules.disko
             sops-nix.nixosModules.sops
             ./hosts/common
+            ./hosts/roles/${host.role}
             ./hosts/${name}
             { networking.hostName = name; }
           ];
@@ -64,7 +65,6 @@
               nixos-anywhere
               nixos-rebuild-ng
               sops
-              ssh-to-age
             ];
             shellHook = ''
               export SOPS_AGE_KEY_FILE=''${SOPS_AGE_KEY_FILE:-$HOME/.config/sops/age/keys.txt}

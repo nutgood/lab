@@ -8,6 +8,15 @@
     };
     # 2.5G port: management / ssh / nixos-anywhere
     mgmt.prefixLength = 24;
+    # home LAN (mcnug-4 + Home Assistant)
+    lan = {
+      prefixLength = 24;
+      gateway = "10.0.0.1";
+      nameservers = [
+        "10.0.0.1"
+        "1.1.1.1"
+      ];
+    };
     nameservers = [
       "10.5.0.1"
       "1.1.1.1"
@@ -23,6 +32,7 @@
 
   hosts = {
     mcnug-1 = {
+      role = "k3s";
       clusterIp = "10.5.0.11";
       mgmtIp = "10.90.0.11";
       mgmtMac = "58:47:ca:7d:9a:52";
@@ -31,6 +41,7 @@
       cephDisk = "/dev/disk/by-id/nvme-Samsung_SSD_990_PRO_2TB_S7L9NJ0Y320889W";
     };
     mcnug-2 = {
+      role = "k3s";
       clusterIp = "10.5.0.12";
       mgmtIp = "10.90.0.12";
       mgmtMac = "58:47:ca:7c:85:c3";
@@ -39,12 +50,22 @@
       cephDisk = "/dev/disk/by-id/nvme-Samsung_SSD_990_PRO_2TB_S7L9NJ0Y103913A";
     };
     mcnug-3 = {
+      role = "k3s";
       clusterIp = "10.5.0.13";
       mgmtIp = "10.90.0.13";
       mgmtMac = "58:47:ca:7d:98:7a";
       bondMac = "58:47:ca:7d:98:78";
       osDisk = "/dev/disk/by-id/nvme-Samsung_SSD_990_EVO_Plus_1TB_S7U5NJ0XC03178R";
       cephDisk = "/dev/disk/by-id/nvme-Samsung_SSD_990_PRO_2TB_S7L9NJ0Y320869H";
+    };
+    # Ryzen 7 255 mini PC on the home LAN; static host + HAOS VM addresses.
+    mcnug-4 = {
+      role = "haos";
+      mgmtIp = "10.0.0.16";
+      mgmtMac = "38:05:25:37:d1:60";
+      haosIp = "10.0.0.94";
+      haosMac = "52:54:00:4d:c4:04";
+      osDisk = "/dev/disk/by-id/nvme-CT1000P310SSD8_25184FF142BE";
     };
   };
 }

@@ -1,6 +1,6 @@
 set positional-arguments
 
-key := env("LAB_SSH_KEY", env("HOME") / ".ssh/key_nuggets")
+key := env("LAB_SSH_KEY", env("HOME") / ".ssh/key_nuggets_p384")
 # nixos-rebuild puts ssh control sockets in TMPDIR; nix develop on macOS makes it too long
 export TMPDIR := "/tmp"
 export NIX_SSHOPTS := "-o IdentitiesOnly=yes -o IdentityAgent=none -i " + key
@@ -8,7 +8,7 @@ export NIX_SSHOPTS := "-o IdentitiesOnly=yes -o IdentityAgent=none -i " + key
 default:
     @just --list
 
-hosts := "mcnug-1 mcnug-2 mcnug-3"
+hosts := "mcnug-1 mcnug-2 mcnug-3 mcnug-4"
 
 # evaluate every host
 check:
