@@ -11,6 +11,7 @@ cd "$(dirname "$0")/.."
 
 ip=$(nix eval --raw ".#inventory.hosts.${host}.mgmtIp")
 ceph_disk=$(nix eval --raw ".#inventory.hosts.${host}.cephDisk")
+os_disk=$(nix eval --raw ".#inventory.hosts.${host}.osDisk")
 key=${LAB_SSH_KEY:-$HOME/.ssh/key_nuggets}
 ssh_opts=(-o IdentitiesOnly=yes -o IdentityAgent=none -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -i "$key")
 
@@ -24,16 +25,24 @@ cp "keys/${host}.pub" "$extra/etc/ssh/ssh_host_ed25519_key.pub"
 na=(nixos-anywhere --flake ".#${host}" --target-host "root@${ip}" --build-on remote -i "$key"
   --ssh-option IdentitiesOnly=yes --ssh-option IdentityAgent=none)
 
-"${na[@]}" --phases kexec
+# LAB_SKIP_KEXEC=1 resumes on a host that is already in the installer
+[[ -n ${LAB_SKIP_KEXEC:-} ]] || "${na[@]}" --phases kexec
 
-# leftover LVM/device-mapper from a previous OS would block disko and rook
-ssh "${ssh_opts[@]}" "root@${ip}" '(vgchange -an || dmsetup remove_all -f) >/dev/null 2>&1 || true'
+zap() {
+  ssh "${ssh_opts[@]}" "root@${ip}" "set -e
+    wipefs -af $1
+    blkdiscard -f $1 || dd if=/dev/zero of=$1 bs=1M count=200 oflag=direct"
+}
+
+# Leftover LVM/device-mapper would block the wipe. Stale signatures (e.g. a ceph
+# bluestore label) make disko skip mkfs, so the OS disk is always fully zapped.
+ssh "${ssh_opts[@]}" "root@${ip}" 'umount -R /mnt 2>/dev/null; (vgchange -an || dmsetup remove_all -f) >/dev/null 2>&1; true'
+echo ">> zapping ${os_disk}"
+zap "$os_disk"
 
 if [[ $wipe_ceph == --wipe-ceph ]]; then
   echo ">> zapping ${ceph_disk}"
-  ssh "${ssh_opts[@]}" "root@${ip}" "set -e
-    wipefs -af ${ceph_disk}
-    blkdiscard -f ${ceph_disk} || dd if=/dev/zero of=${ceph_disk} bs=1M count=200 oflag=direct"
+  zap "$ceph_disk"
 fi
 
 "${na[@]}" --phases disko,install,reboot --extra-files "$extra"
