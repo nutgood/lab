@@ -32,3 +32,5 @@ spec:
     sandbox:
       enabled: true
       createNamespace: true
+      # gvisor RuntimeClass + runsc come from nixos/lib/k3s.nix
+      runtimeClassName: gvisor
