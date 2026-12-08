@@ -21,6 +21,20 @@ let
       hash = "sha256-TbL7nOF5YiMn06mjanZbv8Ayn9UGkOjTfafdCRiwk5I=";
     };
   };
+
+  # gVisor for pods that run untrusted code (hector sandboxes), picked by
+  # runtimeClassName: gvisor. k3s's generated containerd config imports this dir.
+  runscConfig = pkgs.writeText "runsc.toml" ''
+    [runsc_config]
+      systemd-cgroup = "true"
+  '';
+  containerdGvisor = pkgs.writeText "gvisor.toml" ''
+    [plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.runsc]
+      runtime_type = "io.containerd.runsc.v1"
+    [plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.runsc.options]
+      TypeUrl = "io.containerd.runsc.v1.options"
+      ConfigPath = "${runscConfig}"
+  '';
 in
 {
   sops.secrets = lib.genAttrs [ "k3s_token" "flux_age_key" ] (_: {
@@ -122,6 +136,12 @@ in
     };
 
     manifests = {
+      runtimeclass-gvisor.content = {
+        apiVersion = "node.k8s.io/v1";
+        kind = "RuntimeClass";
+        metadata.name = "gvisor";
+        handler = "runsc";
+      };
       flux-install.source = flux.install;
       flux-sync.content = [
         {
@@ -161,6 +181,13 @@ in
       ];
     };
   };
+
+  systemd.tmpfiles.rules = [
+    "d /var/lib/rancher/k3s/agent/etc/containerd/config-v3.toml.d 0755 root root -"
+    "L+ /var/lib/rancher/k3s/agent/etc/containerd/config-v3.toml.d/gvisor.toml - - - - ${containerdGvisor}"
+  ];
+  # containerd finds containerd-shim-runsc-v1 (and the shim finds runsc) on PATH
+  systemd.services.k3s.path = [ pkgs.gvisor ];
 
   environment.variables.KUBECONFIG = "/etc/rancher/k3s/k3s.yaml";
 }
