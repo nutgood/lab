@@ -61,6 +61,19 @@
       mgmtMac = "38:05:25:37:d1:60";
       haosIp = "10.0.0.94";
       haosMac = "52:54:00:4d:c4:04";
+      # USB radios passed through to the HAOS VM (lsusb vendor:product)
+      haosUsb = [
+        {
+          name = "Nabu Casa ZWA-2 (Z-Wave)";
+          vendor = "0x303a";
+          product = "0x4001";
+        }
+        {
+          name = "Sonoff Zigbee 3.0 USB Dongle Plus";
+          vendor = "0x10c4";
+          product = "0xea60";
+        }
+      ];
       osDisk = "/dev/disk/by-id/nvme-CT1000P310SSD8_25184FF142BE";
     };
   };

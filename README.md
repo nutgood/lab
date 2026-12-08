@@ -25,8 +25,10 @@ NixOS (disko, ext4) and the 2TB NVMe is a raw Rook OSD.
 mcnug-4 is a headless Ryzen 7 255 mini PC (32GB) and is not in the cluster. It
 runs Home Assistant OS as a libvirt VM, bridged onto the LAN (`br0`) so
 discovery works. The pinned HAOS image only seeds the VM disk on first boot, and
-HAOS updates itself after that. To pass through USB radios, add them to `usb` in
-[`nixos/lib/haos-vm.nix`](nixos/lib/haos-vm.nix).
+HAOS updates itself after that. USB radios (the ZWA-2 for Z-Wave and the
+Sonoff dongle for Zigbee) are passed through by vendor:product. They're listed
+as `haosUsb` in [`nixos/inventory.nix`](nixos/inventory.nix). HAOS's own
+address (10.0.0.94) is set inside HAOS with `ha network update`.
 
 ## Layout
 

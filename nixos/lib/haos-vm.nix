@@ -4,21 +4,19 @@
 # that and the disk in /var/lib/haos is never replaced. Restore a backup through
 # the onboarding UI.
 #
-# HAOS's static IP comes from a small FAT disk labelled CONFIG holding a
-# NetworkManager profile; HAOS imports network/* from it on every boot.
+# HAOS's own address (host.haosIp) is set inside HAOS, through the Supervisor
+# (`ha network update`); its Supervisor ignores imported NetworkManager profiles.
 #
-# USB radios: add { vendor = "0x10c4"; product = "0xea60"; } entries to `usb`
-# (from lsusb) and deploy; the VM picks them up on its next restart.
+# USB radios are listed as host.haosUsb in ../inventory.nix. A deploy re-defines
+# the VM, which picks them up on its next restart; to add one live, run
+# `virsh attach-device haos <hostdev.xml> --live`.
 {
   lib,
   pkgs,
   host,
-  inventory,
   ...
 }:
 let
-  lan = inventory.network.lan;
-
   vm = {
     name = "haos";
     uuid = "6b1c2f0e-4a8d-4c3e-9f1a-2d7b5e8c0a14";
@@ -26,8 +24,7 @@ let
     memoryGiB = 8;
     diskSize = "64G";
     disk = "/var/lib/haos/haos.qcow2";
-    configDisk = "/var/lib/haos/config.img";
-    usb = [ ];
+    usb = host.haosUsb or [ ];
   };
 
   version = "18.4";
@@ -38,42 +35,9 @@ let
 
   ovmf = pkgs.OVMF.fd;
 
-  nmProfile = pkgs.writeText "lab-lan.nmconnection" ''
-    [connection]
-    id=lab-lan
-    uuid=3f0b8a3e-6c1d-4e52-9a77-0d1e5b2c9f41
-    type=802-3-ethernet
-    autoconnect-priority=100
-
-    [ethernet]
-    mac-address=${host.haosMac}
-
-    [ipv4]
-    method=manual
-    address1=${host.haosIp}/${toString lan.prefixLength},${lan.gateway}
-    dns=${lib.concatStringsSep ";" lan.nameservers};
-
-    [ipv6]
-    method=auto
-    addr-gen-mode=stable-privacy
-  '';
-
-  configImg =
-    pkgs.runCommand "haos-config.img"
-      {
-        nativeBuildInputs = [
-          pkgs.dosfstools
-          pkgs.mtools
-        ];
-      }
-      ''
-        truncate -s 8M $out
-        mkfs.vfat -n CONFIG $out
-        mmd -i $out ::/network
-        mcopy -i $out ${nmProfile} ::/network/lab-lan
-      '';
-
+  # matched by vendor:product, so a radio can move to another port
   usbXml = lib.concatMapStrings (d: ''
+    <!-- ${d.name} -->
     <hostdev mode='subsystem' type='usb' managed='yes'>
       <source><vendor id='${d.vendor}'/><product id='${d.product}'/></source>
     </hostdev>
@@ -103,12 +67,6 @@ let
           <driver name='qemu' type='qcow2' discard='unmap'/>
           <source file='${vm.disk}'/>
           <target dev='vda' bus='virtio'/>
-        </disk>
-        <disk type='file' device='disk'>
-          <driver name='qemu' type='raw'/>
-          <source file='${vm.configDisk}'/>
-          <target dev='sda' bus='usb'/>
-          <readonly/>
         </disk>
         <interface type='bridge'>
           <mac address='${host.haosMac}'/>
@@ -159,7 +117,7 @@ in
         qemu-img resize ${vm.disk}.tmp ${vm.diskSize}
         mv ${vm.disk}.tmp ${vm.disk}
       fi
-      install -m 644 ${configImg} ${vm.configDisk}
+      rm -f /var/lib/haos/config.img # retired CONFIG-disk network profile
       # redefining a running domain only takes effect on its next restart
       virsh define ${domain}
       virsh domstate ${vm.name} | grep -q running || virsh start ${vm.name}
