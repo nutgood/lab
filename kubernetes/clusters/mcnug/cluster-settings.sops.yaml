@@ -5,6 +5,7 @@ metadata:
     namespace: flux-system
 stringData:
     DOMAIN: ENC[AES256_GCM,data:fpmrAQk/DzoNiwqrUmze,iv:lMLOei2hOfYejyLuStRY78rghiKuEH/U4SMGlpczSJ0=,tag:+2epSjk951mxAw0OtvVwAQ==,type:str]
+    TAILNET: ENC[AES256_GCM,data:buFsK+B/3T5C0/xkfveIyg==,iv:QL+JEK/aOoU0cOuOzgYSWzX3vjpcv7xB6wtniJjNo2E=,tag:Q1sl0FT8efxHuE5gkuvXWQ==,type:str]
 sops:
     age:
         - enc: |
@@ -26,6 +27,6 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1k8ezk76uugjmtetagdzx0x54nda0fllr8jcplmh9lutn9m2ec52qujx5hs
     encrypted_regex: ^(data|stringData)$
-    lastmodified: "2026-12-08T19:30:58Z"
-    mac: ENC[AES256_GCM,data:EeKaAni2FpSxOUlv9afan11heo1Bpq9gSQkeN94bzqt+517OBd9Rldgy5OiaX9cQMkxSkDgQj7xb+ysXhTNBL1WkZKcPK80gnjzCe3GQEonMyUfaDbCn35z2le9Gdh23XkY6sLyEZtPLB1F13NTwrFhCzwPo+3jd4XxBIQKK/TE=,iv:wn53anw2bBq+NDk/iqnQ01IcESQgS/WDfOB21g/MzaI=,tag:vMy83YBOsXcXJVlux0BV/g==,type:str]
+    lastmodified: "2026-12-08T21:15:18Z"
+    mac: ENC[AES256_GCM,data:Dg+peMc4yP9ZKtABcVyASR86JeH5QOzAXM54TuIi9og0q34FkX/aSDBJREtMWSzcnCZvG7vK8OiS4FcGSx0dD9X6CXip/98SUPsfFhv5Ob7MjRmhUPKyFsd/h/cj7jDHVkmPjLVY5Az8JLtN+jWAjiQzMqG80Jw1IyoDDeKHd4g=,iv:6LVBfy6pe+bSkIBploKQqlbbyOvMoyMoJCh+OZbc5pY=,tag:wp+dkn94MsBd58rEezBMUQ==,type:str]
     version: 3.13.3

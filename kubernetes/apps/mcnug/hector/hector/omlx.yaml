@@ -1,0 +1,16 @@
+# the oMLX server on the admin's Mac, reached through a tailscale egress proxy:
+# add it in Hector as an openai_compatible provider at http://omlx.hector.svc:8000/v1
+apiVersion: v1
+kind: Service
+metadata:
+  name: omlx
+  namespace: hector
+  annotations:
+    tailscale.com/tailnet-fqdn: giantmac.${TAILNET}
+spec:
+  type: ExternalName
+  externalName: placeholder
+  ports:
+    - name: http
+      port: 8000
+      protocol: TCP
