@@ -32,7 +32,6 @@
 
   hosts = {
     mcnug-1 = {
-      role = "k3s";
       clusterIp = "10.5.0.11";
       mgmtIp = "10.90.0.11";
       mgmtMac = "58:47:ca:7d:9a:52";
@@ -41,7 +40,6 @@
       cephDisk = "/dev/disk/by-id/nvme-Samsung_SSD_990_PRO_2TB_S7L9NJ0Y320889W";
     };
     mcnug-2 = {
-      role = "k3s";
       clusterIp = "10.5.0.12";
       mgmtIp = "10.90.0.12";
       mgmtMac = "58:47:ca:7c:85:c3";
@@ -50,7 +48,6 @@
       cephDisk = "/dev/disk/by-id/nvme-Samsung_SSD_990_PRO_2TB_S7L9NJ0Y103913A";
     };
     mcnug-3 = {
-      role = "k3s";
       clusterIp = "10.5.0.13";
       mgmtIp = "10.90.0.13";
       mgmtMac = "58:47:ca:7d:98:7a";
@@ -60,7 +57,6 @@
     };
     # Ryzen 7 255 mini PC on the home LAN; static host + HAOS VM addresses.
     mcnug-4 = {
-      role = "haos";
       mgmtIp = "10.0.0.16";
       mgmtMac = "38:05:25:37:d1:60";
       haosIp = "10.0.0.94";

@@ -7,9 +7,10 @@
 {
   imports = [
     (modulesPath + "/installer/scan/not-detected.nix")
-    ./disko.nix
+    ./disk.nix
     ./sops.nix
     ./tailscale.nix
+    ./comin.nix
   ];
 
   boot.initrd.availableKernelModules = [
@@ -48,7 +49,7 @@
       }
     ];
   };
-  users.users.root.openssh.authorizedKeys.keyFiles = [ ../../keys/admin.pub ];
+  users.users.root.openssh.authorizedKeys.keyFiles = [ ../keys/admin.pub ];
 
   nix = {
     settings = {

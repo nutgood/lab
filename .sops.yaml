@@ -1,28 +1,28 @@
 keys:
   - &admin age1escq6npv53nh8rgdt74dqa4s8nn6d0jed87y0lpapea5hr88dc9qds24hx
-  # per-host age keys (private half in secrets/hosts/<host>.yaml, installed to
+  # per-host age keys (private half in nixos/secrets/hosts/<host>.yaml, installed to
   # /var/lib/sops-nix/key.txt). Not derived from the P-384 SSH host keys: age
   # only speaks X25519.
   - &mcnug-1 age1mrrvre5hwsrltez6f6hpmx9dz82aa5lap40pqhnzcun60w5mtudsxkh80y
   - &mcnug-2 age1tnrutc8p5vt5lxq8lmt0sm7dnw2lpy7t49npgy4kvdwkkwewqf6qg7cdvl
   - &mcnug-3 age15hk5z4wwyh862fcu2c2cvqnrmlmgwglp8xsjkc0kz7h4tqhcxc4qe8yj9v
   - &mcnug-4 age1rtkxycrmwryuhmu2pcrrh0cr43c9enwu060ukl0lal09fusteqjqksumer
-  # flux in-cluster decryption key (private half lives in secrets/k3s.yaml)
+  # flux in-cluster decryption key (private half lives in nixos/secrets/k3s.yaml)
   - &flux age1k8ezk76uugjmtetagdzx0x54nda0fllr8jcplmh9lutn9m2ec52qujx5hs
 
 creation_rules:
   # host SSH + age private keys: only the admin can read these
-  - path_regex: ^secrets/hosts/[^/]+\.yaml$
+  - path_regex: ^nixos/secrets/hosts/[^/]+\.yaml$
     key_groups:
       - age: [*admin]
 
   # k3s token + flux key: cluster nodes only
-  - path_regex: ^secrets/k3s\.yaml$
+  - path_regex: ^nixos/secrets/k3s\.yaml$
     key_groups:
       - age: [*admin, *mcnug-1, *mcnug-2, *mcnug-3]
 
   # secrets every host needs (tailscale key)
-  - path_regex: ^secrets/[^/]+\.yaml$
+  - path_regex: ^nixos/secrets/[^/]+\.yaml$
     key_groups:
       - age: [*admin, *mcnug-1, *mcnug-2, *mcnug-3, *mcnug-4]
 

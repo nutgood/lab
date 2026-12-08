@@ -9,8 +9,8 @@ host=${1:?usage: install.sh <host> [--wipe-ceph]}
 wipe_ceph=${2:-}
 cd "$(dirname "$0")/.."
 
-ip=$(nix eval --raw ".#inventory.hosts.${host}.mgmtIp")
-os_disk=$(nix eval --raw ".#inventory.hosts.${host}.osDisk")
+ip=$(nix eval --raw "./nixos#inventory.hosts.${host}.mgmtIp")
+os_disk=$(nix eval --raw "./nixos#inventory.hosts.${host}.osDisk")
 key=${LAB_SSH_KEY:-$HOME/.ssh/key_nuggets_p384}
 ssh_opts=(-o IdentitiesOnly=yes -o IdentityAgent=none -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -i "$key")
 
@@ -18,12 +18,12 @@ extra=$(mktemp -d)
 trap 'rm -rf "$extra"' EXIT
 install -d -m 755 "$extra/etc/ssh"
 install -d -m 700 "$extra/var/lib/sops-nix"
-sops decrypt --extract '["ssh_host_ecdsa_key"]' "secrets/hosts/${host}.yaml" >"$extra/etc/ssh/ssh_host_ecdsa_key"
-sops decrypt --extract '["age_key"]' "secrets/hosts/${host}.yaml" >"$extra/var/lib/sops-nix/key.txt"
+sops decrypt --extract '["ssh_host_ecdsa_key"]' "nixos/secrets/hosts/${host}.yaml" >"$extra/etc/ssh/ssh_host_ecdsa_key"
+sops decrypt --extract '["age_key"]' "nixos/secrets/hosts/${host}.yaml" >"$extra/var/lib/sops-nix/key.txt"
 chmod 600 "$extra/etc/ssh/ssh_host_ecdsa_key" "$extra/var/lib/sops-nix/key.txt"
-cp "keys/${host}.pub" "$extra/etc/ssh/ssh_host_ecdsa_key.pub"
+cp "nixos/keys/${host}.pub" "$extra/etc/ssh/ssh_host_ecdsa_key.pub"
 
-na=(nixos-anywhere --flake ".#${host}" --target-host "root@${ip}" --build-on remote -i "$key"
+na=(nixos-anywhere --flake "./nixos#${host}" --target-host "root@${ip}" --build-on remote -i "$key"
   --ssh-option IdentitiesOnly=yes --ssh-option IdentityAgent=none)
 
 # LAB_SKIP_KEXEC=1 resumes on a host that is already in the installer
@@ -42,7 +42,7 @@ echo ">> zapping ${os_disk}"
 zap "$os_disk"
 
 if [[ $wipe_ceph == --wipe-ceph ]]; then
-  ceph_disk=$(nix eval --raw ".#inventory.hosts.${host}.cephDisk")
+  ceph_disk=$(nix eval --raw "./nixos#inventory.hosts.${host}.cephDisk")
   echo ">> zapping ${ceph_disk}"
   zap "$ceph_disk"
 fi

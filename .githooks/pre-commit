@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Enabled by `just hooks` (the dev shell does it automatically).
+exec "$(git rev-parse --show-toplevel)/scripts/check-secrets.sh"

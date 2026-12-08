@@ -1,0 +1,7 @@
+# Workloads for the mcnug cluster, one directory per namespace:
+#   <namespace>/kustomization.yaml + namespace.yaml, <namespace>/<app>/...
+# rook-ceph/ is not listed here; its own Kustomizations in
+# ../../clusters/mcnug/ks.yaml apply it before anything else.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources: []

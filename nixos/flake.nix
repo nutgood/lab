@@ -11,6 +11,10 @@
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    comin = {
+      url = "github:nlewo/comin/v0.14.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -19,11 +23,20 @@
       nixpkgs,
       disko,
       sops-nix,
+      comin,
       ...
     }:
     let
       inherit (nixpkgs) lib;
-      inventory = import ./hosts/inventory.nix;
+      inventory = import ./inventory.nix;
+
+      # host -> its configuration.nix; facts for each live in ./inventory.nix
+      hosts = {
+        mcnug-1 = ./bare-metal/mcnug/mcnug-1/configuration.nix;
+        mcnug-2 = ./bare-metal/mcnug/mcnug-2/configuration.nix;
+        mcnug-3 = ./bare-metal/mcnug/mcnug-3/configuration.nix;
+        mcnug-4 = ./bare-metal/mcnug-4/configuration.nix;
+      };
       forAllSystems = lib.genAttrs [
         "aarch64-darwin"
         "x86_64-linux"
@@ -34,19 +47,22 @@
       inherit inventory;
 
       nixosConfigurations = lib.mapAttrs (
-        name: host:
+        name: configuration:
         lib.nixosSystem {
-          specialArgs = { inherit inventory host; };
+          specialArgs = {
+            inherit inventory;
+            host = inventory.hosts.${name};
+          };
           modules = [
             disko.nixosModules.disko
             sops-nix.nixosModules.sops
-            ./hosts/common
-            ./hosts/roles/${host.role}
-            ./hosts/${name}
+            comin.nixosModules.comin
+            ./lib/common.nix
+            configuration
             { networking.hostName = name; }
           ];
         }
-      ) inventory.hosts;
+      ) hosts;
 
       devShells = forAllSystems (
         system:
@@ -59,6 +75,7 @@
               age
               cilium-cli
               fluxcd
+              gitleaks
               just
               kubectl
               kubernetes-helm
@@ -69,6 +86,8 @@
             shellHook = ''
               export SOPS_AGE_KEY_FILE=''${SOPS_AGE_KEY_FILE:-$HOME/.config/sops/age/keys.txt}
               [ -f kubeconfig ] && export KUBECONFIG=$PWD/kubeconfig
+              # public repo: always run the secrets check before commits
+              git config core.hooksPath .githooks
             '';
           };
         }

@@ -24,7 +24,7 @@ let
 in
 {
   sops.secrets = lib.genAttrs [ "k3s_token" "flux_age_key" ] (_: {
-    sopsFile = ../../../secrets/k3s.yaml;
+    sopsFile = ../secrets/k3s.yaml;
   });
 
   # Flux decryption key, rendered straight into k3s's auto-deploy dir.
@@ -144,7 +144,7 @@ in
           };
           spec = {
             interval = "10m";
-            path = "./kubernetes/flux";
+            path = "./kubernetes/clusters/mcnug";
             prune = true;
             sourceRef = {
               kind = "GitRepository";

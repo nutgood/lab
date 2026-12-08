@@ -1,0 +1,57 @@
+# Ordering: rook-ceph operator -> ceph cluster -> apps. Storage stays here rather
+# than under apps/ so a bad apps change can never prune it.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: rook-ceph
+  namespace: flux-system
+spec:
+  interval: 30m
+  path: ./kubernetes/apps/mcnug/rook-ceph/operator
+  prune: true
+  wait: true
+  sourceRef:
+    kind: GitRepository
+    name: lab
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: rook-ceph-cluster
+  namespace: flux-system
+spec:
+  dependsOn:
+    - name: rook-ceph
+  interval: 30m
+  path: ./kubernetes/apps/mcnug/rook-ceph/cluster
+  # never let a bad commit garbage-collect the storage cluster
+  prune: false
+  sourceRef:
+    kind: GitRepository
+    name: lab
+---
+# Workloads. Manifests under ./kubernetes/apps/mcnug may use ${DOMAIN} etc.; the
+# values come from the sops-encrypted cluster-settings secret so real hostnames
+# stay out of git.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: apps
+  namespace: flux-system
+spec:
+  dependsOn:
+    - name: rook-ceph-cluster
+  interval: 10m
+  path: ./kubernetes/apps/mcnug
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: lab
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
+  postBuild:
+    substituteFrom:
+      - kind: Secret
+        name: cluster-settings

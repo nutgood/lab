@@ -1,0 +1,6 @@
+# Flux entrypoint for the mcnug cluster (bootstrapped from nixos/lib/k3s.nix).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - cluster-settings.sops.yaml
+  - ks.yaml
