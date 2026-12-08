@@ -1,0 +1,25 @@
+keys:
+  - &admin age1escq6npv53nh8rgdt74dqa4s8nn6d0jed87y0lpapea5hr88dc9qds24hx
+  # ssh-to-age of keys/<host>.pub
+  - &mcnug-1 age1mddltuaexgy9e5ht8405rmapwdkrsejwp7cgrp9ge6j0j0cdjeysmwv07p
+  - &mcnug-2 age155dg4xpk2uq6yd0za0cw42apzdafrvhwsy669hulcrvpfmrmm9yqpufdnh
+  - &mcnug-3 age1kkgcjglds93xks0auqx3mrgp0mzex6xhuce484un3nd3xx2sn59q7hdcz6
+  # flux in-cluster decryption key (private half lives in secrets/common.yaml)
+  - &flux age1k8ezk76uugjmtetagdzx0x54nda0fllr8jcplmh9lutn9m2ec52qujx5hs
+
+creation_rules:
+  # host SSH private keys: only the admin can read these
+  - path_regex: ^secrets/hosts/[^/]+\.yaml$
+    key_groups:
+      - age: [*admin]
+
+  # host secrets (k3s token, tailscale key, flux key)
+  - path_regex: ^secrets/[^/]+\.yaml$
+    key_groups:
+      - age: [*admin, *mcnug-1, *mcnug-2, *mcnug-3]
+
+  # anything flux applies
+  - path_regex: ^kubernetes/.+\.sops\.ya?ml$
+    encrypted_regex: ^(data|stringData)$
+    key_groups:
+      - age: [*admin, *flux]

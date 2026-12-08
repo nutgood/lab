@@ -1,0 +1,29 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: rook-ceph
+  namespace: flux-system
+spec:
+  interval: 30m
+  path: ./kubernetes/infrastructure/rook-ceph
+  prune: true
+  wait: true
+  sourceRef:
+    kind: GitRepository
+    name: lab
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: rook-ceph-cluster
+  namespace: flux-system
+spec:
+  dependsOn:
+    - name: rook-ceph
+  interval: 30m
+  path: ./kubernetes/infrastructure/rook-ceph-cluster
+  # never let a bad commit garbage-collect the storage cluster
+  prune: false
+  sourceRef:
+    kind: GitRepository
+    name: lab

@@ -1,0 +1,51 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: rook-ceph-cluster
+  namespace: rook-ceph
+spec:
+  interval: 30m
+  chart:
+    spec:
+      chart: rook-ceph-cluster
+      version: v1.21.3
+      sourceRef:
+        kind: HelmRepository
+        name: rook-release
+  values:
+    operatorNamespace: rook-ceph
+    toolbox:
+      enabled: true
+    monitoring:
+      enabled: false
+    cephClusterSpec:
+      dataDirHostPath: /var/lib/rook
+      network:
+        # ceph traffic goes straight over the 10G bond
+        provider: host
+      mon:
+        count: 3
+      mgr:
+        count: 2
+        modules:
+          - name: rook
+            enabled: true
+      dashboard:
+        enabled: true
+        ssl: false
+      storage:
+        useAllNodes: false
+        useAllDevices: false
+        # keep in sync with cephDisk in hosts/inventory.nix
+        nodes:
+          - name: mcnug-1
+            devices:
+              - name: /dev/disk/by-id/nvme-Samsung_SSD_990_PRO_2TB_S7L9NJ0Y320889W
+          - name: mcnug-2
+            devices:
+              - name: /dev/disk/by-id/nvme-Samsung_SSD_990_PRO_2TB_S7L9NJ0Y103913A
+          - name: mcnug-3
+            devices:
+              - name: /dev/disk/by-id/nvme-Samsung_SSD_990_PRO_2TB_S7L9NJ0Y320869H
+    # chart defaults give ceph-block (default SC, 3x) and ceph-filesystem
+    cephObjectStores: []

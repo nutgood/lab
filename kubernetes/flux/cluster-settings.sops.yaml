@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: cluster-settings
+    namespace: flux-system
+stringData:
+    DOMAIN: ENC[AES256_GCM,data:fpmrAQk/DzoNiwqrUmze,iv:lMLOei2hOfYejyLuStRY78rghiKuEH/U4SMGlpczSJ0=,tag:+2epSjk951mxAw0OtvVwAQ==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBUUkJETHk5elRIT0NTUVBD
+            QzBPcVN4ZG5kMG5aamtxOGdoZnJNSWpEQW53CkJYaExYZmZCT2xoMTNVQSt3TU5G
+            ayswUFcvQ01RVnVLZ3dCTURaTWR3a1UKLS0tIEVtcXpPZEZ1blpwYzJabzRYS2Zt
+            djE3VmkxTzdpTnliRGR2eTJDRlBwR0kKWOvbm8N3AUi9ld1pNKIM2TJIuZTliGLC
+            5lvV4L4NzGHvYCez1bxDbcHnziEqPONFlgn7R+otmIaD8DvfFNkPJA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1escq6npv53nh8rgdt74dqa4s8nn6d0jed87y0lpapea5hr88dc9qds24hx
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSA2TzdkWGRkSFlsRWQ4Njhy
+            bExkaVFzZVFnaTM4dnoyZUMySERQZ1U0VFNRCktWbCt3SnFVUHIxa0VlVndxNkx2
+            NmZKTE5YZnFXNEVSRHU1Y3o0ZktnVEkKLS0tIExkczV6ZEZjWEdheThocWxyQmZl
+            WjBqSUtvV3NMbHFNcmk3dC9aSEtYWjQKAsugwarnnSBWnGxWIvpji2ajKQXFP+69
+            cAqtTsZqK5pZ8sXQqDpobX0wsTY9oMpHTs8bRHVfPizYLz5vCXMCBA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1k8ezk76uugjmtetagdzx0x54nda0fllr8jcplmh9lutn9m2ec52qujx5hs
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-08T19:30:58Z"
+    mac: ENC[AES256_GCM,data:EeKaAni2FpSxOUlv9afan11heo1Bpq9gSQkeN94bzqt+517OBd9Rldgy5OiaX9cQMkxSkDgQj7xb+ysXhTNBL1WkZKcPK80gnjzCe3GQEonMyUfaDbCn35z2le9Gdh23XkY6sLyEZtPLB1F13NTwrFhCzwPo+3jd4XxBIQKK/TE=,iv:wn53anw2bBq+NDk/iqnQ01IcESQgS/WDfOB21g/MzaI=,tag:vMy83YBOsXcXJVlux0BV/g==,type:str]
+    version: 3.13.3
