@@ -97,6 +97,8 @@ in
       extraFieldDefinitions.spec.bootstrap = true;
       values = {
         kubeProxyReplacement = true;
+        # socket LB only in the host netns, or it bypasses the tailscale proxy pods
+        socketLB.hostNamespaceOnly = true;
         # every node is a k3s server, so the apiserver is always local
         k8sServiceHost = "127.0.0.1";
         k8sServicePort = 6443;

@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: operator-oauth
+    namespace: tailscale
+stringData:
+    client_id: ENC[AES256_GCM,data:zopgtk6epKZKZkffAFmxIrI=,iv:uzxNutpjmIRpaJxxlolulYP1RWsazW2SNno/Lk0W1jQ=,tag:vLxhp74oEuXQcjeOUrI/tw==,type:str]
+    client_secret: ENC[AES256_GCM,data:h0Yy8eKJGuXVu3s2cw7ojdgEt0NWNM8jByFEuFJnAAPv8SQlHUKILYgQqDRlk6a4OYW84yDbsdijP+dhh0jQGw==,iv:eg+aO6SU2THU+KaW/qvs276BmV1P/lWSlquwdgrTU8Q=,tag:I1zkdqH2Td+Aah1MYvE/tA==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSA3UUFuWStHL0gzbWpQZHpu
+            a1ZqQ0xWanNrQjRQTGtCRHdoSEVDSkI2d25VCm1qa0dmVmlsSHFSWW5CL0ZZWHU5
+            TUJZY3ZxNWs2V2tha21yMVRrQTMzd1EKLS0tIHRDTHVldDlMRk1CeXZHbUw2dEdS
+            NXVTRGJMMXVHbDhJaG5PRHJBYVI5S0UKtXudWrvHg+xeOD33PV+QDNWS0Vj+1of4
+            chBHLtu+HiWLDlcLWrQsmOIQQeQu29WmCb9wuO2k4qqQMHYBcybtXQ==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1escq6npv53nh8rgdt74dqa4s8nn6d0jed87y0lpapea5hr88dc9qds24hx
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBNYWI2OCtBVkRZTmtmYTRO
+            RXpmYmxSeW5VZUpwZE9KM2YwZHdaVDFkNFNRClUzdFlJS2x1Q1VIcFo4a3FFbVNV
+            dDNlK2xkbEdUZG81QTd5YkpTRFpVQXMKLS0tIHkrSG9NdFBTU09scFhGSEJYL1ZU
+            azluWC85cFo1a1VKY09UTUExZkxRa2sKUUmVFMy0FE+iPBKmklT+3T4aYBYPrCjj
+            p3HucthaWvZrvjlMVCbZyadTTV6rbWeZj6BFNdb/YhUnuQh5m6Mq/g==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1k8ezk76uugjmtetagdzx0x54nda0fllr8jcplmh9lutn9m2ec52qujx5hs
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-08T20:50:00Z"
+    mac: ENC[AES256_GCM,data:gsbl4imab4V683B50XC4T2mhN0yyYs6mOQ2p5b08UT7UZBzfASPNBaqt414D967tDT2mlenmxoUPP/r5vedLZxbf4zOwO7SA1bLHcd41zKwkOFL7SwU7UdRfqGy+ZyRt6yVGC2JbS2jHA/HJVGi3BWIaepCle/vk8fuQTF0JeTw=,iv:9PrI10KxPIlwwIjI1S20Coj0skl9zCFNszn4yVgitO8=,tag:bFtKcqWZRxX2/I7fbnarSw==,type:str]
+    version: 3.13.3
