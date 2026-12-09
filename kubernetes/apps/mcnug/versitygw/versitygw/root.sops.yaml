@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: versitygw-root
+    namespace: versitygw
+stringData:
+    ROOT_ACCESS_KEY: ENC[AES256_GCM,data:uXDVBn/UCWsKevoOcb56vD68stc=,iv:ivLvPecmO3NxL02gZtnXtUxwKGDhgQBREyeMKyrsrCQ=,tag:V5v4U2sgfligIj4qPrmF7Q==,type:str]
+    ROOT_SECRET_KEY: ENC[AES256_GCM,data:W3caiZBhauACw9LoszJmlUR2NuXW5YfDZ6DXlPnTqMlPCSF/jYfaQg==,iv:Mlz6AJjc/xLBW492fzQTLkE1MPlHOm4SxEXVtr8Xh9E=,tag:ebUPKpcFlApVUscAlD5NUQ==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSByS1VjQVd0ZHZIeHpuTXB3
+            V3hYbVc4a0hadkIxSElTTGtYTG1iK0pCaHg0CmY2ZTE0clBERFJ0dmtuYk9vVDR6
+            RFRTL0toUXZsYVF5eGE0TDdabTBLa1kKLS0tIE9ZSmlIelhmNnlqblBqd0pQaFhq
+            WVk3T1pvY2JscGpPdGJYdlRuc09QTlUKypboWxXi/GqmEeoGh6jG1opsM14IJG/n
+            lStjC9hHv1ymBj9p8o7XlYLrVe2PKALKm7JmTyjveXQzaDeLqfBruA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1escq6npv53nh8rgdt74dqa4s8nn6d0jed87y0lpapea5hr88dc9qds24hx
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBoS3p2OC9LN2RWSkZPU2RY
+            QjlPKzJNREhoa00xYkVyVTFsWnJ1d2oySFdRCmViakx6d0NCYWhGQzJ0T3J6NWpS
+            RFg2UDBoQ1JhSENCeEJveEVPenlhRVUKLS0tIExrdjNxUFdIdjBFTDJaVjkyam05
+            UVZaVmdyZmtWcDVhb3l5ZjIzM0dpdlEKyXtSUJeG/Esuk5XKVEKWeIe9ch4WatxP
+            o6dvRejTnRMPAA7e+lYbAQOhPxPyaUcxaSyZ3solgZicQ1xNEXpt5w==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1k8ezk76uugjmtetagdzx0x54nda0fllr8jcplmh9lutn9m2ec52qujx5hs
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-09T13:54:50Z"
+    mac: ENC[AES256_GCM,data:aIrTrwl5eRm+QAe8DoUwVNIaViKwijItiQNoMqeFhsL/aORh1AGQ2trds6SZe9vRcI2WX0jfFjhhQH2z+IgWnqeRK3e7u6CI2O4hgHDr9InvIMrsW7ckDS2zA7z6K1xg3FuDeP21pnq0bPlqXiicBW6ZD4ctLcx8LFtvKZ6zaVc=,iv:baeJPOOFIiPeDp1k6IG1VjgWyofaJ/TX+Q1+x8DBCxY=,tag:XnP5scP0wD0EDklvIaEqEQ==,type:str]
+    version: 3.13.3

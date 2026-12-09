@@ -10,5 +10,6 @@ resources:
   - csi-driver-nfs
   - hector
   - tailscale
+  - versitygw
   - volsync-futo-backups
   - volsync-system

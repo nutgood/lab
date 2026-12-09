@@ -1,0 +1,13 @@
+# in-cluster S3 endpoint: http://versitygw.versitygw.svc:7070 (path-style)
+apiVersion: v1
+kind: Service
+metadata:
+  name: versitygw
+  namespace: versitygw
+spec:
+  selector:
+    app.kubernetes.io/name: versitygw
+  ports:
+    - name: s3
+      port: 7070
+      targetPort: s3

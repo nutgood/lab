@@ -1,0 +1,17 @@
+# https://versity.<tailnet>.ts.net via the tailscale operator: the S3 API, the
+# web UI at /ui and the admin API at /admin (TLS from Let's Encrypt)
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: versitygw
+  namespace: versitygw
+spec:
+  ingressClassName: tailscale
+  defaultBackend:
+    service:
+      name: versitygw
+      port:
+        name: s3
+  tls:
+    - hosts:
+        - versity

@@ -1,0 +1,100 @@
+# S3 gateway over the nuggets NFS share (10.5.0.5:/nuggets): every object is a
+# plain file under /nuggets/versity/s3/<bucket>/, with its S3 metadata (etag,
+# content type, ACLs) in sidecar files under /nuggets/versity/meta and users in
+# /nuggets/versity/iam. Nothing lives in the pods, so any number of replicas
+# share the same state; fcntl locks keep their writes consistent across nodes.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: versitygw
+  namespace: versitygw
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: versitygw
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: versitygw
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: versitygw
+      # the share is owned 988:988, mode 770
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 988
+        runAsGroup: 988
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: dirs
+          image: &image ghcr.io/versity/versitygw:v1.12.0@sha256:6c597c8e9f7aa4ea25ebc1c414349949d1b385a08eac84705e1ec2a876bb8158
+          command: [mkdir, -p, /nuggets/versity/s3, /nuggets/versity/meta, /nuggets/versity/iam]
+          securityContext: &containerSecurity
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - { name: nuggets, mountPath: /nuggets }
+      containers:
+        - name: versitygw
+          image: *image
+          command: [/usr/local/bin/versitygw]
+          args:
+            - --port=:7070
+            - --health=/health
+            # web UI and admin API on the S3 port, so one ingress serves all three
+            - --webui-s3-prefix=/ui
+            - --admin-path-prefix=/admin
+            - --iam-dir=/nuggets/versity/iam
+            - posix
+            - --sidecar=/nuggets/versity/meta
+            - --object-lock-mode=fcntl
+            # copy_file_range can hang on NFS during multipart completes
+            - --disable-copy-file-range
+            # acknowledged objects survive a power loss of the NFS server
+            - --fsync
+            - /nuggets/versity/s3
+          envFrom:
+            - secretRef:
+                name: versitygw-root
+          ports:
+            - name: s3
+              containerPort: 7070
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: s3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: s3
+            periodSeconds: 20
+            failureThreshold: 6
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 1Gi
+          securityContext: *containerSecurity
+          volumeMounts:
+            - { name: nuggets, mountPath: /nuggets }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: nuggets
+          csi:
+            driver: nfs.csi.k8s.io
+            volumeAttributes:
+              server: 10.5.0.5
+              share: /nuggets
+              mountOptions: nfsvers=4.1,hard,noatime,nconnect=4
+        - name: tmp
+          emptyDir: {}
