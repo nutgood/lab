@@ -36,6 +36,7 @@
         mcnug-2 = ./bare-metal/mcnug/mcnug-2/configuration.nix;
         mcnug-3 = ./bare-metal/mcnug/mcnug-3/configuration.nix;
         mcnug-4 = ./bare-metal/mcnug-4/configuration.nix;
+        toady = ./bare-metal/toady/configuration.nix;
       };
       forAllSystems = lib.genAttrs [
         "aarch64-darwin"

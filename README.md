@@ -18,6 +18,7 @@ Homelab v2, managed with GitOps; this repo is the single source of truth.
 | mcnug-2 | k3s server, ceph osd | 10.90.0.12           | 10.5.0.12            |
 | mcnug-3 | k3s server, ceph osd | 10.90.0.13           | 10.5.0.13            |
 | mcnug-4 | Home Assistant OS VM | 10.0.0.16 (home LAN) | -                    |
+| toady   | T3 dev box           | 10.0.0.110 (home LAN)| -                    |
 
 mcnug-1 to mcnug-3 are Minisforum MS-01s with 128GB RAM. The 1TB NVMe holds
 NixOS (disko, ext4) and the 2TB NVMe is a raw Rook OSD.
@@ -29,6 +30,12 @@ HAOS updates itself after that. USB radios (the ZWA-2 for Z-Wave and the
 Sonoff dongle for Zigbee) are passed through by vendor:product. They're listed
 as `haosUsb` in [`nixos/inventory.nix`](nixos/inventory.nix). HAOS's own
 address (10.0.0.94) is set inside HAOS with `ha network update`.
+
+toady is a headless Ryzen 9 9950X desktop (192GB) on the home LAN, not in the
+cluster. Its only job is T3: user `leca` connects over SSH and T3 runs itself as
+a lingering systemd user service from `~/.t3`. nix-ld lets the binaries it
+downloads run. One btrfs spans both 2TB NVMes (data single, metadata raid1),
+and snapper takes hourly snapshots of `/home`.
 
 ## Layout
 
@@ -42,6 +49,7 @@ nixos/
     mcnug/common.nix        shared by the k3s nodes
     mcnug/mcnug-{1,2,3}/    per-node configuration.nix
     mcnug-4/                Home Assistant host
+    toady/                  T3 dev box (btrfs across both disks)
   keys/                     admin + host SSH public keys
   secrets/common.yaml       tailscale key (admin + all hosts)
   secrets/k3s.yaml          k3s token, flux age key (admin + cluster nodes)

@@ -2,6 +2,7 @@
 { ... }:
 {
   imports = [
+    ../../lib/disk.nix
     ../../lib/lan-bridge.nix
     ../../lib/haos-vm.nix
   ];

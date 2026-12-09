@@ -2,6 +2,7 @@
 { ... }:
 {
   imports = [
+    ../../lib/disk.nix
     ../../lib/ms01-network.nix
     ../../lib/k3s.nix
   ];

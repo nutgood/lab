@@ -7,7 +7,6 @@
 {
   imports = [
     (modulesPath + "/installer/scan/not-detected.nix")
-    ./disk.nix
     ./sops.nix
     ./tailscale.nix
     ./comin.nix

@@ -1,4 +1,4 @@
-# OS on the 1TB NVMe. The 2TB NVMe (host.cephDisk) is left raw for a Rook OSD.
+# ext4 OS on host.osDisk. On the mcnug nodes the 2TB NVMe (host.cephDisk) is left raw for a Rook OSD.
 { host, ... }:
 {
   disko.devices.disk.os = {

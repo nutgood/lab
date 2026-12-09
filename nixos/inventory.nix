@@ -76,5 +76,14 @@
       ];
       osDisk = "/dev/disk/by-id/nvme-CT1000P310SSD8_25184FF142BE";
     };
+    # Ryzen 9 9950X desktop (ASRock B650M) on the home LAN: headless dev box for T3.
+    # One btrfs (data single, metadata raid1) spans both 2TB NVMes.
+    toady = {
+      mgmtIp = "10.0.0.110";
+      # Intel 82599 10G SFP+, second port
+      mgmtMac = "98:b7:85:22:64:67";
+      osDisk = "/dev/disk/by-id/nvme-Samsung_SSD_990_PRO_2TB_S7KHNJ0X724873T";
+      dataDisk = "/dev/disk/by-id/nvme-Samsung_SSD_990_PRO_2TB_S7KHNU0Y836931D";
+    };
   };
 }

@@ -2,7 +2,8 @@
 # Wipe and install NixOS on a host with nixos-anywhere.
 #   scripts/install.sh <host> [--wipe-ceph]
 # --wipe-ceph also zaps the Rook OSD disk. Only use it for a fresh cluster or a
-# host whose OSD has already been removed from Ceph.
+# host whose OSD has already been removed from Ceph. A host's dataDisk (part of
+# its OS filesystem, e.g. toady's second btrfs device) is always zapped.
 set -euo pipefail
 
 host=${1:?usage: install.sh <host> [--wipe-ceph]}
@@ -40,6 +41,12 @@ zap() {
 ssh "${ssh_opts[@]}" "root@${ip}" 'umount -R /mnt 2>/dev/null; (vgchange -an || dmsetup remove_all -f) >/dev/null 2>&1; true'
 echo ">> zapping ${os_disk}"
 zap "$os_disk"
+
+data_disk=$(nix eval --raw "./nixos#inventory.hosts.${host}.dataDisk" 2>/dev/null || true)
+if [[ -n $data_disk ]]; then
+  echo ">> zapping ${data_disk}"
+  zap "$data_disk"
+fi
 
 if [[ $wipe_ceph == --wipe-ceph ]]; then
   ceph_disk=$(nix eval --raw "./nixos#inventory.hosts.${host}.cephDisk")
