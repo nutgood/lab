@@ -1,0 +1,32 @@
+# Daily restic backup of cliproxyapi-data to FUTO Backups. The
+# volsync-futo-backups operator creates the cliproxyapi-restic Secret and its
+# repository (mcnug_cliproxyapi_cliproxyapi-restic).
+apiVersion: volsync.backube/v1alpha1
+kind: ReplicationSource
+metadata:
+  name: cliproxyapi-data
+  namespace: cliproxyapi
+  annotations:
+    backups.futo.tech/enabled: "true"
+spec:
+  sourcePVC: cliproxyapi-data
+  trigger:
+    schedule: "0 3 * * *"
+  restic:
+    repository: cliproxyapi-restic
+    copyMethod: Snapshot
+    volumeSnapshotClassName: ceph-block
+    pruneIntervalDays: 7
+    retain:
+      daily: 7
+      weekly: 4
+      monthly: 3
+    # same identity as the app, so the unprivileged mover can read the volume
+    # and passes the namespace's restricted pod security
+    moverSecurityContext:
+      runAsNonRoot: true
+      runAsUser: 65532
+      runAsGroup: 65532
+      fsGroup: 65532
+      seccompProfile:
+        type: RuntimeDefault
