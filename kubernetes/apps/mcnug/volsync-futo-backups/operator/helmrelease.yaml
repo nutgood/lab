@@ -1,0 +1,21 @@
+# Opt a ReplicationSource/Destination in with the annotation
+# backups.futo.tech/enabled: "true" and a spec.restic.repository Secret name
+# that doesn't exist yet; the operator creates it. The standalone is found
+# through the futo-backups Service in this namespace.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: volsync-futo-backups
+  namespace: volsync-futo-backups
+spec:
+  interval: 30m
+  dependsOn:
+    - name: volsync
+      namespace: volsync-system
+  chartRef:
+    kind: OCIRepository
+    name: volsync-futo-backups
+  values:
+    # first part of every endpoint name: keep it when the cluster is rebuilt, so
+    # the operator finds the existing repositories
+    clusterName: mcnug
