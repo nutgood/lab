@@ -7,6 +7,8 @@
 # HAOS's own address (host.haosIp) is set inside HAOS, through the Supervisor
 # (`ha network update`); its Supervisor ignores imported NetworkManager profiles.
 #
+# vcpus and memory take effect on the VM's next restart, like any redefine.
+#
 # USB radios are listed as host.haosUsb in ../inventory.nix. A deploy re-defines
 # the VM, which picks them up on its next restart; to add one live, run
 # `virsh attach-device haos <hostdev.xml> --live`.
@@ -20,9 +22,11 @@ let
   vm = {
     name = "haos";
     uuid = "6b1c2f0e-4a8d-4c3e-9f1a-2d7b5e8c0a14";
-    vcpus = 4;
-    memoryGiB = 8;
-    diskSize = "64G";
+    vcpus = 8;
+    memoryGiB = 16;
+    # grow-only: a deploy enlarges the disk live and HAOS expands its data
+    # partition on its next boot
+    diskSize = "128G";
     disk = "/var/lib/haos/haos.qcow2";
     usb = host.haosUsb or [ ];
   };
@@ -101,6 +105,7 @@ in
     requires = [ "libvirtd.service" ];
     wantedBy = [ "multi-user.target" ];
     path = [
+      pkgs.jq
       pkgs.libvirt
       pkgs.qemu_kvm
       pkgs.xz
@@ -121,6 +126,13 @@ in
       # redefining a running domain only takes effect on its next restart
       virsh define ${domain}
       virsh domstate ${vm.name} | grep -q running || virsh start ${vm.name}
+
+      # grow the disk to diskSize, never shrink it
+      want=$(numfmt --from=iec ${vm.diskSize})
+      have=$(qemu-img info --force-share --output=json ${vm.disk} | jq '."virtual-size"')
+      if [ "$have" -lt "$want" ]; then
+        virsh blockresize ${vm.name} vda ${vm.diskSize}
+      fi
     '';
   };
 }
