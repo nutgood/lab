@@ -1,0 +1,12 @@
+# An OCI HelmRepository rather than an OCIRepository + chartRef: with chartRef,
+# Flux appends +<digest> to the chart version, and chart 0.2.0 puts the version
+# in its helm.sh/chart label unescaped, which makes every label invalid.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: futo-org
+  namespace: volsync-futo-backups
+spec:
+  type: oci
+  interval: 12h
+  url: oci://ghcr.io/futo-org/charts

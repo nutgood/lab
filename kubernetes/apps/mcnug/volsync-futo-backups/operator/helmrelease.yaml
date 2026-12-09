@@ -12,9 +12,13 @@ spec:
   dependsOn:
     - name: volsync
       namespace: volsync-system
-  chartRef:
-    kind: OCIRepository
-    name: volsync-futo-backups
+  chart:
+    spec:
+      chart: volsync-futo-backups
+      version: 0.2.0
+      sourceRef:
+        kind: HelmRepository
+        name: futo-org
   values:
     # first part of every endpoint name: keep it when the cluster is rebuilt, so
     # the operator finds the existing repositories

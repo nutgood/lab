@@ -6,5 +6,5 @@ resources:
   # outside the cluster, it is the only way to decrypt the backups
   - api-key.sops.yaml
   - password.sops.yaml
-  - ocirepository.yaml
+  - helmrepository.yaml
   - helmrelease.yaml
