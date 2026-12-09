@@ -2,5 +2,9 @@
 # ../../../inventory.nix.
 { ... }:
 {
-  imports = [ ../common.nix ];
+  imports = [
+    ../common.nix
+    # holds the opwan tunnel + BGP session for the cluster's public IPs
+    ../../../lib/opwan.nix
+  ];
 }

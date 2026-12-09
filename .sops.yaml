@@ -22,6 +22,11 @@ creation_rules:
     key_groups:
       - age: [*admin, *mcnug-1, *mcnug-2, *mcnug-3]
 
+  # opwan tunnel key and public prefixes: only the node holding the tunnel
+  - path_regex: ^nixos/secrets/opwan\.yaml$
+    key_groups:
+      - age: [*admin, *mcnug-1]
+
   # secrets every host needs (tailscale key)
   - path_regex: ^nixos/secrets/[^/]+\.yaml$
     key_groups:

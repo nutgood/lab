@@ -44,7 +44,8 @@ nixos/
   flake.nix                 host list, devshell
   inventory.nix             IPs, MACs, disks
   lib/                      reusable modules: common, disk, sops, tailscale, comin,
-                            k3s (+cilium/flux bootstrap), ms01-network, lan-bridge, haos-vm
+                            k3s (+cilium/flux bootstrap), ms01-network, lan-bridge, haos-vm,
+                            opwan (public IPs: wireguard + bgp, on mcnug-1)
   bare-metal/
     mcnug/common.nix        shared by the k3s nodes
     mcnug/mcnug-{1,2,3}/    per-node configuration.nix

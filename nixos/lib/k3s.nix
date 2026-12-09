@@ -121,7 +121,12 @@ in
         autoDirectNodeRoutes = true;
         ipv4NativeRoutingCIDR = inventory.k3s.podCidr;
         bpf.masquerade = true;
-        devices = [ "bond0" ];
+        # opwan0 (public IPs, on the node in lib/opwan.nix) so cilium answers
+        # LoadBalancer traffic arriving through the tunnel
+        devices = [
+          "bond0"
+          "opwan+"
+        ];
         l2announcements.enabled = true;
         externalIPs.enabled = true;
         operator.replicas = 2;

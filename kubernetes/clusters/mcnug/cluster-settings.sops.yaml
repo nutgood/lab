@@ -6,6 +6,8 @@ metadata:
 stringData:
     DOMAIN: ENC[AES256_GCM,data:fpmrAQk/DzoNiwqrUmze,iv:lMLOei2hOfYejyLuStRY78rghiKuEH/U4SMGlpczSJ0=,tag:+2epSjk951mxAw0OtvVwAQ==,type:str]
     TAILNET: ENC[AES256_GCM,data:buFsK+B/3T5C0/xkfveIyg==,iv:QL+JEK/aOoU0cOuOzgYSWzX3vjpcv7xB6wtniJjNo2E=,tag:Q1sl0FT8efxHuE5gkuvXWQ==,type:str]
+    OPWAN_V4_CIDR_1: ENC[AES256_GCM,data:BxqvRi6zA0wgkwVn7//xwg==,iv:2swRVECWJn+5ukWdKsrdex58R5YYD7wqa5UsFDfh6aE=,tag:/8h86hTFh8r+yLO7iG3U0w==,type:str]
+    OPWAN_V4_CIDR_2: ENC[AES256_GCM,data:G9T6TFy4vUCvdmgZ46trPK/k,iv:0HWxPt1ECWVgmuqMSOkhMxNhTezw7Rk4rwPDb26xI1M=,tag:6afVT1zYKGU8k+02y+X4tQ==,type:str]
 sops:
     age:
         - enc: |
@@ -27,6 +29,6 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1k8ezk76uugjmtetagdzx0x54nda0fllr8jcplmh9lutn9m2ec52qujx5hs
     encrypted_regex: ^(data|stringData)$
-    lastmodified: "2026-12-08T21:15:18Z"
-    mac: ENC[AES256_GCM,data:Dg+peMc4yP9ZKtABcVyASR86JeH5QOzAXM54TuIi9og0q34FkX/aSDBJREtMWSzcnCZvG7vK8OiS4FcGSx0dD9X6CXip/98SUPsfFhv5Ob7MjRmhUPKyFsd/h/cj7jDHVkmPjLVY5Az8JLtN+jWAjiQzMqG80Jw1IyoDDeKHd4g=,iv:6LVBfy6pe+bSkIBploKQqlbbyOvMoyMoJCh+OZbc5pY=,tag:wp+dkn94MsBd58rEezBMUQ==,type:str]
+    lastmodified: "2026-12-09T17:10:15Z"
+    mac: ENC[AES256_GCM,data:vhFKOc+2TB0ZuzOfW7vFir8oLRRE8LNFTdJ5NxTlBoVb+dv+fUGMI9ggVwYm9IM2I+JOkyPLHyPMIAwOwep3y5byhs/f4rchgfB8dR0XEQQp4LxiM74ffCo9XiX2z5ZZZu3LXlocPSEpB/AZC0hib9yasd5Mm6127E2muO3kfXI=,iv:oZV622Nx0/3bSnBm8rQY3tk2fwmv8tLnDoWEDpKbjQk=,tag:vB8TCszDPLj2FBiJHC5oKg==,type:str]
     version: 3.13.3

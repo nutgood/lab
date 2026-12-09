@@ -1,0 +1,18 @@
+# Public IPs routed to the cluster by opwan (tunnel + BGP: nixos/lib/opwan.nix).
+# Only services that opt in get one:
+#   metadata.labels: { lab/ip-pool: opwan }
+#   spec.type: LoadBalancer
+# Pin an address with the lbipam.cilium.io/ips annotation.
+apiVersion: cilium.io/v2
+kind: CiliumLoadBalancerIPPool
+metadata:
+  name: opwan
+spec:
+  # the /30 is four routed /32s, not a subnet
+  allowFirstLastIPs: "Yes"
+  blocks:
+    - cidr: ${OPWAN_V4_CIDR_1}
+    - cidr: ${OPWAN_V4_CIDR_2}
+  serviceSelector:
+    matchLabels:
+      lab/ip-pool: opwan
