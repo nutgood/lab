@@ -47,5 +47,5 @@ How secrets are handled here:
   (rolling, one node at a time) so etcd keeps quorum.
 - Host facts (IPs, MACs, disks) live in `nixos/inventory.nix`. Shared modules
   live in `nixos/lib/`, and per-host config in `nixos/bare-metal/`.
-- mcnug-4 runs the Home Assistant OS VM. Never wipe, restart or reconfigure the
+- tadpole (formerly mcnug-4) runs the Home Assistant OS VM. Never wipe, restart or reconfigure the
   VM (`/var/lib/haos`, `virsh`) without the user's explicit go-ahead.

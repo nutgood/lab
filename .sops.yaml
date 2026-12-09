@@ -6,7 +6,7 @@ keys:
   - &mcnug-1 age1mrrvre5hwsrltez6f6hpmx9dz82aa5lap40pqhnzcun60w5mtudsxkh80y
   - &mcnug-2 age1tnrutc8p5vt5lxq8lmt0sm7dnw2lpy7t49npgy4kvdwkkwewqf6qg7cdvl
   - &mcnug-3 age15hk5z4wwyh862fcu2c2cvqnrmlmgwglp8xsjkc0kz7h4tqhcxc4qe8yj9v
-  - &mcnug-4 age1rtkxycrmwryuhmu2pcrrh0cr43c9enwu060ukl0lal09fusteqjqksumer
+  - &tadpole age1rtkxycrmwryuhmu2pcrrh0cr43c9enwu060ukl0lal09fusteqjqksumer
   - &toady age1ucxpx6mdmqc8wrrxahxd0kzuvev5742c9t3plmv0hwhttfzwsdrs62e8qr
   # flux in-cluster decryption key (private half lives in nixos/secrets/k3s.yaml)
   - &flux age1k8ezk76uugjmtetagdzx0x54nda0fllr8jcplmh9lutn9m2ec52qujx5hs
@@ -25,7 +25,7 @@ creation_rules:
   # secrets every host needs (tailscale key)
   - path_regex: ^nixos/secrets/[^/]+\.yaml$
     key_groups:
-      - age: [*admin, *mcnug-1, *mcnug-2, *mcnug-3, *mcnug-4, *toady]
+      - age: [*admin, *mcnug-1, *mcnug-2, *mcnug-3, *tadpole, *toady]
 
   # anything flux applies
   - path_regex: ^kubernetes/.+\.sops\.ya?ml$

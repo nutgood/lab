@@ -17,13 +17,13 @@ Homelab v2, managed with GitOps; this repo is the single source of truth.
 | mcnug-1 | k3s server, ceph osd | 10.90.0.11           | 10.5.0.11            |
 | mcnug-2 | k3s server, ceph osd | 10.90.0.12           | 10.5.0.12            |
 | mcnug-3 | k3s server, ceph osd | 10.90.0.13           | 10.5.0.13            |
-| mcnug-4 | Home Assistant OS VM | 10.0.0.16 (home LAN) | -                    |
+| tadpole | Home Assistant OS VM | 10.0.0.16 (home LAN) | -                    |
 | toady   | T3 dev box           | 10.0.0.110 (home LAN)| -                    |
 
 mcnug-1 to mcnug-3 are Minisforum MS-01s with 128GB RAM. The 1TB NVMe holds
 NixOS (disko, ext4) and the 2TB NVMe is a raw Rook OSD.
 
-mcnug-4 is a headless Ryzen 7 255 mini PC (32GB) and is not in the cluster. It
+tadpole is a headless Ryzen 7 255 mini PC (32GB) and is not in the cluster. It
 runs Home Assistant OS as a libvirt VM, bridged onto the LAN (`br0`) so
 discovery works. The pinned HAOS image only seeds the VM disk on first boot, and
 HAOS updates itself after that. USB radios (the ZWA-2 for Z-Wave and the
@@ -48,7 +48,7 @@ nixos/
   bare-metal/
     mcnug/common.nix        shared by the k3s nodes
     mcnug/mcnug-{1,2,3}/    per-node configuration.nix
-    mcnug-4/                Home Assistant host
+    tadpole/                Home Assistant host
     toady/                  T3 dev box (btrfs across both disks)
   keys/                     admin + host SSH public keys
   secrets/common.yaml       tailscale key (admin + all hosts)

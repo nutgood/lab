@@ -8,7 +8,7 @@ export NIX_SSHOPTS := "-o IdentitiesOnly=yes -o IdentityAgent=none -i " + key
 default:
     @just --list
 
-hosts := "mcnug-1 mcnug-2 mcnug-3 mcnug-4 toady"
+hosts := "mcnug-1 mcnug-2 mcnug-3 tadpole toady"
 k3s_hosts := "mcnug-1 mcnug-2 mcnug-3"
 
 # evaluate every host

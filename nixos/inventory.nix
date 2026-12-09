@@ -8,7 +8,7 @@
     };
     # 2.5G port: management / ssh / nixos-anywhere
     mgmt.prefixLength = 24;
-    # home LAN (mcnug-4 + Home Assistant)
+    # home LAN (tadpole + Home Assistant)
     lan = {
       prefixLength = 24;
       gateway = "10.0.0.1";
@@ -56,7 +56,7 @@
       cephDisk = "/dev/disk/by-id/nvme-Samsung_SSD_990_PRO_2TB_S7L9NJ0Y320869H";
     };
     # Ryzen 7 255 mini PC on the home LAN; static host + HAOS VM addresses.
-    mcnug-4 = {
+    tadpole = {
       mgmtIp = "10.0.0.16";
       mgmtMac = "38:05:25:37:d1:60";
       haosIp = "10.0.0.94";
