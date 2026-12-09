@@ -4,3 +4,4 @@ resources:
   - database.yaml
   - standalone.yaml
   - networkpolicy.yaml
+  - ingress.yaml

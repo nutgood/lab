@@ -1,0 +1,18 @@
+# https://futo-backups.<tailnet>.ts.net via the tailscale operator: the web app
+# and API (TLS from Let's Encrypt, plain HTTP to the pod). Until an account is
+# connected the API is unauthenticated, so anyone on the tailnet can set it up.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: futo-backups
+  namespace: volsync-futo-backups
+spec:
+  ingressClassName: tailscale
+  defaultBackend:
+    service:
+      name: futo-backups
+      port:
+        name: api
+  tls:
+    - hosts:
+        - futo-backups

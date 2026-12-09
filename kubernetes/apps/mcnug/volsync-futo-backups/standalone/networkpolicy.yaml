@@ -1,5 +1,6 @@
 # The API (which can configure the standalone) only from this namespace, where
-# the operator runs; the restic endpoints from any namespace, for VolSync's movers.
+# the operator runs, and the tailscale ingress proxy; the restic endpoints from
+# any namespace, for VolSync's movers.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -13,6 +14,9 @@ spec:
   ingress:
     - from:
         - podSelector: {}
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: tailscale
       ports:
         - port: api
     - from:

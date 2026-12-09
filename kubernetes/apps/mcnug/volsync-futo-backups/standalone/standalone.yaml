@@ -1,7 +1,6 @@
 # FUTO Backups standalone, from the operator's example/standalone.yaml. It
 # serves its API and web app on 22676 and the restic endpoints on 22677, both
-# plain HTTP. Until an account is connected its API has no authentication: do
-# the first setup through `kubectl port-forward`, never an ingress.
+# plain HTTP. The web app is on the tailnet through ingress.yaml.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
