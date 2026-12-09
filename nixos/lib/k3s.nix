@@ -110,6 +110,12 @@ in
       # run the helm job on the host network; there is no CNI yet
       extraFieldDefinitions.spec.bootstrap = true;
       values = {
+        # restart the agents when this config changes
+        rollOutCiliumPods = true;
+        # pod MTU = the opwan tunnel's. cilium drops replies too big for opwan0
+        # without an ICMP, so public services stall seconds per connection on a
+        # 1500 MTU; ceph is on the host network and keeps 1500.
+        MTU = 1420;
         kubeProxyReplacement = true;
         # socket LB only in the host netns, or it bypasses the tailscale proxy pods
         socketLB.hostNamespaceOnly = true;
