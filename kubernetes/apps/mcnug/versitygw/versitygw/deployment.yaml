@@ -53,6 +53,10 @@ spec:
             # web UI and admin API on the S3 port, so one ingress serves all three
             - --webui-s3-prefix=/ui
             - --admin-path-prefix=/admin
+            # what the web UI offers on its login page: the tailnet ingress,
+            # not the pod IPs it would detect
+            - --webui-gateways=https://versity.${TAILNET}
+            - --webui-admin-gateways=https://versity.${TAILNET}/admin
             - --iam-dir=/nuggets/versity/iam
             - posix
             - --sidecar=/nuggets/versity/meta
