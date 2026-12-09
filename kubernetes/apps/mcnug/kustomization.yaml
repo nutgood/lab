@@ -7,6 +7,7 @@ kind: Kustomization
 resources:
   - cliproxyapi
   - cnpg-system
+  - csi-driver-nfs
   - hector
   - tailscale
   - volsync-futo-backups

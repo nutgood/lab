@@ -1,0 +1,35 @@
+# NFS CSI driver, for the shared "nuggets" export (10.5.0.5:/nuggets, NFS 4.1,
+# reached over the 10G cluster network). Any pod in any namespace mounts it as
+# an inline volume, which restricted pod security allows:
+#
+#   volumes:
+#     - name: nuggets
+#       csi:
+#         driver: nfs.csi.k8s.io
+#         volumeAttributes:
+#           server: 10.5.0.5
+#           share: /nuggets
+#           mountOptions: nfsvers=4.1,hard,noatime,nconnect=4
+#
+# The export is owned 988:988, mode 770: run the pod as uid 988, or add 988 to
+# supplementalGroups. Lives in kube-system because the node plugin is privileged.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: csi-driver-nfs
+  namespace: kube-system
+spec:
+  interval: 30m
+  chart:
+    spec:
+      chart: csi-driver-nfs
+      version: 4.13.6
+      sourceRef:
+        kind: HelmRepository
+        name: csi-driver-nfs
+  values:
+    feature:
+      enableInlineVolume: true
+      # never let the kubelet chown/chmod the share for a pod's fsGroup: it would
+      # walk all of it and rewrite every file's ownership
+      fsGroupPolicy: None
