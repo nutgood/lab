@@ -1,0 +1,21 @@
+# The API (which can configure the standalone) only from this namespace, where
+# the operator runs; the restic endpoints from any namespace, for VolSync's movers.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: futo-backups
+  namespace: volsync-futo-backups
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: futo-backups
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {}
+      ports:
+        - port: api
+    - from:
+        - namespaceSelector: {}
+      ports:
+        - port: restic

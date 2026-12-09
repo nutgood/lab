@@ -1,0 +1,9 @@
+# Snapshot CRDs + controller. Not listed in ../kustomization.yaml: the
+# snapshot-controller Kustomization in ../../../clusters/mcnug/ks.yaml applies it
+# before rook-ceph, because the RBD/CephFS snapshotter sidecars and the
+# VolumeSnapshotClasses under volsync-system need the CRDs first.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - helmrepository.yaml
+  - helmrelease.yaml

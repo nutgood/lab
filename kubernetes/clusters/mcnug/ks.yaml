@@ -1,11 +1,27 @@
-# Ordering: rook-ceph operator -> ceph cluster -> apps. Storage stays here rather
-# than under apps/ so a bad apps change can never prune it.
+# Ordering: snapshot CRDs -> rook-ceph operator -> ceph cluster -> apps. Storage
+# stays here rather than under apps/ so a bad apps change can never prune it.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: snapshot-controller
+  namespace: flux-system
+spec:
+  interval: 30m
+  path: ./kubernetes/apps/mcnug/snapshot-controller
+  prune: true
+  wait: true
+  sourceRef:
+    kind: GitRepository
+    name: lab
+---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
   name: rook-ceph
   namespace: flux-system
 spec:
+  dependsOn:
+    - name: snapshot-controller
   interval: 30m
   path: ./kubernetes/apps/mcnug/rook-ceph/operator
   prune: true

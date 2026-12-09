@@ -1,0 +1,7 @@
+# VolSync restic backups stored in FUTO Backups:
+# https://github.com/futo-org/volsync-futo-backups
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - standalone

@@ -1,0 +1,88 @@
+# FUTO Backups standalone, from the operator's example/standalone.yaml. It
+# serves its API and web app on 22676 and the restic endpoints on 22677, both
+# plain HTTP. Until an account is connected its API has no authentication: do
+# the first setup through `kubectl port-forward`, never an ingress.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: futo-backups-data
+  namespace: volsync-futo-backups
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: futo-backups
+  namespace: volsync-futo-backups
+spec:
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: futo-backups
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: futo-backups
+    spec:
+      # the image runs as root by default; node's uid works and fits the
+      # namespace's restricted pod security
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: standalone
+          image: ghcr.io/futo-org/backups/standalone:v1.32.0@sha256:c500d314392b5aa69981ee452d0b7eb3cc39b897f8decbc057dfb46a5ea32dcc
+          env:
+            - name: YUCCA_DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: futo-backups-db-app
+                  key: uri
+          ports:
+            - name: api
+              containerPort: 22676
+            - name: restic
+              containerPort: 22677
+          readinessProbe:
+            httpGet:
+              path: /
+              port: api
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: cache
+              mountPath: /cache
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: futo-backups-data
+        - name: cache
+          emptyDir: {}
+---
+# The operator finds the standalone through this Service's ports named api and restic.
+apiVersion: v1
+kind: Service
+metadata:
+  name: futo-backups
+  namespace: volsync-futo-backups
+spec:
+  selector:
+    app.kubernetes.io/name: futo-backups
+  ports:
+    - name: api
+      port: 22676
+    - name: restic
+      port: 22677
