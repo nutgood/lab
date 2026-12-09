@@ -112,10 +112,12 @@ in
       values = {
         # restart the agents when this config changes
         rollOutCiliumPods = true;
-        # pod MTU = the opwan tunnel's. cilium drops replies too big for opwan0
-        # without an ICMP, so public services stall seconds per connection on a
-        # 1500 MTU; ceph is on the host network and keeps 1500.
-        MTU = 1420;
+        # pod MTU fits the opwan tunnel (opwan0, 1420). cilium drops replies too
+        # big for it without an ICMP, so public services would stall seconds
+        # per connection. Its fib check also counts the 14-byte ethernet header
+        # of bond0 against opwan0's L3 MTU (+4), so the ceiling is 1410, not
+        # 1420. ceph is on the host network and keeps 1500.
+        MTU = 1400;
         kubeProxyReplacement = true;
         # socket LB only in the host netns, or it bypasses the tailscale proxy pods
         socketLB.hostNamespaceOnly = true;
