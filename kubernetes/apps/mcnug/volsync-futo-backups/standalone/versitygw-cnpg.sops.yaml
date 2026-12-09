@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: versitygw-cnpg
+    namespace: volsync-futo-backups
+stringData:
+    ACCESS_KEY_ID: ENC[AES256_GCM,data:giorEvYisnyLpljQJ0v/wHICHOE=,iv:H9JdQ2Gfbp2x5ReEc8IDoepwjh6qXnzILE0Hi0gFeps=,tag:p31yrhk9eFjI8VPaLbWCow==,type:str]
+    ACCESS_SECRET_KEY: ENC[AES256_GCM,data:AWcim3/oaXJk2PYGRVU1qVRSg8GSH3/53CAwtJU55r9HtfCLLnUTxA==,iv:7kfNy6OhU5OzGn8H7bUU/iPTJ/MNeGfi/KSZIKbkowI=,tag:8UU5ZM0UsSD7IOAefkhgUg==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSB5V3NIdmhmUzhCc3BybFcv
+            YiszSitrSmh0SmtpSEx6RzJmSjlVcGU1K2c4Ck9ielNlczBvcjllbXFPSjltZnBC
+            azROVDBIbHA1TWdOeWVBR2FDN2k1aFkKLS0tIE9TM2h5MmdQa3dhWmorOHVZbU95
+            K3lQSHIreHRMMitHbjBmWC80Rjd0c3MKP0SuWAf9KNYP7ZMDKBJj+E6JKSflvFgN
+            USwbwjTFSH/uJAdT/RuatpcTPiGZeNSyK8d1LiEtb7B7/Pf+Ep1Hig==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1escq6npv53nh8rgdt74dqa4s8nn6d0jed87y0lpapea5hr88dc9qds24hx
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBvQ0kyZGtrWHFkZ29MTHk3
+            QzZFRXJJelRzL1ZQSU8yT2dFNTUxenllSGl3CkJFcXM5c2d1SUViSzRuWVJKRVZR
+            bUlONjd3S2Y4M0kydXM0RkN5K2tRbFEKLS0tIHlDOUtqd0tleTd1cWpnT3QwL01k
+            dzM4RkUySERDSXY0VldxSGdxbHlMblEKCIL6hTQn1mQu8K9rLX+BjdWX6B8IMkaa
+            SB2T9aFkq3wYP+3IpXmfJRiYs153OoV+ghRVZ2fNRmBFWNmO9m0Hlg==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1k8ezk76uugjmtetagdzx0x54nda0fllr8jcplmh9lutn9m2ec52qujx5hs
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-09T14:05:50Z"
+    mac: ENC[AES256_GCM,data:OwOt7ikabyr0lIxaJrS612PxX983ZqEhT9unsRxZ2L/4xg6FPXkhWe+2NRT7edVihXTC1MvD1kOdyer7N69ReX4SvYor3GN1lu4LE6mjeApzkePF0hzg5tVOr1OjJSSCQcbbKTJPGnTZ5T5J0TkhimmG8CwHqH83laCSFzYAsws=,iv:tuXmVyo/ObGifNNC1uaN5VFXU3d9TDaAvxijDpPRJcY=,tag:OLnEQ8uvPbp//08pVjlX4w==,type:str]
+    version: 3.13.3

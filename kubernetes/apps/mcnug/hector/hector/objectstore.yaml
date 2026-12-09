@@ -1,0 +1,24 @@
+# WAL archive and base backups in versitygw (bucket cnpg-hector on the nuggets NFS
+# share, under <cluster name>/), with this namespace's own versitygw user,
+# which can only reach its own bucket.
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: versitygw
+  namespace: hector
+spec:
+  retentionPolicy: 30d
+  configuration:
+    destinationPath: s3://cnpg-hector/
+    endpointURL: http://versitygw.versitygw.svc:7070
+    s3Credentials:
+      accessKeyId:
+        name: versitygw-cnpg
+        key: ACCESS_KEY_ID
+      secretAccessKey:
+        name: versitygw-cnpg
+        key: ACCESS_SECRET_KEY
+    wal:
+      compression: gzip
+    data:
+      compression: gzip

@@ -2,6 +2,9 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - database.yaml
+  - versitygw-cnpg.sops.yaml
+  - objectstore.yaml
+  - scheduledbackup.yaml
   - standalone.yaml
   - networkpolicy.yaml
   - ingress.yaml

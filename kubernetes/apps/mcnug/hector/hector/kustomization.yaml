@@ -5,3 +5,6 @@ resources:
   - providers.sops.yaml
   - helmrelease.yaml
   - omlx.yaml
+  - versitygw-cnpg.sops.yaml
+  - objectstore.yaml
+  - scheduledbackup.yaml

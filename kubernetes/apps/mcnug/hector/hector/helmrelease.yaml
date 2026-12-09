@@ -34,3 +34,20 @@ spec:
       createNamespace: true
       # gvisor RuntimeClass + runsc come from nixos/lib/k3s.nix
       runtimeClassName: gvisor
+  # the chart has no backup settings: archive hector-db's WAL and base backups
+  # to versitygw (objectstore.yaml) through the barman-cloud plugin
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              group: postgresql.cnpg.io
+              kind: Cluster
+              name: hector-db
+            patch: |
+              - op: add
+                path: /spec/plugins
+                value:
+                  - name: barman-cloud.cloudnative-pg.io
+                    isWALArchiver: true
+                    parameters:
+                      barmanObjectName: versitygw

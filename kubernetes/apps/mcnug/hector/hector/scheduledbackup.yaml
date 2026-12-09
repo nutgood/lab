@@ -1,0 +1,16 @@
+# Daily base backup at 02:00 UTC, plus one right away; WAL is archived
+# continuously in between, so any point in the last 30 days can be restored.
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: hector-db-daily
+  namespace: hector
+spec:
+  schedule: "0 0 2 * * *"
+  immediate: true
+  backupOwnerReference: self
+  cluster:
+    name: hector-db
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io

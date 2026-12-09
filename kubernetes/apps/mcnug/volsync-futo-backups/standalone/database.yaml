@@ -10,3 +10,9 @@ spec:
   instances: 2
   storage:
     size: 1Gi
+  # WAL archiving + base backups to versitygw (objectstore.yaml)
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: versitygw
