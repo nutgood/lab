@@ -1,5 +1,6 @@
-# Ordering: snapshot CRDs -> rook-ceph operator -> ceph cluster -> apps. Storage
-# stays here rather than under apps/ so a bad apps change can never prune it.
+# Ordering: snapshot CRDs -> rook-ceph operator -> ceph cluster -> apps, with
+# operators (CNPG and friends) also before apps. Storage stays here rather than
+# under apps/ so a bad apps change can never prune it.
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
@@ -46,6 +47,23 @@ spec:
     kind: GitRepository
     name: lab
 ---
+# Operators whose CRDs apps uses; waited for, so apps never dry-runs a custom
+# resource before its CRD exists.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: operators
+  namespace: flux-system
+spec:
+  interval: 30m
+  path: ./kubernetes/apps/mcnug/operators
+  prune: true
+  wait: true
+  timeout: 10m
+  sourceRef:
+    kind: GitRepository
+    name: lab
+---
 # Workloads. Manifests under ./kubernetes/apps/mcnug may use ${DOMAIN} etc.; the
 # values come from the sops-encrypted cluster-settings secret so real hostnames
 # stay out of git.
@@ -57,6 +75,7 @@ metadata:
 spec:
   dependsOn:
     - name: rook-ceph-cluster
+    - name: operators
   interval: 10m
   path: ./kubernetes/apps/mcnug
   prune: true
