@@ -80,6 +80,26 @@ spec:
               value: "true"
             - name: PAPERLESS_SOCIAL_ACCOUNT_SYNC_SUPERUSER_GROUP
               value: paperless_admins
+            - name: PAPERLESS_TIME_ZONE
+              value: America/Toronto
+            - name: PAPERLESS_OCR_LANGUAGE
+              value: eng+fra
+            # Office documents and emails (tika.yaml)
+            - name: PAPERLESS_TIKA_ENABLED
+              value: "true"
+            - name: PAPERLESS_TIKA_ENDPOINT
+              value: http://paperless-tika:9998
+            - name: PAPERLESS_TIKA_GOTENBERG_ENDPOINT
+              value: http://paperless-gotenberg:3000
+            # browsable on the NFS share: 2026/ACME/Invoice December.pdf
+            - name: PAPERLESS_FILENAME_FORMAT
+              value: "{{ created_year }}/{{ correspondent }}/{{ title }}"
+            # OCR threads would otherwise follow the node's 20 cores and can
+            # outgrow the 4Gi limit on large scans
+            - name: PAPERLESS_TASK_WORKERS
+              value: "2"
+            - name: PAPERLESS_THREADS_PER_WORKER
+              value: "2"
           ports:
             - name: http
               containerPort: 8000

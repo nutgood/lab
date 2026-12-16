@@ -13,6 +13,7 @@ resources:
   - objectstore.yaml
   - scheduledbackup.yaml
   - valkey.yaml
+  - tika.yaml
   - pvc.yaml
   - media-nfs.yaml
   - deployment.yaml
