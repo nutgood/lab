@@ -30,6 +30,11 @@ creation_rules:
     key_groups:
       - age: [*admin, *mcnug-1]
 
+  # toady's agent credentials (claude via cliproxyapi): only toady
+  - path_regex: ^nixos/secrets/toady\.yaml$
+    key_groups:
+      - age: [*admin, *toady]
+
   # secrets every host needs (tailscale key)
   - path_regex: ^nixos/secrets/[^/]+\.yaml$
     key_groups:

@@ -281,6 +281,12 @@
 			"ip":  ["8000"],
 		},
 		{
+			// toady's agents reach cliproxyapi (quokka), a tailscale ingress
+			"src": ["tag:nuggets"],
+			"dst": ["tag:k8s"],
+			"ip":  ["tcp:443"],
+		},
+		{
 			// API server proxy, auth mode: tailnet admins get cluster-admin
 			"src": ["autogroup:admin"],
 			"dst": ["tag:k8s-operator"],

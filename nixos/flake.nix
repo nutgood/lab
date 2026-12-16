@@ -3,6 +3,8 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    # fast-moving tools stable lags on (toady's agent CLIs)
+    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     disko = {
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -21,6 +23,7 @@
     {
       self,
       nixpkgs,
+      nixpkgs-unstable,
       disko,
       sops-nix,
       comin,
@@ -51,7 +54,7 @@
         name: configuration:
         lib.nixosSystem {
           specialArgs = {
-            inherit inventory;
+            inherit inventory nixpkgs-unstable;
             host = inventory.hosts.${name};
           };
           modules = [
