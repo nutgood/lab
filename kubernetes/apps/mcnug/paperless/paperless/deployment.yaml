@@ -20,6 +20,9 @@ spec:
       labels:
         app.kubernetes.io/name: paperless
     spec:
+      # the service is named paperless: its links (PAPERLESS_PORT=tcp://...)
+      # would override paperless settings
+      enableServiceLinks: false
       # rootless: the image starts directly as this uid, no privilege remapping
       securityContext:
         runAsNonRoot: true
