@@ -8,13 +8,13 @@ metadata:
   annotations:
     backups.futo.tech/enabled: "true"
 spec:
-  sourcePVC: paperless-media
+  sourcePVC: paperless-media-nfs
   trigger:
     schedule: "30 3 * * *"
   restic:
     repository: paperless-media-restic
-    copyMethod: Snapshot
-    volumeSnapshotClassName: ceph-block
+    # NFS (media-nfs.yaml): no snapshots, read the share directly
+    copyMethod: Direct
     pruneIntervalDays: 7
     retain:
       daily: 7
@@ -25,6 +25,7 @@ spec:
       runAsUser: 1000
       runAsGroup: 1000
       fsGroup: 1000
+      supplementalGroups: [988]
       seccompProfile:
         type: RuntimeDefault
 ---
