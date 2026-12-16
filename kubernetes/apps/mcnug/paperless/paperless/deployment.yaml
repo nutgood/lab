@@ -43,6 +43,10 @@ spec:
           env:
             - name: PAPERLESS_URL
               value: https://paperless.${TAILNET}
+            # PAPERLESS_URL alone limits ALLOWED_HOSTS to the tailnet name; the
+            # printer uploads through the service, the probes use localhost
+            - name: PAPERLESS_ALLOWED_HOSTS
+              value: paperless.${TAILNET},paperless.paperless.svc,localhost
             # the tailscale ingress proxy
             - name: PAPERLESS_TRUSTED_PROXIES
               value: 10.42.0.0/16
@@ -81,17 +85,26 @@ spec:
             httpGet:
               path: /
               port: http
+              httpHeaders:
+                - name: Host
+                  value: localhost
             periodSeconds: 10
             failureThreshold: 60 # first boot runs the migrations
           readinessProbe:
             httpGet:
               path: /
               port: http
+              httpHeaders:
+                - name: Host
+                  value: localhost
             periodSeconds: 10
           livenessProbe:
             httpGet:
               path: /
               port: http
+              httpHeaders:
+                - name: Host
+                  value: localhost
             periodSeconds: 30
             failureThreshold: 5
           resources:
