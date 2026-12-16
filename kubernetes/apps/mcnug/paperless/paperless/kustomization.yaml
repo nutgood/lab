@@ -8,6 +8,8 @@ resources:
   # OIDC_CLIENT_SECRET, which terraform/pocket-id.tf registers in pocket-id; its
   # own file so the terraform CI key can read it (.sops.yaml)
   - oidc.sops.yaml
+  # PAPERLESS_AI_LLM_API_KEY: the OpenRouter key
+  - ai.sops.yaml
   - versitygw-cnpg.sops.yaml
   - database.yaml
   - objectstore.yaml

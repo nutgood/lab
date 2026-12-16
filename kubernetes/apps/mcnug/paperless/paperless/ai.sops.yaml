@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: paperless-ai
+    namespace: paperless
+stringData:
+    PAPERLESS_AI_LLM_API_KEY: ENC[AES256_GCM,data:WrzPdP8irLA0BVdbXeSFXW/PfXY0m1b8cJpjGXa2IwZwQJjc9IONK4FrVL+plpl9hZmRRiM+odEvnQLTQyVEuXYHE2oq5uuPYw==,iv:UPN0mTgBaXtt7uCLug/JpGsxCDOWq978OMHHwEMEcy0=,tag:TVhXfGS5uRCeVZWcu9GG8A==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBOV296Q0srdllrcjlpUm5i
+            VXpFZ3llam5tcDgxTGJJMzNWRlQ5RWtGbjA0CmJHOElRZXJTQXBHY3JRb21nMEJC
+            d3l2UFZESHdvSStvbloycmZFejcrMk0KLS0tIFFESTlpdmRyTU1VcnpPeTRzcW50
+            ZVhtNVo3SFQ0MU5neW5wS1ZRMVZNaFkKSn/M0EMasot2KemVVHWDuE+5KO+9XXqU
+            d4DJ+2c5iEWxrvb/Rq+f8Tze137pHgvO4fBJhuiKuxXo5uiwAGH/Mw==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1escq6npv53nh8rgdt74dqa4s8nn6d0jed87y0lpapea5hr88dc9qds24hx
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBMd3JEVzRrbENGWHk3bU1t
+            ZDYyMHZESzlkQ1dUQ29MdnZueGw0RTZIRzFBCmxuN3VpREc0bzRJcFhEak9mWXpW
+            aTdNQ1I1WHRoZVZlaHNpaC9iYk1VZk0KLS0tIG5TTUV1L3lTUzVZK2JYVnRYbGUv
+            OENIamd1SXFEYjFUZGVwdTk4MUg4LzAKm09Dhl2oeG4KinDIiNhitXt4v+oPTT88
+            IIXquB03aZD5aFR1earePHfVpPyDB9jPSGJ/F4CN28LC79AX9/f1/Q==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1k8ezk76uugjmtetagdzx0x54nda0fllr8jcplmh9lutn9m2ec52qujx5hs
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-16T01:47:32Z"
+    mac: ENC[AES256_GCM,data:j3dxb086pu99+yNaop20WRn7ockYfXYEnumOytT3Sq+KV+jfhAomT4rnquHy+9PnhkE8aSYgsNgEUri3KJBewRq1dfbWALB/ZXydP9XlOrBbKrBDofJ4+fapNUbPN7OZj+fYU1YasxZv+n8noCYx/ym3uCGOAa2EVe9oUKMx6Yw=,iv:nXe5PvNogejTGDF6jlDVggBornCDmYF9MwZt1PeuJ3k=,tag:Nn7Y+G4uR/xiapPOY/ovXA==,type:str]
+    version: 3.13.3
