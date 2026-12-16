@@ -1,0 +1,45 @@
+# Builds images/airprint (the virtual AirPrint printer for paperless) and, from
+# main, pushes ghcr.io/nutgood/lab-airprint:main (+ :sha-<commit>). The
+# deployment in kubernetes/apps/mcnug/airprint pulls :main whenever it restarts.
+name: airprint-image
+
+on:
+  pull_request:
+    paths: [images/airprint/**, .github/workflows/airprint-image.yml]
+  push:
+    branches: [main]
+    paths: [images/airprint/**, .github/workflows/airprint-image.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: docker/setup-buildx-action@v3
+
+      - if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: images/airprint
+          platforms: linux/amd64
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: |
+            ghcr.io/nutgood/lab-airprint:main
+            ghcr.io/nutgood/lab-airprint:sha-${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.description=Virtual AirPrint printer that files jobs in paperless-ngx
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

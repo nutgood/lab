@@ -1,5 +1,6 @@
 # Operators whose CRDs the workloads under ../ use (CNPG Clusters,
-# ScheduledBackups, barman ObjectStores). Not listed in ../kustomization.yaml:
+# ScheduledBackups, barman ObjectStores, cert-manager ClusterIssuers and
+# Certificates, Gateway API routes, Multus NetworkAttachmentDefinitions). Not listed in ../kustomization.yaml:
 # the operators Kustomization in ../../../clusters/mcnug/ks.yaml applies and
 # waits for these before apps, so a fresh cluster never dry-runs a custom
 # resource whose CRD doesn't exist yet.
@@ -8,3 +9,5 @@ kind: Kustomization
 resources:
   - cert-manager
   - cnpg-system
+  - envoy-gateway
+  - multus

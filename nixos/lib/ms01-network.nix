@@ -51,7 +51,30 @@ in
     networks."30-mgmt" = {
       matchConfig.PermanentMACAddress = host.mgmtMac;
       address = [ "${host.mgmtIp}/${toString net.mgmt.prefixLength}" ];
-      networkConfig.LinkLocalAddressing = "no";
+      networkConfig = {
+        LinkLocalAddressing = "no";
+        VLAN = [ "lan0" ];
+      };
+      linkConfig.RequiredForOnline = "no";
+    };
+
+    # The home LAN arrives tagged on the mgmt port. lan0 carries no address of
+    # its own: it is only the macvlan parent for pods that need to sit on the
+    # LAN (mDNS/AirPrint), attached through Multus.
+    netdevs."40-lan0" = {
+      netdevConfig = {
+        Name = "lan0";
+        Kind = "vlan";
+      };
+      vlanConfig.Id = net.lan.vlan;
+    };
+
+    networks."40-lan0" = {
+      matchConfig.Name = "lan0";
+      networkConfig = {
+        LinkLocalAddressing = "no";
+        IPv6AcceptRA = false;
+      };
       linkConfig.RequiredForOnline = "no";
     };
   };

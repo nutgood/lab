@@ -1,0 +1,51 @@
+# Multus (thin plugin) chained in front of cilium, so a pod can ask for a second
+# interface with the k8s.v1.cni.cncf.io/networks annotation. cilium stays the
+# primary network for every pod; cilium's cni.exclusive=false (nixos/lib/k3s.nix)
+# keeps it from renaming multus' config away. The chart's init container also
+# installs the reference CNI plugins (macvlan, dhcp, ...) into /opt/cni/bin, and
+# the dhcp daemon lets NetworkAttachmentDefinitions lease addresses from the LAN.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: multus-crd
+  namespace: kube-system
+spec:
+  interval: 30m
+  chart:
+    spec:
+      chart: rke2-multus-crd
+      version: 4.3.214
+      sourceRef:
+        kind: HelmRepository
+        name: rke2-charts
+  install:
+    crds: CreateReplace
+  upgrade:
+    crds: CreateReplace
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: multus
+  namespace: kube-system
+spec:
+  interval: 30m
+  dependsOn:
+    - name: multus-crd
+  chart:
+    spec:
+      chart: rke2-multus
+      version: 4.3.214
+      sourceRef:
+        kind: HelmRepository
+        name: rke2-charts
+  values:
+    # k3s with cilium uses the stock CNI paths (the chart defaults), not k3s' own
+    config:
+      cni_conf:
+        confDir: /etc/cni/net.d
+        binDir: /opt/cni/bin
+        multusAutoconfigDir: /etc/cni/net.d
+        kubeconfig: /etc/cni/net.d/multus.d/multus.kubeconfig
+    manifests:
+      dhcpDaemonSet: true

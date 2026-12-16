@@ -1,0 +1,29 @@
+# Daily restic backup of pocket-id-data to FUTO Backups (see
+# cliproxyapi/cliproxyapi/replicationsource.yaml).
+apiVersion: volsync.backube/v1alpha1
+kind: ReplicationSource
+metadata:
+  name: pocket-id-data
+  namespace: pocket-id
+  annotations:
+    backups.futo.tech/enabled: "true"
+spec:
+  sourcePVC: pocket-id-data
+  trigger:
+    schedule: "15 3 * * *"
+  restic:
+    repository: pocket-id-restic
+    copyMethod: Snapshot
+    volumeSnapshotClassName: ceph-block
+    pruneIntervalDays: 7
+    retain:
+      daily: 7
+      weekly: 4
+      monthly: 3
+    moverSecurityContext:
+      runAsNonRoot: true
+      runAsUser: 65532
+      runAsGroup: 65532
+      fsGroup: 65532
+      seccompProfile:
+        type: RuntimeDefault

@@ -4,3 +4,7 @@ result-*
 kubeconfig
 *.agekey
 *.dec.yaml
+.terraform/
+terraform/tfplan
+*.tfstate
+*.tfstate.*

@@ -1,0 +1,35 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: public
+  namespace: gateway
+spec:
+  gatewayClassName: envoy
+  infrastructure:
+    parametersRef:
+      group: gateway.envoyproxy.io
+      kind: EnvoyProxy
+      name: public
+  listeners:
+    # redirect.yaml sends everything to https, except cert-manager's HTTP-01
+    # solver routes, which match more specifically
+    - name: http
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces:
+          from: All
+    - name: https-auth
+      protocol: HTTPS
+      port: 443
+      hostname: auth.${DOMAIN}
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: auth-tls
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: pocket-id

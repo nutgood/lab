@@ -1,0 +1,66 @@
+# Plans terraform/ on pull requests and applies it from main. Every credential
+# and every value that names a domain, address or person is in a sops file;
+# the only Actions secret is SOPS_AGE_KEY, the terraform age key (.sops.yaml).
+# Values read from sops are sensitive, so the public logs never show them.
+name: terraform
+
+on:
+  pull_request:
+    paths:
+      - terraform/**
+      - scripts/tf.sh
+      - kubernetes/clusters/mcnug/cluster-settings.sops.yaml
+      - kubernetes/apps/mcnug/pocket-id/pocket-id/api-key.sops.yaml
+      - kubernetes/apps/mcnug/paperless/paperless/oidc.sops.yaml
+      - .github/workflows/terraform.yml
+  push:
+    branches: [main]
+    paths:
+      - terraform/**
+      - scripts/tf.sh
+      - kubernetes/clusters/mcnug/cluster-settings.sops.yaml
+      - kubernetes/apps/mcnug/pocket-id/pocket-id/api-key.sops.yaml
+      - kubernetes/apps/mcnug/paperless/paperless/oidc.sops.yaml
+      - .github/workflows/terraform.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: terraform
+  cancel-in-progress: false
+
+env:
+  SOPS_VERSION: v3.13.3
+
+jobs:
+  terraform:
+    # secrets aren't available to pull requests from forks
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      TF_IN_AUTOMATION: "true"
+      TF_INPUT: "false"
+      SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+
+      - name: Install sops
+        run: |
+          curl -fsSLo /usr/local/bin/sops "https://github.com/getsops/sops/releases/download/${SOPS_VERSION}/sops-${SOPS_VERSION}.linux.amd64"
+          chmod +x /usr/local/bin/sops
+
+      - run: terraform -chdir=terraform fmt -check -recursive -diff
+
+      - run: scripts/tf.sh validate -no-color
+
+      - run: scripts/tf.sh plan -no-color -lock-timeout=5m -out=tfplan
+
+      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: scripts/tf.sh apply -no-color -lock-timeout=5m tfplan

@@ -1,0 +1,20 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  # PAPERLESS_SECRET_KEY and the local admin (PAPERLESS_ADMIN_USER /
+  # PAPERLESS_ADMIN_PASSWORD, also used by the AirPrint bridge)
+  - secret.sops.yaml
+  # PAPERLESS_SOCIALACCOUNT_PROVIDERS (the pocket-id client) and
+  # OIDC_CLIENT_SECRET, which terraform/pocket-id.tf registers in pocket-id; its
+  # own file so the terraform CI key can read it (.sops.yaml)
+  - oidc.sops.yaml
+  - versitygw-cnpg.sops.yaml
+  - database.yaml
+  - objectstore.yaml
+  - scheduledbackup.yaml
+  - valkey.yaml
+  - pvc.yaml
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
+  - replicationsource.yaml

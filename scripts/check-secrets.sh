@@ -21,7 +21,7 @@ fi
 while IFS= read -r f; do
   # 3. files that must never be committed
   case "$f" in
-    *kubeconfig* | *.agekey | *.dec.yaml | *.dec.json | *.pem | *.key | *.p12 | *.tfstate* | \
+    *kubeconfig* | *.agekey | *.dec.yaml | *.dec.json | *.pem | *.key | *.p12 | *.tfstate* | */tfplan | \
       */id_rsa* | */id_ed25519* | */id_ecdsa* | .env | *.env)
       bad "forbidden file staged: $f"
       ;;
@@ -37,7 +37,8 @@ f = sys.argv[1]
 lines = sys.stdin.read().splitlines()
 if not any(l.startswith("sops:") for l in lines):
     sys.exit(f"{f}: no sops metadata, file is not encrypted")
-host_secret = f.startswith("nixos/secrets/")
+# fully encrypted files: every value must be ENC[...]
+host_secret = f.startswith(("nixos/secrets/", "terraform/"))
 in_sops = in_data = False
 for l in lines:
     if not l.strip() or l.lstrip().startswith("#"):

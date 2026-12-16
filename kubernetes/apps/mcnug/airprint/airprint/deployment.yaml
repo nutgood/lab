@@ -1,0 +1,67 @@
+# "Paperless", a virtual AirPrint printer on the home LAN: anything printed to it
+# from an iPhone, iPad or Mac is filed in paperless (paperless-upload posts it to
+# the API). Image: images/airprint, built by .github/workflows/airprint-image.yml.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: airprint
+  namespace: airprint
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate # two copies would fight over the mDNS name
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: airprint
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: airprint
+      annotations:
+        k8s.v1.cni.cncf.io/networks: '[{"name": "home-lan", "interface": "net1"}]'
+    spec:
+      containers:
+        - name: airprint
+          # floating tag rebuilt from main; pulled again whenever the pod restarts
+          image: ghcr.io/nutgood/lab-airprint:main
+          imagePullPolicy: Always
+          env:
+            - name: PRINTER_NAME
+              value: Paperless
+            - name: PAPERLESS_URL
+              value: http://paperless.paperless.svc:8000
+          envFrom:
+            - secretRef:
+                name: airprint
+          ports:
+            - name: ipp
+              containerPort: 631
+          readinessProbe:
+            tcpSocket:
+              port: ipp
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: ipp
+            initialDelaySeconds: 15
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+              # dbus and avahi start as root and drop to their own users
+              add: [CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID, KILL, NET_BIND_SERVICE]
+          volumeMounts:
+            - { name: spool, mountPath: /var/spool/ippeveprinter }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: spool
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}

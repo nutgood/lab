@@ -1,0 +1,57 @@
+# Daily restic backups of the documents and paperless' data to FUTO Backups (see
+# cliproxyapi/cliproxyapi/replicationsource.yaml).
+apiVersion: volsync.backube/v1alpha1
+kind: ReplicationSource
+metadata:
+  name: paperless-media
+  namespace: paperless
+  annotations:
+    backups.futo.tech/enabled: "true"
+spec:
+  sourcePVC: paperless-media
+  trigger:
+    schedule: "30 3 * * *"
+  restic:
+    repository: paperless-media-restic
+    copyMethod: Snapshot
+    volumeSnapshotClassName: ceph-block
+    pruneIntervalDays: 7
+    retain:
+      daily: 7
+      weekly: 4
+      monthly: 6
+    moverSecurityContext:
+      runAsNonRoot: true
+      runAsUser: 1000
+      runAsGroup: 1000
+      fsGroup: 1000
+      seccompProfile:
+        type: RuntimeDefault
+---
+apiVersion: volsync.backube/v1alpha1
+kind: ReplicationSource
+metadata:
+  name: paperless-data
+  namespace: paperless
+  annotations:
+    backups.futo.tech/enabled: "true"
+spec:
+  sourcePVC: paperless-data
+  trigger:
+    schedule: "45 3 * * *"
+  restic:
+    repository: paperless-data-restic
+    copyMethod: Snapshot
+    volumeSnapshotClassName: ceph-block
+    pruneIntervalDays: 7
+    retain:
+      daily: 7
+      weekly: 4
+      monthly: 3
+    moverSecurityContext:
+      runAsNonRoot: true
+      runAsUser: 1000
+      runAsGroup: 1000
+      fsGroup: 1000
+      seccompProfile:
+        type: RuntimeDefault

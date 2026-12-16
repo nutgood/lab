@@ -136,6 +136,9 @@ in
           "opwan+"
         ];
         l2announcements.enabled = true;
+        # leave other CNI configs alone: Multus (kubernetes/apps/mcnug/operators/
+        # multus) chains in front of cilium for pods with a second interface
+        cni.exclusive = false;
         externalIPs.enabled = true;
         operator.replicas = 2;
         hubble = {

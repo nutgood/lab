@@ -1,0 +1,302 @@
+// Tailnet policy, applied by terraform/tailscale.tf. Values that identify
+// people, devices or accounts are template variables filled from
+// terraform/secrets.sops.yaml (policy_<name>); add new ones there, never here.
+{
+	// Declare static groups of users. Use autogroups for all users or users with a specific role.
+	// "groups": {
+	//   "group:example": ["alice@example.com", "bob@example.com"],
+	// },
+
+	"tagOwners": {
+		"tag:mullvad":                ["autogroup:admin"],
+		"tag:secured":                ["autogroup:admin"],
+		"tag:remote":                 ["autogroup:admin"],
+		"tag:mcdouble":               ["autogroup:admin"],
+		"tag:exit":                   ["autogroup:admin"],
+		"tag:funnel":                 ["autogroup:admin"],
+		"tag:secured-dst":            ["autogroup:admin"],
+		"tag:ext":                    ["autogroup:admin"],
+		"tag:media":                  ["autogroup:admin"],
+		"tag:edge":                   ["autogroup:admin"],
+		"tag:nugget":                 ["autogroup:admin"],
+		"tag:internal-npm":           ["autogroup:admin"],
+		"${family_devices_tag}":        ["autogroup:admin"],
+		"tag:ts-pingvin":             ["autogroup:admin"],
+		"tag:ovh-lab":                ["autogroup:admin"],
+		"tag:ovh-nugs":               ["autogroup:admin"],
+		"tag:nomad-client":           ["autogroup:admin"],
+		"tag:nomad-server":           ["autogroup:admin"],
+		"tag:consul-client":          ["autogroup:admin"],
+		"tag:consul-server":          ["autogroup:admin"],
+		"tag:metrics-server":         ["autogroup:admin"],
+		"tag:metrics-client":         ["autogroup:admin"],
+		"tag:smb-server":             ["autogroup:admin"],
+		"tag:smb-client":             ["autogroup:admin"],
+		"tag:work-srv":               ["autogroup:admin"],
+		"tag:work-client":            ["autogroup:admin"],
+		"tag:portainer-agent":        ["autogroup:admin"],
+		"tag:edge-nginx-server":      ["autogroup:admin"],
+		"tag:edge-nginx-client":      ["autogroup:admin"],
+		"tag:otemp-srv":              ["autogroup:admin"],
+		"tag:otemp-metrics-srv":      ["autogroup:admin"],
+		"tag:nglabprx":               ["autogroup:admin"],
+		"tag:death-star-k8s":         ["autogroup:admin"],
+		"tag:k8s-operator":           [],
+		"tag:k8s":                    ["tag:k8s-operator"],
+		"tag:pve":                    ["autogroup:admin"],
+		"tag:dns-profile-my-devices": ["autogroup:admin"],
+		"tag:hk8s":                   ["autogroup:admin"],
+
+		// PVE nodes for integration tests
+		"tag:pve-integ-nodes": ["autogroup:admin"],
+
+		"tag:frameio-relay": ["autogroup:admin"],
+		"tag:rack-kiosk":    ["autogroup:admin"],
+		"tag:exe-dev":       ["autogroup:admin"],
+		"tag:hermes":        [],
+		"tag:omlx":          [],
+		"tag:omlx-client":   ["autogroup:admin"],
+		"tag:nuggets":       ["autogroup:admin"],
+	},
+
+	"nodeAttrs": [
+		{
+			"target": ["${mullvad_node_1}"],
+			"attr":   ["mullvad"],
+		},
+		{
+			"target": ["${mullvad_node_2}"],
+			"attr":   ["mullvad"],
+		},
+		{
+			"target": ["tag:mullvad"],
+			"attr":   ["mullvad"],
+		},
+		{
+			"target": ["tag:funnel", "tag:k8s"],
+			"attr":   ["funnel"],
+		},
+		{
+			"target": ["tag:dns-profile-my-devices"],
+			"attr":   ["nextdns:${nextdns_profile}"],
+		},
+	],
+
+	"autoApprovers": {
+		// A device tagged security can advertise exit nodes that are auto-approved
+		"exitNode": ["tag:exit"],
+	},
+
+	"grants": [
+		{
+			"src": ["tag:otemp-srv"],
+			"dst": ["tag:otemp-metrics-srv"],
+			"ip":  ["8428"],
+		},
+		{
+			"src": ["tag:nugget"],
+			"dst": ["tag:mcdouble"],
+			"ip":  ["22"],
+		},
+		{
+			"src": ["tag:edge-nginx-client"],
+			"dst": ["tag:edge-nginx-server"],
+			"ip":  ["1043"],
+		},
+		{
+			"src": ["tag:edge-nginx-client"],
+			"dst": ["tag:edge-nginx-server"],
+			"ip":  ["1083"],
+		},
+		{
+			"src": ["tag:edge-nginx-client"],
+			"dst": ["tag:edge-nginx-server"],
+			"ip":  ["1080"],
+		},
+		{
+			"src": ["*"],
+			"dst": ["*"],
+			"ip":  ["5201"],
+		},
+		// Allow all connections.
+		// Comment this section out if you want to define specific restrictions.
+		{
+			"src": ["tag:remote"],
+			"dst": ["tag:remote"],
+			"ip":  ["*"],
+		},
+		{
+			"src": ["tag:secured"],
+			"dst": ["*"],
+			"ip":  ["*"],
+		},
+		{
+			"src": ["tag:ext"],
+			"dst": ["tag:media"],
+			"ip":  ["*"],
+		},
+		{
+			"src": ["tag:edge"],
+			"dst": ["tag:secured-dst"],
+			"ip":  ["85"],
+		},
+		{
+			"src": ["tag:edge"],
+			"dst": ["tag:ovh-nugs"],
+			"ip":  ["*"],
+		},
+		{
+			"src": ["tag:ovh-nugs"],
+			"dst": ["tag:ovh-nugs"],
+			"ip":  ["*"],
+		},
+		{
+			"src": ["tag:nugget"],
+			"dst": ["tag:edge", "tag:portainer-agent"],
+			"ip":  ["9001"],
+		},
+		{
+			"src": ["tag:nugget"],
+			"dst": ["tag:edge"],
+			"ip":  ["5001"],
+		},
+		{
+			"src": ["tag:nugget"],
+			"dst": ["tag:edge"],
+			"ip":  ["2019"],
+		},
+		{
+			"src": ["tag:nugget"],
+			"dst": ["tag:ovh-lab"],
+			"ip":  ["*"],
+		},
+		{
+			"src": ["tag:ovh-lab"],
+			"dst": ["tag:nugget", "tag:ovh-nugs"],
+			"ip":  ["*"],
+		},
+		{
+			"src": ["${family_devices_tag}"],
+			"dst": ["tag:internal-npm"],
+			"ip":  ["80"],
+		},
+		{
+			"src": ["${family_devices_tag}"],
+			"dst": ["tag:internal-npm"],
+			"ip":  ["443"],
+		},
+		{
+			"src": ["tag:edge", "tag:ovh-nugs"],
+			"dst": ["tag:ts-pingvin"],
+			"ip":  ["3000"],
+		},
+		{
+			"src": ["tag:edge", "tag:ovh-nugs"],
+			"dst": ["tag:nugget"],
+			"ip":  ["1043"],
+		},
+		{
+			"src": ["tag:edge", "tag:ovh-nugs"],
+			"dst": ["tag:nugget"],
+			"ip":  ["35055"],
+		},
+		{
+			"src": ["tag:edge", "tag:ovh-nugs"],
+			"dst": ["${edge_extra_dst}"],
+			"ip":  ["*"],
+		},
+		// Nomad Clients to Nomad Servers
+		{
+			"src": ["tag:nomad-client", "tag:nomad-server"],
+			"dst": ["tag:nomad-server"],
+			"ip":  ["4647"],
+		},
+		// Nomad Clients to Nomad Servers
+		{
+			"src": ["tag:nomad-client", "tag:nomad-server"],
+			"dst": ["tag:nomad-server"],
+			"ip":  ["4646"],
+		},
+		// Nomad Clients to Nomad Servers
+		{
+			"src": ["tag:nomad-client", "tag:nomad-server"],
+			"dst": ["tag:nomad-server"],
+			"ip":  ["4648"],
+		},
+		// Consul Clients to Consul Servers
+		{
+			"src": ["tag:consul-client", "tag:consul-server"],
+			"dst": ["tag:consul-server"],
+			"ip":  ["8502"],
+		},
+		// Consul Clients to Consul Servers
+		{
+			"src": ["tag:consul-client", "tag:consul-server"],
+			"dst": ["tag:consul-server"],
+			"ip":  ["8503"],
+		},
+		// Consul Clients to Consul Servers
+		{
+			"src": ["tag:consul-client", "tag:consul-server"],
+			"dst": ["tag:consul-server"],
+			"ip":  ["8301"],
+		},
+		// Consul Clients to Consul Servers
+		{
+			"src": ["tag:consul-client", "tag:consul-server"],
+			"dst": ["tag:consul-server"],
+			"ip":  ["8501"],
+		},
+		// Consul Clients to Consul Servers
+		{
+			"src": ["tag:consul-client", "tag:consul-server"],
+			"dst": ["tag:consul-server"],
+			"ip":  ["8300"],
+		},
+		// Consul Clients to Consul Servers
+		{
+			"src": ["tag:consul-client", "tag:consul-server"],
+			"dst": ["tag:consul-server", "tag:consul-client"],
+			"ip":  ["10000-32000"],
+		},
+		// Metrics
+		{
+			"src": ["tag:metrics-client"],
+			"dst": ["tag:metrics-server"],
+			"ip":  ["1043"],
+		},
+		{
+			"src": ["tag:rack-kiosk"],
+			"dst": ["tag:rack-kiosk"],
+			"ip":  ["tcp:80-443"],
+		},
+		{
+			"src": ["tag:exe-dev"],
+			"dst": ["${exe_dev_dst}"],
+			"ip":  ["*"],
+		},
+		{
+			"src": ["tag:k8s", "tag:omlx-client"],
+			"dst": ["tag:omlx"],
+			"ip":  ["8000"],
+		},
+		{
+			// API server proxy, auth mode: tailnet admins get cluster-admin
+			"src": ["autogroup:admin"],
+			"dst": ["tag:k8s-operator"],
+			"ip":  ["tcp:443"],
+			"app": {
+				"tailscale.com/cap/kubernetes": [{"impersonate": {"groups": ["system:masters"]}}],
+			},
+		},
+	],
+
+	// Test access rules every time they're saved.
+	// "tests": [
+	//   {
+	//       "src": "alice@example.com",
+	//       "accept": ["tag:example"],
+	//       "deny": ["100.101.102.103:443"],
+	//   },
+	// ],
+}

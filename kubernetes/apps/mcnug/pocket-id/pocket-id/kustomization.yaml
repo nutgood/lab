@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  # ENCRYPTION_KEY: encrypts secrets at rest in the database
+  - secret.sops.yaml
+  # STATIC_API_KEY: admin API key terraform/pocket-id.tf uses; its own file so
+  # the terraform CI key can read it (.sops.yaml)
+  - api-key.sops.yaml
+  - pvc.yaml
+  - deployment.yaml
+  - service.yaml
+  - httproute.yaml
+  - replicationsource.yaml

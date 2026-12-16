@@ -22,7 +22,11 @@ Never commit, push, paste into an issue or PR, or print in output:
 How secrets are handled here:
 
 - Every secret lives in a sops-encrypted file: `nixos/secrets/*.yaml` for
-  hosts, `kubernetes/**/*.sops.yaml` for Flux. Recipients are in `.sops.yaml`.
+  hosts, `kubernetes/**/*.sops.yaml` for Flux, `terraform/secrets.sops.yaml`
+  for Terraform. Recipients are in `.sops.yaml`.
+- Terraform reads every sensitive value from sops (`terraform/sops.tf`), never
+  from variables or plain text. Its CI logs are public: keep anything
+  identifying out of plain-text resource arguments.
 - Edit with `sops <file>` in place. Never write decrypted content to a file
   inside the repo. If you need a temp file, put it outside the repo and delete
   it afterwards.

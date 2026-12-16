@@ -1,0 +1,17 @@
+# Envoy Gateway: the Gateway API implementation for public traffic (the
+# Gateway itself is in ../../gateway). The chart also installs the Gateway API
+# CRDs, which is why it sits in this layer.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: envoy-gateway
+  namespace: envoy-gateway-system
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: envoy-gateway
+  install:
+    crds: CreateReplace
+  upgrade:
+    crds: CreateReplace
