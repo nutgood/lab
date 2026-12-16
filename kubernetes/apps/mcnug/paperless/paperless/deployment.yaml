@@ -76,8 +76,8 @@ spec:
               value: "true"
             - name: PAPERLESS_REDIRECT_LOGIN_TO_SSO
               value: "true"
-            # the login form is gone; the local admin still works for the API
-            # (the AirPrint bridge) and /admin
+            # the login form is gone; local accounts (admin, the AirPrint
+            # bridge's add-only "airprint") still work for the API and /admin
             - name: PAPERLESS_DISABLE_REGULAR_LOGIN
               value: "true"
             - name: PAPERLESS_SOCIAL_ACCOUNT_SYNC_SUPERUSER_GROUP
