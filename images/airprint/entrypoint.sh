@@ -4,6 +4,9 @@
 set -euo pipefail
 
 : "${PRINTER_NAME:=Paperless}"
+# one printer per paperless account: each needs its own mDNS host name
+: "${AVAHI_HOSTNAME:=paperless-printer}"
+sed -i "s/^host-name=.*/host-name=${AVAHI_HOSTNAME}/" /etc/avahi/avahi-daemon.conf
 
 mkdir -p /run/dbus /run/avahi-daemon /var/spool/ippeveprinter /var/lib/ippeveprinter
 rm -f /run/dbus/pid /run/avahi-daemon/pid
@@ -14,7 +17,7 @@ while [ ! -S /run/dbus/system_bus_socket ]; do sleep 0.2; done
 avahi-daemon --no-chroot --no-rlimits &
 sleep 1
 
-# No -n: ippeveprinter takes avahi's host name (paperless-printer.local) for its
+# No -n: ippeveprinter takes avahi's host name ($AVAHI_HOSTNAME.local) for its
 # URIs and listens on every address.
 # AirPrint: _universal subtype, URF + PDF + JPEG; iOS and macOS send PDF when
 # it is offered, URF raster is converted by paperless-upload
