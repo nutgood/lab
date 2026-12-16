@@ -38,7 +38,7 @@ restart-k3s *nodes:
       ssh $NIX_SSHOPTS root@$ip "systemctl restart k3s && sleep 10 && k3s kubectl wait node/$h --for=condition=Ready --timeout=5m"
     done
 
-# terraform with its sops credentials, e.g. `just tf plan`
+# OpenTofu on terraform/ with its sops credentials, e.g. `just tf plan`
 tf *args:
     scripts/tf.sh "$@"
 

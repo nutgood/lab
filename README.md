@@ -122,9 +122,9 @@ printer files, which belong to the local `admin` account.
 The printer appears on iPhones, iPads and Macs on the home LAN as **Paperless**.
 Anything printed to it is uploaded to paperless.
 
-## Terraform
+## Terraform (OpenTofu)
 
-`terraform/` manages the Cloudflare DNS records, the whole tailnet policy and
+`terraform/` is applied with [OpenTofu](https://opentofu.org) and manages the Cloudflare DNS records, the whole tailnet policy and
 pocket-id's clients and groups. Nothing sensitive is in it in plain text:
 credentials and the policy's identifying values are in
 `terraform/secrets.sops.yaml`, and the domain, tailnet, public IP and app keys
@@ -132,11 +132,12 @@ are read from the same sops files flux uses (`terraform/sops.tf`). State is in
 the R2 bucket `lab-tfstate`.
 
 ```sh
-just tf plan      # scripts/tf.sh: sops exec-env + terraform init + terraform
+just tf plan      # scripts/tf.sh: sops exec-env + tofu init + tofu
 just tf apply
 ```
 
-GitHub Actions plans on pull requests and applies from `main`. Its only secret
+GitHub Actions plans on pull requests and applies automatically on every push
+to `main`. Its only secret
 is `SOPS_AGE_KEY`, the private half of the `terraform` age key in `.sops.yaml`,
 which can decrypt `terraform/*.sops.yaml` and the three kubernetes files listed
 there, nothing else. To rotate it, generate a new key, replace the recipient,

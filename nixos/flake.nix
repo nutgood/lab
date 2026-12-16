@@ -68,11 +68,7 @@
       devShells = forAllSystems (
         system:
         let
-          pkgs = import nixpkgs {
-            inherit system;
-            # terraform is BUSL
-            config.allowUnfreePredicate = pkg: nixpkgs.lib.getName pkg == "terraform";
-          };
+          pkgs = nixpkgs.legacyPackages.${system};
         in
         {
           default = pkgs.mkShellNoCC {
@@ -86,8 +82,8 @@
               kubernetes-helm
               nixos-anywhere
               nixos-rebuild-ng
+              opentofu
               sops
-              terraform
             ];
             shellHook = ''
               export SOPS_AGE_KEY_FILE=''${SOPS_AGE_KEY_FILE:-$HOME/.config/sops/age/keys.txt}
