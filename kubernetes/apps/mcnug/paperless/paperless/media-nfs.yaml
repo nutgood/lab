@@ -1,0 +1,76 @@
+# media: the original and archived documents, on the nuggets NFS share
+# (10.5.0.5:/nuggets/paperless/media, see csi-driver-nfs/helmrelease.yaml). A
+# static PV rather than an inline volume, so volsync can back it up
+# (replicationsource.yaml). The share is owned 988:988, mode 770: the job below
+# creates the directory as 988 with mode 2770 (setgid, so every file paperless
+# writes stays in group 988), and paperless runs with 988 as a supplemental
+# group. Until the job has run, the paperless pod waits on the mount.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: paperless-media
+spec:
+  capacity:
+    storage: 100Gi # informational: NFS has no quota here
+  accessModes: [ReadWriteMany]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  mountOptions: [nfsvers=4.1, hard, noatime, nconnect=4]
+  csi:
+    driver: nfs.csi.k8s.io
+    volumeHandle: 10.5.0.5#nuggets#paperless/media
+    volumeAttributes:
+      server: 10.5.0.5
+      share: /nuggets/paperless/media
+  claimRef:
+    namespace: paperless
+    name: paperless-media-nfs
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: paperless-media-nfs
+  namespace: paperless
+spec:
+  accessModes: [ReadWriteMany]
+  storageClassName: ""
+  volumeName: paperless-media
+  resources:
+    requests:
+      storage: 100Gi
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: paperless-media-dir
+  namespace: paperless
+spec:
+  backoffLimit: 10
+  template:
+    spec:
+      restartPolicy: OnFailure
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 988
+        runAsGroup: 988
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: mkdir
+          image: valkey/valkey:9.0.9-alpine
+          command: [sh, -c, "mkdir -p /nuggets/paperless/media && chmod 2770 /nuggets/paperless /nuggets/paperless/media"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - { name: nuggets, mountPath: /nuggets }
+      volumes:
+        - name: nuggets
+          csi:
+            driver: nfs.csi.k8s.io
+            volumeAttributes:
+              server: 10.5.0.5
+              share: /nuggets
+              mountOptions: nfsvers=4.1,hard,noatime,nconnect=4
