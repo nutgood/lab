@@ -42,6 +42,8 @@ spec:
                 name: paperless
             - secretRef:
                 name: paperless-oidc
+            - secretRef:
+                name: paperless-ai
           env:
             - name: PAPERLESS_URL
               value: https://paperless.${TAILNET}
@@ -96,6 +98,23 @@ spec:
               value: "{{ created_year }}/{{ correspondent }}/{{ title }}"
             # OCR threads would otherwise follow the node's 20 cores and can
             # outgrow the 4Gi limit on large scans
+            # AI suggestions and document chat through OpenRouter: document text
+            # leaves the lab. The embeddings feed the LLM index (RAG), rebuilt
+            # daily. Settings in the admin UI override these.
+            - name: PAPERLESS_AI_ENABLED
+              value: "true"
+            - name: PAPERLESS_AI_LLM_BACKEND
+              value: openai-like
+            - name: PAPERLESS_AI_LLM_ENDPOINT
+              value: https://openrouter.ai/api/v1
+            - name: PAPERLESS_AI_LLM_MODEL
+              value: anthropic/claude-haiku-5.5
+            - name: PAPERLESS_AI_LLM_EMBEDDING_BACKEND
+              value: openai-like
+            - name: PAPERLESS_AI_LLM_EMBEDDING_MODEL
+              value: openai/text-embedding-3-small
+            - name: PAPERLESS_AI_LLM_ALLOW_INTERNAL_ENDPOINTS
+              value: "false"
             - name: PAPERLESS_TASK_WORKERS
               value: "2"
             - name: PAPERLESS_THREADS_PER_WORKER
