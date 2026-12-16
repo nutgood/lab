@@ -1,12 +1,17 @@
-# This file is maintained automatically by "terraform init".
+# This file is maintained automatically by "tofu init".
 # Manual edits may be lost in future updates.
 
-provider "registry.terraform.io/carlpett/sops" {
+provider "registry.opentofu.org/carlpett/sops" {
   version     = "1.4.1"
   constraints = "~> 1.4"
   hashes = [
+    "h1:++2JmC1ykEcRLHiB7kRhqq9kfxH3H28zWWCGYJt6xwE=",
+    "h1:Bxls7vaSoHFx5oLyCC4BKWkF9A24QyYI+LDR0xwjyBo=",
+    "h1:CtjK3CV+eu5920uq2ma3cJrtPXgYqAhKoyNPsjsi2cE=",
     "h1:HyIxpskyTiLdJhGFJYzCk45IsG7zMe3K+y7em3k23BE=",
     "h1:nTX8t1aP800EVoUFK9p7/IfSihRN3CAgTiawINe2CLY=",
+    "h1:vmBW+4J2FkW/zuDesBHYHpS4eqGZveI43AHwvDczzSw=",
+    "h1:znlUxdbGKlHDWA0hZ4E2nEW4h2x0fTsQD4pau4+KyRw=",
     "zh:4df8dea170a4cd926ca6ef0b9fa6fd1d8c1fa9bc9e78333d544a74c24e269cf9",
     "zh:5cf661333ec5d5cce3b7c0fc399052cf8f8c50f6cb0a50f5aec2f91d83685e1e",
     "zh:680616383404bc836a2d740a0dfae4691c18c8616f346e8fa795a1d790a2d888",
@@ -17,11 +22,17 @@ provider "registry.terraform.io/carlpett/sops" {
   ]
 }
 
-provider "registry.terraform.io/cloudflare/cloudflare" {
+provider "registry.opentofu.org/cloudflare/cloudflare" {
   version     = "5.30.0"
   constraints = "~> 5.30"
   hashes = [
     "h1:NxMn7OFjTtzHfywm9ApG7ihXGUWTvHyYUlE7TfSDHbs=",
+    "h1:QoLyxQOiprZ4GNtzcQ8uIQBH7KqGZh/qBuHZ4ZmJcPg=",
+    "h1:cVBUKcrlxL5lwXtXVfLN9rLOBMm5ZJ5ubOXheZNwVjo=",
+    "h1:giF6IwqLkz9ZE7KrAUqjwLl5yzSMT8M5VjJ+L0nnmmg=",
+    "h1:hOZIL0FKBrIJQLFxjTcCTcD3+9EX6LAfF5z7SvRSi7g=",
+    "h1:pUC18Fh745X59mbmDmgfpYKnXit+eUHcNBs/er1L8qg=",
+    "h1:u2Uf9tlcO9iHvy3rzkRspkWpXm+mwWpWVTbcMPT/DH4=",
     "h1:vSJ8bXDo/TK1f7h+KN9rJ3E8drnKezOM0OQdgu17mkc=",
     "zh:12d72091aaa841671b1a9a5ef243ff444d8a4676e9bdaaca72e968db46030483",
     "zh:84755faf99bb35c55081f570d80abd737aa6ebdadc9ee98d509c7bf61b405a78",
@@ -35,12 +46,19 @@ provider "registry.terraform.io/cloudflare/cloudflare" {
   ]
 }
 
-provider "registry.terraform.io/pocket-id/pocketid" {
+provider "registry.opentofu.org/pocket-id/pocketid" {
   version     = "3.0.0"
   constraints = "~> 3.0"
   hashes = [
+    "h1:5UCGGlnHY01CDvMvYD+ZkU65MUVAg51a5QpSr5uivBQ=",
+    "h1:CEFvGlqJaojuwAyMsPlF5Nh8TA9u4pcrIEAOF6O+2Ek=",
+    "h1:HXBbkaP2DErMZ5bL9/R/cz0MkGojeLB6ltPoBtshbc8=",
+    "h1:J6iTBJpw9/wdZU+s12GPmwGODjfUsiT9GEUDlieUttc=",
     "h1:VSGVlpq5HpvUwI6v/t/Feo6jATFP/lowKiAln7UW2Tg=",
     "h1:YHIPF/3xWJAWCKlseN59PWRGKVabfHa/dE63qceZlgE=",
+    "h1:Yf1YBxJCdxYiPXZtUFdOzmjGc3YW9oMnE/hcl45wd9Q=",
+    "h1:axe+ywRct1jJkuX6sPz/l//Tj4t2tU5qasFdaWpWXVU=",
+    "h1:gRKm5S1F6lF4X7dYzmL1XVOnhSr9YY0/XLGSt0ithNM=",
     "zh:0bc25807133ff0d35e74f7eb2e207e50b5e6c0ea3954429f99ca5eeac42d908e",
     "zh:0eb87008372b36d00f8e893455fbac8cf86ec40d0ec487f553ab4f0981080ef0",
     "zh:16a70ce77c43154958848358171fdff600eedb5bb580a9b1e2018c5e70e9518e",
@@ -56,12 +74,23 @@ provider "registry.terraform.io/pocket-id/pocketid" {
   ]
 }
 
-provider "registry.terraform.io/tailscale/tailscale" {
+provider "registry.opentofu.org/tailscale/tailscale" {
   version     = "0.30.0"
   constraints = "~> 0.30"
   hashes = [
+    "h1:0KDVeo1C27rzLL7q4lKB+I12k7h6wQ9VPJnigejIsCE=",
+    "h1:1gGbEpL0AbI/WOZ/3tODqH6emy56Nz8eBXdpmLDoKdY=",
+    "h1:9WkwZEAoS7CJGFZKFoGgSlG1lwe/yngYC2BPCzLcbaQ=",
+    "h1:EGLbRgq416CjEGqJIpOuLc3naLxONJ/A+mX59Barc/s=",
+    "h1:FyZLjq/+yYQXwjm31AIMiLgLgzb1BNEyXlDyQoZefhY=",
+    "h1:H2xo6Wb9GctiX6jQPxVqROPVsrLcJwzi01cYsvpd8Xo=",
+    "h1:OE+ZCq0f43MHoXANxUeqHKid9wwfl8hB/FMsggsOp/I=",
+    "h1:UTjLjmU1efabu7iaNkle7XtVb8wX0+5A/TyNkQtUpXk=",
     "h1:Z1ZksETzZ1F5Ug3z3Jn4asutdlifd2gk89UTQBy/wqA=",
     "h1:dlHZ0UtWxr6tzRj/NAOeCzJVn374cgPdVwInKY1zfes=",
+    "h1:tBuz658tG3fCtN6IwgNsPL1wsdilv4+gnwQ5/JoboOY=",
+    "h1:vObqeOsFJ4+iawoTMah0NnFQuOarUaa53awScJmQ99A=",
+    "h1:zDYj+I2Uo6Su13exE/C1mUJ0g/zZLAFuUR1jBJr38ds=",
     "zh:246b17c98b9f9e7c4d54d2dbd4a8f12f9631526a51e782746ed3367656fcabfa",
     "zh:5037942a200179b4fbd45ac7ca5d106bf3957faaf9fd9159ff434f67a7321200",
     "zh:5be9fd3c50cf8c661bb152f49cb3cc64a9a78e767634a1118e4ced22b5c3ab17",
