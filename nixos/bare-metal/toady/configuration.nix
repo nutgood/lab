@@ -1,17 +1,21 @@
 # Headless dev box on the home LAN; its only job is T3. leca connects over SSH
 # and T3 installs and runs itself as a systemd user service from ~/.t3, so the
-# glibc binaries it (and the agents) download need nix-ld.
+# glibc binaries it downloads need nix-ld. The agent CLIs and devtools come
+# from Nix (agents.nix, devtools.nix).
 {
   host,
   inventory,
-  pkgs,
   ...
 }:
 let
   lan = inventory.network.lan;
 in
 {
-  imports = [ ./disk.nix ];
+  imports = [
+    ./disk.nix
+    ./agents.nix
+    ./devtools.nix
+  ];
 
   boot.kernelModules = [ "kvm-amd" ];
   hardware.cpu.amd.updateMicrocode = true;
@@ -55,7 +59,10 @@ in
 
   users.users.leca = {
     isNormalUser = true;
-    extraGroups = [ "wheel" ];
+    extraGroups = [
+      "wheel"
+      "docker"
+    ];
     # start T3's user service at boot, without a login session
     linger = true;
     openssh.authorizedKeys.keyFiles = [ ../../keys/leca.pub ];
@@ -65,19 +72,6 @@ in
   nix.settings.trusted-users = [ "leca" ];
 
   programs.nix-ld.enable = true;
-
-  environment.systemPackages = with pkgs; [
-    curl
-    fd
-    gcc
-    gh
-    gnumake
-    nodejs
-    python3
-    ripgrep
-    tmux
-    unzip
-    uv
-    wget
-  ];
+  # T3's installer puts its `t3` launcher in ~/.local/bin
+  environment.localBinInPath = true;
 }
