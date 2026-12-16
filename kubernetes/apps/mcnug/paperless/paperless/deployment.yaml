@@ -82,6 +82,11 @@ spec:
               value: "true"
             - name: PAPERLESS_SOCIAL_ACCOUNT_SYNC_SUPERUSER_GROUP
               value: paperless_admins
+            # everyday permissions for every new pocket-id login; documents stay
+            # private to their owner unless shared with the group
+            # (taxonomy-share.yaml, ../../airprint printer-famille)
+            - name: PAPERLESS_SOCIAL_ACCOUNT_DEFAULT_GROUPS
+              value: famille
             - name: PAPERLESS_TIME_ZONE
               value: America/Toronto
             - name: PAPERLESS_OCR_LANGUAGE

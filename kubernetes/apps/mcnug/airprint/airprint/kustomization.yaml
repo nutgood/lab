@@ -5,5 +5,6 @@ resources:
   # may only add documents (no superuser credentials in the printer pods)
   - secret.sops.yaml
   - networkattachmentdefinition.yaml
-  # one printer per paperless account
+  # one printer per paperless account, plus a shared one
   - printer-nutgood.yaml
+  - printer-famille.yaml
