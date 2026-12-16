@@ -1,0 +1,15 @@
+# The public Gateway: HTTPRoutes from any namespace attach to it with
+#   parentRefs: [{ name: public, namespace: gateway, sectionName: https-<host> }]
+# Each public host gets an HTTPS listener and a Certificate here, and a DNS
+# record in terraform/cloudflare.tf (proxied by Cloudflare).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - gatewayclass.yaml
+  - envoyproxy.yaml
+  - gateway.yaml
+  - clienttrafficpolicy.yaml
+  - redirect.yaml
+  - clusterissuer.yaml
+  - certificates.yaml

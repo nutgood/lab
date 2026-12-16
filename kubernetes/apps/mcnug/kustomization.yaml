@@ -5,10 +5,14 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
+  - airprint
   - cilium
   - cliproxyapi
   - csi-driver-nfs
+  - gateway
   - hector
+  - paperless
+  - pocket-id
   - tailscale
   - versitygw
   - volsync-futo-backups

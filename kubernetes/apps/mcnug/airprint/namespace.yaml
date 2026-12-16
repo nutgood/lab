@@ -1,0 +1,7 @@
+# baseline, not restricted: avahi and dbus run as root inside the printer pod
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: airprint
+  labels:
+    pod-security.kubernetes.io/enforce: baseline

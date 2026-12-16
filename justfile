@@ -38,6 +38,10 @@ restart-k3s *nodes:
       ssh $NIX_SSHOPTS root@$ip "systemctl restart k3s && sleep 10 && k3s kubectl wait node/$h --for=condition=Ready --timeout=5m"
     done
 
+# terraform with its sops credentials, e.g. `just tf plan`
+tf *args:
+    scripts/tf.sh "$@"
+
 # scan staged changes for secrets (also runs as the pre-commit hook)
 check-secrets:
     scripts/check-secrets.sh

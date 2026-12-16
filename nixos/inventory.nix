@@ -8,8 +8,9 @@
     };
     # 2.5G port: management / ssh / nixos-anywhere
     mgmt.prefixLength = 24;
-    # home LAN (tadpole + Home Assistant)
+    # home LAN (tadpole + Home Assistant); tagged on the k3s nodes' mgmt port
     lan = {
+      vlan = 1;
       prefixLength = 24;
       gateway = "10.0.0.1";
       nameservers = [

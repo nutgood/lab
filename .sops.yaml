@@ -10,6 +10,9 @@ keys:
   - &toady age1ucxpx6mdmqc8wrrxahxd0kzuvev5742c9t3plmv0hwhttfzwsdrs62e8qr
   # flux in-cluster decryption key (private half lives in nixos/secrets/k3s.yaml)
   - &flux age1k8ezk76uugjmtetagdzx0x54nda0fllr8jcplmh9lutn9m2ec52qujx5hs
+  # terraform in GitHub Actions (private half only in the SOPS_AGE_KEY Actions
+  # secret; to rotate, generate a new one, replace it here and run updatekeys)
+  - &terraform age1m4vuhuy3fduvty5dc7dl8lcfnamgjsn3hdusye9xyhe08v7nqslqcldg9p
 
 creation_rules:
   # host SSH + age private keys: only the admin can read these
@@ -31,6 +34,17 @@ creation_rules:
   - path_regex: ^nixos/secrets/[^/]+\.yaml$
     key_groups:
       - age: [*admin, *mcnug-1, *mcnug-2, *mcnug-3, *tadpole, *toady]
+
+  # terraform's own credentials and values
+  - path_regex: ^terraform/.+\.sops\.ya?ml$
+    key_groups:
+      - age: [*admin, *terraform]
+
+  # flux secrets terraform reads too (terraform/sops.tf); keep this list short
+  - path_regex: ^kubernetes/(clusters/mcnug/cluster-settings|apps/mcnug/pocket-id/pocket-id/api-key|apps/mcnug/paperless/paperless/oidc)\.sops\.yaml$
+    encrypted_regex: ^(data|stringData)$
+    key_groups:
+      - age: [*admin, *flux, *terraform]
 
   # anything flux applies
   - path_regex: ^kubernetes/.+\.sops\.ya?ml$

@@ -1,0 +1,22 @@
+terraform {
+  required_version = ">= 1.11"
+
+  required_providers {
+    cloudflare = {
+      source  = "cloudflare/cloudflare"
+      version = "~> 5.30"
+    }
+    sops = {
+      source  = "carlpett/sops"
+      version = "~> 1.4"
+    }
+    pocketid = {
+      source  = "pocket-id/pocketid"
+      version = "~> 3.0"
+    }
+    tailscale = {
+      source  = "tailscale/tailscale"
+      version = "~> 0.30"
+    }
+  }
+}

@@ -7,6 +7,10 @@ Homelab v2, managed with GitOps; this repo is the single source of truth.
   host pulls `main` and switches to its own configuration.
 - **Kubernetes** (k3s) runs the workloads and is reconciled by Flux from
   [`kubernetes/`](kubernetes/).
+- **Cloud resources** (Cloudflare DNS, the tailnet policy, pocket-id clients)
+  are Terraform in [`terraform/`](terraform/), planned on pull requests and
+  applied from `main` by GitHub Actions, with state in Cloudflare R2 and every
+  sensitive value in sops.
 - **Secrets** are sops-encrypted. The repo is public, so read
   [AGENTS.md](AGENTS.md) before committing anything.
 
@@ -59,6 +63,9 @@ kubernetes/
   clusters/mcnug/           Flux entrypoint: cluster-settings (DOMAIN etc.) + ordering
   apps/mcnug/               workloads, one dir per namespace (may use ${DOMAIN})
   apps/mcnug/rook-ceph/     storage operator + Ceph cluster
+  apps/mcnug/operators/     cnpg, cert-manager, envoy-gateway, multus (CRDs apps uses)
+terraform/                  cloudflare DNS, tailnet policy, pocket-id clients
+images/                     container images built by .github/workflows
 scripts/                    install, secrets check
 ```
 
@@ -89,6 +96,60 @@ just kubeconfig
 
 The default SSH key is `~/.ssh/key_nuggets_p384` (ECDSA P-384); override it with
 `LAB_SSH_KEY`. Cilium and Flux are pinned in `nixos/lib/k3s.nix`.
+
+## Ingress
+
+- **Tailnet** (default): `ingressClassName: tailscale` gives
+  `https://<name>.<tailnet>.ts.net`.
+- **Public**: an HTTPRoute on Gateway `public` (`kubernetes/apps/mcnug/gateway`,
+  Envoy Gateway), which holds `PUBLIC_INGRESS_V4`, an opwan address. Each host
+  needs an HTTPS listener and a Certificate there (Let's Encrypt over HTTP-01
+  through the gateway) and a DNS record in `local.public_hosts` in
+  `terraform/cloudflare.tf`, proxied by Cloudflare. Only pocket-id
+  (`auth.${DOMAIN}`) is public today.
+- **Home LAN**: a pod that needs L2 on the home LAN (mDNS, AirPrint) gets a
+  second interface through Multus: macvlan on `lan0`, the nodes' VLAN 1
+  sub-interface, with a DHCP lease from the router. See
+  `kubernetes/apps/mcnug/airprint`.
+
+## Paperless and AirPrint
+
+paperless-ngx is at `https://paperless.<tailnet>.ts.net` and logs in through
+pocket-id. Members of the pocket-id group `paperless_admins` become paperless
+superusers from their second login on. Superusers also see the documents the
+printer files, which belong to the local `admin` account.
+
+The printer appears on iPhones, iPads and Macs on the home LAN as **Paperless**.
+Anything printed to it is uploaded to paperless.
+
+## Terraform
+
+`terraform/` manages the Cloudflare DNS records, the whole tailnet policy and
+pocket-id's clients and groups. Nothing sensitive is in it in plain text:
+credentials and the policy's identifying values are in
+`terraform/secrets.sops.yaml`, and the domain, tailnet, public IP and app keys
+are read from the same sops files flux uses (`terraform/sops.tf`). State is in
+the R2 bucket `lab-tfstate`.
+
+```sh
+just tf plan      # scripts/tf.sh: sops exec-env + terraform init + terraform
+just tf apply
+```
+
+GitHub Actions plans on pull requests and applies from `main`. Its only secret
+is `SOPS_AGE_KEY`, the private half of the `terraform` age key in `.sops.yaml`,
+which can decrypt `terraform/*.sops.yaml` and the three kubernetes files listed
+there, nothing else. To rotate it, generate a new key, replace the recipient,
+`just updatekeys`, and update the secret.
+
+The tailnet policy is `terraform/tailscale/policy.hujson.tftpl`. A value that
+names a person, device or account goes in `secrets.sops.yaml` as
+`policy_<name>` and appears in the template as `${<name>}`.
+
+On a fresh pocket-id, apply the DNS record first (`just tf apply
+-target=cloudflare_dns_record.public_ingress`), wait for the certificate, then
+apply the rest. The first admin and passkey are made at
+`https://auth.<domain>/setup`.
 
 ## Secrets
 

@@ -1,0 +1,7 @@
+# the controller and the envoy proxies it creates for each Gateway
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: envoy-gateway-system
+  labels:
+    pod-security.kubernetes.io/enforce: baseline

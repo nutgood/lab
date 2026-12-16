@@ -1,0 +1,27 @@
+# The envoy deployment and Service behind Gateway public. The Service holds
+# ${PUBLIC_INGRESS_V4}, one of the opwan public IPs (cilium/opwan-pool.yaml).
+# opwan only lands on mcnug-1 (nixos/lib/opwan.nix), so envoy runs there with
+# externalTrafficPolicy: Local and connections keep their real source, a
+# Cloudflare edge (clienttrafficpolicy.yaml). When mcnug-1 is down the tunnel
+# is down too.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyProxy
+metadata:
+  name: public
+  namespace: gateway
+spec:
+  provider:
+    type: Kubernetes
+    kubernetes:
+      envoyDeployment:
+        replicas: 1
+        pod:
+          nodeSelector:
+            kubernetes.io/hostname: mcnug-1
+      envoyService:
+        type: LoadBalancer
+        externalTrafficPolicy: Local
+        labels:
+          lab/ip-pool: opwan
+        annotations:
+          lbipam.cilium.io/ips: ${PUBLIC_INGRESS_V4}
