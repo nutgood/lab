@@ -122,6 +122,10 @@ Each paperless account gets its own printer, which appears on iPhones, iPads
 and Macs on the home LAN as **Paperless (<account>)**. Anything printed to it is
 uploaded through the add-only `airprint` account and assigned to that account
 by a paperless workflow (see `kubernetes/apps/mcnug/airprint/airprint/`).
+Documents are private to their owner. **Paperless (Famille)** files documents
+shared with the paperless group `famille`, which every pocket-id login joins;
+tags, correspondents and types are one set shared with that group
+(`taxonomy-share.yaml`). nutgood is a superuser and sees everything.
 
 ## Terraform (OpenTofu)
 

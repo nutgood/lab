@@ -22,3 +22,4 @@ resources:
   - service.yaml
   - ingress.yaml
   - replicationsource.yaml
+  - taxonomy-share.yaml

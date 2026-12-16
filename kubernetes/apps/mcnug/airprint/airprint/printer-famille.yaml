@@ -1,0 +1,76 @@
+# "Paperless (Famille)", the shared printer: what is printed here is shared with
+# everyone in the paperless group famille (view and edit) from the start, where
+# the per-account printers (printer-*.yaml) file privately. Same image and
+# setup as printer-nutgood.yaml.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: airprint-famille
+  namespace: airprint
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate # two copies would fight over the mDNS name
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: airprint
+      app.kubernetes.io/instance: famille
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: airprint
+        app.kubernetes.io/instance: famille
+      annotations:
+        k8s.v1.cni.cncf.io/networks: '[{"name": "home-lan", "interface": "net1"}]'
+    spec:
+      containers:
+        - name: airprint
+          # floating tag rebuilt from main; pulled again whenever the pod restarts
+          image: ghcr.io/nutgood/lab-airprint:main
+          imagePullPolicy: Always
+          env:
+            - name: PRINTER_NAME
+              value: Paperless (Famille)
+            - name: AVAHI_HOSTNAME
+              value: paperless-famille
+            # the paperless workflow "Printer: famille" makes nutgood the owner and
+            # gives the famille group view and edit rights
+            - name: PAPERLESS_OWNER
+              value: famille
+            - name: PAPERLESS_URL
+              value: http://paperless.paperless.svc:8000
+          envFrom:
+            - secretRef:
+                name: airprint
+          ports:
+            - name: ipp
+              containerPort: 631
+          readinessProbe:
+            tcpSocket:
+              port: ipp
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: ipp
+            initialDelaySeconds: 15
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+              # dbus and avahi start as root and drop to their own users
+              add: [CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID, KILL, NET_BIND_SERVICE]
+          volumeMounts:
+            - { name: spool, mountPath: /var/spool/ippeveprinter }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: spool
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}

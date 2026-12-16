@@ -1,0 +1,88 @@
+# Tags, correspondents, document types and storage paths are one set for the
+# whole famille group, while documents stay private to their owner. The AI
+# workflow creates new ones owned by the document's owner only, so every few
+# minutes this gives famille view and edit rights on any that lack them.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: taxonomy-share
+  namespace: paperless
+spec:
+  schedule: "*/5 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      ttlSecondsAfterFinished: 3600
+      template:
+        spec:
+          restartPolicy: Never
+          enableServiceLinks: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: share
+              # already on the nodes; only python's standard library is used
+              image: ghcr.io/paperless-ngx/paperless-ngx:3.6.1
+              command:
+                - python3
+                - -c
+                - |
+                  import base64, json, os, urllib.request
+                  api = "http://paperless.paperless.svc:8000/api"
+                  creds = os.environ["PAPERLESS_ADMIN_USER"] + ":" + os.environ["PAPERLESS_ADMIN_PASSWORD"]
+                  headers = {
+                      "Authorization": "Basic " + base64.b64encode(creds.encode()).decode(),
+                      "Content-Type": "application/json",
+                  }
+
+                  def call(path, body=None):
+                      data = None if body is None else json.dumps(body).encode()
+                      req = urllib.request.Request(api + path, data=data, headers=headers)
+                      with urllib.request.urlopen(req, timeout=60) as resp:
+                          return json.load(resp)
+
+                  group = call("/groups/?name__iexact=famille")["results"][0]["id"]
+                  for kind in ("tags", "correspondents", "document_types", "storage_paths"):
+                      objects = call("/" + kind + "/?page_size=100000&full_perms=true")["results"]
+                      missing = [
+                          o["id"] for o in objects
+                          if group not in o["permissions"]["view"]["groups"]
+                          or group not in o["permissions"]["change"]["groups"]
+                      ]
+                      if missing:
+                          call("/bulk_edit_objects/", {
+                              "objects": missing,
+                              "object_type": kind,
+                              "operation": "set_permissions",
+                              "permissions": {
+                                  "view": {"users": [], "groups": [group]},
+                                  "change": {"users": [], "groups": [group]},
+                              },
+                              "merge": True,
+                          })
+                      print(kind, len(objects), "shared", len(missing))
+              env:
+                - name: PAPERLESS_ADMIN_USER
+                  valueFrom:
+                    secretKeyRef: { name: paperless, key: PAPERLESS_ADMIN_USER }
+                - name: PAPERLESS_ADMIN_PASSWORD
+                  valueFrom:
+                    secretKeyRef: { name: paperless, key: PAPERLESS_ADMIN_PASSWORD }
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 64Mi
+                limits:
+                  memory: 256Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
