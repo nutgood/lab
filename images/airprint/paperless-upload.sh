@@ -35,10 +35,14 @@ esac
 title=$(printf '%s' "$title" | sed -e 's/\.[A-Za-z0-9]\{1,4\}$//')
 [ -n "$title" ] || title="AirPrint $(date -u +%Y-%m-%d\ %H:%M:%S)"
 
+# paperless can't take an owner on upload: a workflow matching this file name
+# (airprint-<owner>.*) assigns the document to PAPERLESS_OWNER's account
+upload_name=airprint${PAPERLESS_OWNER:+-$PAPERLESS_OWNER}
+
 echo "INFO: uploading \"$title\" ($type) to paperless" >&2
 curl --fail-with-body --silent --show-error --max-time 120 \
   --user "$PAPERLESS_USER:$PAPERLESS_PASSWORD" \
-  --form "document=@$doc;type=$type;filename=airprint.$ext" \
+  --form "document=@$doc;type=$type;filename=$upload_name.$ext" \
   --form-string "title=$title" \
   "$PAPERLESS_URL/api/documents/post_document/" >&2
 echo >&2
