@@ -1,10 +1,15 @@
-# "Paperless", a virtual AirPrint printer on the home LAN: anything printed to it
-# from an iPhone, iPad or Mac is filed in paperless (paperless-upload posts it to
-# the API). Image: images/airprint, built by .github/workflows/airprint-image.yml.
+# "Paperless (nutgood)", a virtual AirPrint printer on the home LAN: anything
+# printed to it from an iPhone, iPad or Mac is filed in nutgood's paperless
+# account. One printer per account: copy this file, change the name, host name
+# and owner, and add a paperless workflow "Consumption Started, API upload,
+# file name airprint-<owner>.*" that assigns the owner (paperless can't take an
+# owner on upload). Uploads go through the add-only "airprint" account
+# (secret.sops.yaml). Image: images/airprint, built by
+# .github/workflows/airprint-image.yml.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: airprint
+  name: airprint-nutgood
   namespace: airprint
 spec:
   replicas: 1
@@ -13,10 +18,12 @@ spec:
   selector:
     matchLabels:
       app.kubernetes.io/name: airprint
+      app.kubernetes.io/instance: nutgood
   template:
     metadata:
       labels:
         app.kubernetes.io/name: airprint
+        app.kubernetes.io/instance: nutgood
       annotations:
         k8s.v1.cni.cncf.io/networks: '[{"name": "home-lan", "interface": "net1"}]'
     spec:
@@ -27,7 +34,12 @@ spec:
           imagePullPolicy: Always
           env:
             - name: PRINTER_NAME
-              value: Paperless
+              value: Paperless (nutgood)
+            - name: AVAHI_HOSTNAME
+              value: paperless-nutgood
+            # paperless account that owns what is printed here
+            - name: PAPERLESS_OWNER
+              value: nutgood
             - name: PAPERLESS_URL
               value: http://paperless.paperless.svc:8000
           envFrom:

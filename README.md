@@ -116,11 +116,12 @@ The default SSH key is `~/.ssh/key_nuggets_p384` (ECDSA P-384); override it with
 
 paperless-ngx is at `https://paperless.<tailnet>.ts.net` and logs in through
 pocket-id. Members of the pocket-id group `paperless_admins` become paperless
-superusers from their second login on. Superusers also see the documents the
-printer files, which belong to the local `admin` account.
+superusers from their second login on.
 
-The printer appears on iPhones, iPads and Macs on the home LAN as **Paperless**.
-Anything printed to it is uploaded to paperless.
+Each paperless account gets its own printer, which appears on iPhones, iPads
+and Macs on the home LAN as **Paperless (<account>)**. Anything printed to it is
+uploaded through the add-only `airprint` account and assigned to that account
+by a paperless workflow (see `kubernetes/apps/mcnug/airprint/airprint/`).
 
 ## Terraform (OpenTofu)
 
