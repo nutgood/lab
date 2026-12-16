@@ -15,6 +15,7 @@ in
     ./disk.nix
     ./agents.nix
     ./devtools.nix
+    ./git.nix
   ];
 
   boot.kernelModules = [ "kvm-amd" ];
@@ -67,6 +68,8 @@ in
     linger = true;
     openssh.authorizedKeys.keyFiles = [ ../../keys/leca.pub ];
   };
+  # checkouts live in ~/src
+  systemd.tmpfiles.rules = [ "d /home/leca/src 0755 leca users -" ];
   # leca has no password; key-only SSH
   security.sudo.wheelNeedsPassword = false;
   nix.settings.trusted-users = [ "leca" ];
