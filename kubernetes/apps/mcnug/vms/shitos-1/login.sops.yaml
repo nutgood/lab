@@ -1,0 +1,32 @@
+apiVersion: v1
+data:
+    password: ENC[AES256_GCM,data:yeaDPdq3TSBvpoIu+32WlEDKdfiO/JO58TYY7FUvzOg=,iv:fWSFyLettSka0wxCynKIy69AIuG2j00e3gXP3vyqkIQ=,tag:TQTC41BGxJODIiQ6J6l6sg==,type:str]
+    username: ENC[AES256_GCM,data:qiry5IpeY9E=,iv:OaKXQgPoZ1jnzo9b6yBv4jBNlCpLf+b+kPgzXTZthqo=,tag:yNFSaECfAvdp76+X1Ehp0g==,type:str]
+kind: Secret
+metadata:
+    name: shitos-1-login
+    namespace: vms
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBpVmpHOStuZEl5bW4ydWht
+            ZDU3L0UvVEw3QVhDSWZaUDUyY0tzVGkva2hvCnhjckNTcHhXT1R5L2R0WDNINnJQ
+            d3UxZW41ZmlOc1BNSmpTR09Gb0dxVTQKLS0tIGs4aHpYZERidWZVZ3ZyZzdXTnBQ
+            czU5dVlQM2o2ZXpMNmcxc0NGeVRjMTAK9YOZGjsRQSKAoXamx1wFqwS3QLBQlJrK
+            vIN5cdIN5QjL7nZ8YdDv6dMWsxGTKz99FKVgYZhn/VktXvwfY139pA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1escq6npv53nh8rgdt74dqa4s8nn6d0jed87y0lpapea5hr88dc9qds24hx
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBFSkVnWmM1WTJ2elJ4cXZz
+            Z0lmQmVGdjVldVZReUtYMXJhSHJTNVdnMWlJCmZrUW0yUllBcnhzNlpXTzlnSWR2
+            UDQ4Y3JIMVVmRGpVTGI5ZkNOY0lLL0kKLS0tIFEwVjBUTC80WXZDcmdqUjhuaUdv
+            R3J3R3lBOWhsdHZlb0FXektkU1h6VlkKv/1rxZ71nXmyMWRQT92uNL0KQJsdTFsS
+            xFT4CsReQq6iAlDVFw3vtxIVAwwBdUJh855BSCWCd+l8R92UIHEv5A==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1k8ezk76uugjmtetagdzx0x54nda0fllr8jcplmh9lutn9m2ec52qujx5hs
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-17T03:22:06Z"
+    mac: ENC[AES256_GCM,data:Qv0IjbUEoyVoGAkh0PthXkcnrVTWqS6Wzwm+FKbSga27h650EktMThknkdoCXiAZAPHPueV3tzDXH3GMRhGo9ZNe7BIcHhkENJ2+3h8e/B7M8YOh6/CXW3SDKtUdext97xFZRXTufFSTqBfD+qOIXx49sTiZLcll3npO0LhnDXY=,iv:LcUCK7+AkBO+6Y+rYpl54jQadUwXP1qplNleFKEAfzs=,tag:nnpbPtEmLSi6XxxNuRpBew==,type:str]
+    version: 3.13.3
