@@ -35,6 +35,13 @@ let
       TypeUrl = "io.containerd.runsc.v1.options"
       ConfigPath = "${runscConfig}"
   '';
+  # Raw block volumes are owned by the pod's runAsUser/runAsGroup instead of
+  # root, so non-root pods (CDI importers, KubeVirt's virt-launcher) can open
+  # their block-mode PVCs.
+  containerdBlockDevices = pkgs.writeText "block-devices.toml" ''
+    [plugins.'io.containerd.cri.v1.runtime']
+      device_ownership_from_security_context = true
+  '';
 in
 {
   sops.secrets = lib.genAttrs [ "k3s_token" "flux_age_key" ] (_: {
@@ -201,6 +208,7 @@ in
   systemd.tmpfiles.rules = [
     "d /var/lib/rancher/k3s/agent/etc/containerd/config-v3.toml.d 0755 root root -"
     "L+ /var/lib/rancher/k3s/agent/etc/containerd/config-v3.toml.d/gvisor.toml - - - - ${containerdGvisor}"
+    "L+ /var/lib/rancher/k3s/agent/etc/containerd/config-v3.toml.d/block-devices.toml - - - - ${containerdBlockDevices}"
   ];
   # containerd finds containerd-shim-runsc-v1 (and the shim finds runsc) on PATH
   systemd.services.k3s.path = [ pkgs.gvisor ];
