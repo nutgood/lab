@@ -2,10 +2,11 @@
 // people, devices or accounts are template variables filled from
 // terraform/secrets.sops.yaml (policy_<name>); add new ones there, never here.
 {
-	// Declare static groups of users. Use autogroups for all users or users with a specific role.
-	// "groups": {
-	//   "group:example": ["alice@example.com", "bob@example.com"],
-	// },
+	"groups": {
+		// family members who use paperless (tag:paperless); policy_paperless_members
+		// is a comma-separated list of quoted logins
+		"group:paperless": [${paperless_members}],
+	},
 
 	"tagOwners": {
 		"tag:mullvad":                ["autogroup:admin"],
@@ -43,6 +44,7 @@
 		"tag:death-star-k8s":         ["autogroup:admin"],
 		"tag:k8s-operator":           [],
 		"tag:k8s":                    ["tag:k8s-operator"],
+		"tag:paperless":              ["tag:k8s-operator"],
 		"tag:pve":                    ["autogroup:admin"],
 		"tag:dns-profile-my-devices": ["autogroup:admin"],
 		"tag:hk8s":                   ["autogroup:admin"],
@@ -279,6 +281,12 @@
 			"src": ["tag:k8s", "tag:omlx-client"],
 			"dst": ["tag:omlx"],
 			"ip":  ["8000"],
+		},
+		{
+			// paperless's tailscale ingress, and nothing else in the cluster
+			"src": ["group:paperless"],
+			"dst": ["tag:paperless"],
+			"ip":  ["tcp:443"],
 		},
 		{
 			// toady's agents reach cliproxyapi (quokka), a tailscale ingress
