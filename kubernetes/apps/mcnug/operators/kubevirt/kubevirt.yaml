@@ -1,0 +1,18 @@
+# Upstream kubevirt-cr.yaml, plus where persistent VM state (UEFI vars, TPM)
+# lives: cephfs, so it is RWX and the VM can live-migrate.
+apiVersion: kubevirt.io/v1
+kind: KubeVirt
+metadata:
+  name: kubevirt
+  namespace: kubevirt
+spec:
+  certificateRotateStrategy: {}
+  configuration:
+    vmStateStorageClass: ceph-filesystem
+  customizeComponents: {}
+  imagePullPolicy: IfNotPresent
+  # refuse to uninstall while any VM exists
+  uninstallStrategy: BlockUninstallIfWorkloadsExist
+  workloadUpdateStrategy:
+    workloadUpdateMethods:
+      - LiveMigrate
