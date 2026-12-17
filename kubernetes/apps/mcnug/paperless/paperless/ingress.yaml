@@ -1,9 +1,13 @@
-# https://paperless.<tailnet>.ts.net via the tailscale operator (cert from Let's Encrypt)
+# https://paperless.<tailnet>.ts.net via the tailscale operator (cert from Let's Encrypt).
+# Its own tag, so the tailnet policy can grant family members paperless and not
+# the rest of tag:k8s.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: paperless
   namespace: paperless
+  annotations:
+    tailscale.com/tags: tag:paperless
 spec:
   ingressClassName: tailscale
   defaultBackend:
