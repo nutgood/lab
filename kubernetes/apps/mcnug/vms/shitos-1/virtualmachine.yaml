@@ -1,0 +1,125 @@
+# shitos-1: Windows 11 Pro dev box (SSH + T3), reached over the tailnet
+# (service.yaml).
+#
+# First install: Windows Setup reads autounattend.xml + setup.ps1 from the
+# sysprep CD (sysprep.sops.yaml, user leca, password in login.sops.yaml). It
+# loads the virtio storage/NIC drivers from the virtio-win CD, then installs the
+# guest tools, RDP and OpenSSH at first logon. The install CD is the
+# win11-26h2-iso DataVolume. It is imported by hand from Microsoft's
+# time-limited link, so it isn't in git, and a copy of the ISO lives on the NAS
+# under /nuggets/isos/windows. Once installed, the install, drivers and
+# sysprep CDs can be dropped.
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: shitos-1
+  namespace: vms
+spec:
+  runStrategy: Always
+  dataVolumeTemplates:
+    - metadata:
+        name: shitos-1-root
+      spec:
+        source:
+          blank: {}
+        storage:
+          storageClassName: ceph-block
+          # RWX block, so the VM can live-migrate
+          accessModes: [ReadWriteMany]
+          volumeMode: Block
+          resources:
+            requests:
+              storage: 128Gi
+  template:
+    metadata:
+      labels:
+        vm.kubevirt.io/name: shitos-1
+    spec:
+      evictionStrategy: LiveMigrateIfPossible
+      terminationGracePeriodSeconds: 180
+      domain:
+        cpu:
+          sockets: 1
+          cores: 8
+          threads: 1
+        memory:
+          guest: 16Gi
+        firmware:
+          bootloader:
+            efi:
+              secureBoot: true
+              # UEFI vars survive restarts (KubeVirt vmStateStorageClass)
+              persistent: true
+        features:
+          acpi: {}
+          apic: {}
+          smm: {}
+          hyperv:
+            relaxed: {}
+            vapic: {}
+            spinlocks:
+              spinlocks: 8191
+            vpindex: {}
+            runtime: {}
+            synic: {}
+            synictimer:
+              direct: {}
+            reset: {}
+            frequencies: {}
+            reenlightenment: {}
+            tlbflush: {}
+            ipi: {}
+        clock:
+          utc: {}
+          timer:
+            hpet:
+              present: false
+            pit:
+              tickPolicy: delay
+            rtc:
+              tickPolicy: catchup
+            hyperv: {}
+        devices:
+          tpm:
+            persistent: true
+          inputs:
+            - name: tablet
+              type: tablet
+              bus: usb
+          disks:
+            - name: root
+              bootOrder: 1
+              disk:
+                bus: virtio
+            - name: install
+              bootOrder: 2
+              cdrom:
+                bus: sata
+            - name: virtio-drivers
+              cdrom:
+                bus: sata
+            - name: sysprep
+              cdrom:
+                bus: sata
+          interfaces:
+            - name: default
+              model: virtio
+              masquerade: {}
+      networks:
+        - name: default
+          pod: {}
+      volumes:
+        - name: root
+          dataVolume:
+            name: shitos-1-root
+        - name: install
+          persistentVolumeClaim:
+            claimName: win11-26h2-iso
+            readOnly: true
+        - name: virtio-drivers
+          containerDisk:
+            image: quay.io/kubevirt/virtio-container-disk:v1.10.0
+        - name: sysprep
+          sysprep:
+            secret:
+              name: shitos-1-sysprep

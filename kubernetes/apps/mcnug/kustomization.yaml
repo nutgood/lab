@@ -15,5 +15,6 @@ resources:
   - pocket-id
   - tailscale
   - versitygw
+  - vms
   - volsync-futo-backups
   - volsync-system

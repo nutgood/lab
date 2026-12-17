@@ -1,0 +1,22 @@
+# shitos-1.<tailnet>.ts.net: SSH and RDP through the tailscale operator. It has
+# its own tag, so the tailnet policy grants admins this VM and nothing else.
+apiVersion: v1
+kind: Service
+metadata:
+  name: shitos-1
+  namespace: vms
+  annotations:
+    tailscale.com/hostname: shitos-1
+    tailscale.com/tags: tag:shitos
+spec:
+  type: LoadBalancer
+  loadBalancerClass: tailscale
+  selector:
+    vm.kubevirt.io/name: shitos-1
+  ports:
+    - name: ssh
+      port: 22
+      targetPort: 22
+    - name: rdp
+      port: 3389
+      targetPort: 3389

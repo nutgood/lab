@@ -45,6 +45,7 @@
 		"tag:k8s-operator":           [],
 		"tag:k8s":                    ["tag:k8s-operator"],
 		"tag:paperless":              ["tag:k8s-operator"],
+		"tag:shitos":                 ["tag:k8s-operator"],
 		"tag:pve":                    ["autogroup:admin"],
 		"tag:dns-profile-my-devices": ["autogroup:admin"],
 		"tag:hk8s":                   ["autogroup:admin"],
@@ -287,6 +288,12 @@
 			"src": ["group:paperless"],
 			"dst": ["tag:paperless"],
 			"ip":  ["tcp:443"],
+		},
+		{
+			// shitos-1 (Windows KubeVirt VM): SSH and RDP for admins
+			"src": ["autogroup:admin"],
+			"dst": ["tag:shitos"],
+			"ip":  ["tcp:22", "tcp:3389"],
 		},
 		{
 			// toady's agents reach cliproxyapi (quokka), a tailscale ingress
