@@ -1,14 +1,17 @@
 # shitos-1: Windows 11 Pro dev box (SSH + T3), reached over the tailnet
-# (service.yaml).
+# (service.yaml). leca logs on automatically at boot, which T3's background
+# service (a scheduled task) needs.
 #
-# First install: Windows Setup reads autounattend.xml + setup.ps1 from the
-# sysprep CD (sysprep.sops.yaml, user leca, password in login.sops.yaml). It
-# loads the virtio storage/NIC drivers from the virtio-win CD, then installs the
-# guest tools, RDP and OpenSSH at first logon. The install CD is the
-# win11-26h2-iso DataVolume. It is imported by hand from Microsoft's
-# time-limited link, so it isn't in git, and a copy of the ISO lives on the NAS
-# under /nuggets/isos/windows. Once installed, the install, drivers and
-# sysprep CDs can be dropped.
+# Installed unattended: Windows Setup reads autounattend.xml + setup.ps1 from
+# the sysprep CD (sysprep.sops.yaml; password in login.sops.yaml) and loads the
+# virtio storage/NIC drivers from the virtio-win CD. At first logon setup.ps1
+# installs the guest tools, RDP, OpenSSH, git and T3. To reinstall, wipe
+# shitos-1-root and add back an install CD before the disk in boot order:
+#   - name: install, bootOrder: 2, cdrom: {bus: sata}
+#   - volume: persistentVolumeClaim {claimName: <iso DataVolume>, readOnly: true}
+# The ISO is on the NAS at /nuggets/isos/windows. Import it with a CDI
+# DataVolume (http source or virtctl image-upload), and press a key at
+# "boot from CD" over VNC.
 apiVersion: kubevirt.io/v1
 kind: VirtualMachine
 metadata:
@@ -91,10 +94,6 @@ spec:
               bootOrder: 1
               disk:
                 bus: virtio
-            - name: install
-              bootOrder: 2
-              cdrom:
-                bus: sata
             - name: virtio-drivers
               cdrom:
                 bus: sata
@@ -112,10 +111,6 @@ spec:
         - name: root
           dataVolume:
             name: shitos-1-root
-        - name: install
-          persistentVolumeClaim:
-            claimName: win11-26h2-iso
-            readOnly: true
         - name: virtio-drivers
           containerDisk:
             image: quay.io/kubevirt/virtio-container-disk:v1.10.0
