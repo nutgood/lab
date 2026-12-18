@@ -49,7 +49,7 @@ spec:
                 secretKeyRef: { name: immich-db-app, key: password }
             - name: REDIS_HOSTNAME
               value: immich-valkey
-            - name: IMMICH_MACHINE_LEARNING_URL
+            - name: IMMICH_CONFIG_MACHINE_LEARNING_URLS
               value: http://immich-machine-learning:3003
             # the tailscale ingress proxy
             - name: IMMICH_TRUSTED_PROXIES
