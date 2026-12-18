@@ -1,0 +1,40 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: immich-oidc
+    namespace: immich
+stringData:
+    IMMICH_CONFIG_OAUTH_CLIENT_SECRET: ENC[AES256_GCM,data:kH9VpSgQE0b3hphlqAn6lMOkTF8WNFv0MCiuDtM2g8LIHoydooL3VVTjQTt4aDlr4UOIO8cqLKJmbtF4QE34uA==,iv:eHNoXCE6nJtDXQnpBcH71t45ztMGkZfZw1m61SMaP2E=,tag:lcLEEkr8PSmhC4woswWNoQ==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBjMWo0dGF3S0o5ZU8xaGxm
+            dzQ5Mnl0Rkc1SlIvaFFkK2lGUVhib1BtNFRFClBlcUJEQUdISXRVbGFpMUFEb3hK
+            ZzYzK2UxVnFQeHIrL0I0NmQ4K2hsRG8KLS0tIFFUSktxbk1Jcmx4aHkyYkpnOWNO
+            bG0xeTZ5UWhaUk1sKzlJMlVOM3FXSzAKFN1wIRe6RxwhVJYch/OZeuaqRh7N07uM
+            k2riUss5rzpoX0BVJ/GVC0D69QZZrcQoD+TzLo1sNRbigSuPAJxq9Q==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1escq6npv53nh8rgdt74dqa4s8nn6d0jed87y0lpapea5hr88dc9qds24hx
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBIaitHcjFuK1dNRDhMUzd2
+            T2ovU2V6MzB1N05lVVd0UkEvR2tYdHRMcEVVCjJwSEE1SUpDMm50dldubmdJWkhI
+            RGkwK1lIRHFyS2hwcU41UmpsRTh6OXcKLS0tIC9jSVdlYnV3MndjdlNFZUxFaDhZ
+            WGJMM2Y0M0FGWEUyRllFRWZVNzZOVTAKk0D+Tz9OEOUZJk1HUYHS1dq6vMctZJKD
+            DavbEbi7jvlczefia7HqD4Fr1LXDq79NaWnWg3z6lCt8jl9Ac1sAkA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1k8ezk76uugjmtetagdzx0x54nda0fllr8jcplmh9lutn9m2ec52qujx5hs
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBTNlI5SHN5OFFxUXRPUGhk
+            ZWpiV004SUNOSncvVTg4MUtmSHVqckpVckNzCi9QQm83YVh4YnlLaU1HWkJSNDZ6
+            UEVYaDBEb0JHdHZVNFFMUE8wQnp1cUUKLS0tIG5lRzZXS3Q4cGZNS1JmTDF1d1Q3
+            WW1DYWRxSFgwNUxxWmUyM0dmeGdoU2MK4Ra6DFeFz/1XcGtzamOvqiBMSq7REVKo
+            0FK0oDLasF9qSfqA2ThoFxi9PmPdLWmfeZMBIyILmjxaR9EuNbJ+OA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1m4vuhuy3fduvty5dc7dl8lcfnamgjsn3hdusye9xyhe08v7nqslqcldg9p
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-18T18:22:27Z"
+    mac: ENC[AES256_GCM,data:s6FbuJ+QSxxExhLmhvX36mGY825Ri27jygX3MlKNhybHnAuGaPt/CYVf3d2MAbV2u1Pdie6g3h0b8D6vgXUcpm5C/Vb98o5ou84Sh2tUcjUi7obrhqo9i2r8QMcoJD3uLMgnsstwk2f3U0muRqf56fpWZ7F7EO5I1ePoCS1l5NQ=,iv:SHLbyoZIyVkYRuSChyoI0qHLFBHww5yr4MGBrooI7Wk=,tag:KbtS2sdTGgI2e0WrkgN84w==,type:str]
+    version: 3.13.3
