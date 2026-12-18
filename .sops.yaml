@@ -8,6 +8,7 @@ keys:
   - &mcnug-3 age15hk5z4wwyh862fcu2c2cvqnrmlmgwglp8xsjkc0kz7h4tqhcxc4qe8yj9v
   - &tadpole age1rtkxycrmwryuhmu2pcrrh0cr43c9enwu060ukl0lal09fusteqjqksumer
   - &toady age1ucxpx6mdmqc8wrrxahxd0kzuvev5742c9t3plmv0hwhttfzwsdrs62e8qr
+  - &minimac age1uszxhnk8h2yyp4s49c6hgvnygjqwxas0aqe72s9jv0elvke7nfhqmqjv57
   # flux in-cluster decryption key (private half lives in nixos/secrets/k3s.yaml)
   - &flux age1k8ezk76uugjmtetagdzx0x54nda0fllr8jcplmh9lutn9m2ec52qujx5hs
   # terraform in GitHub Actions (private half only in the SOPS_AGE_KEY Actions
@@ -34,6 +35,11 @@ creation_rules:
   - path_regex: ^nixos/secrets/toady\.yaml$
     key_groups:
       - age: [*admin, *toady]
+
+  # minimac's agent secrets (claude via quokka)
+  - path_regex: ^nixos/secrets/minimac\.yaml$
+    key_groups:
+      - age: [*admin, *minimac]
 
   # secrets every host needs (tailscale key)
   - path_regex: ^nixos/secrets/[^/]+\.yaml$

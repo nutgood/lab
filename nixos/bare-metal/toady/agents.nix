@@ -31,32 +31,21 @@ in
     path = "/etc/claude-code/managed-settings.json";
     owner = "leca";
     mode = "0400";
-    content = builtins.toJSON {
-      env = {
-        ANTHROPIC_BASE_URL = config.sops.placeholder.claude_base_url;
-        ANTHROPIC_AUTH_TOKEN = config.sops.placeholder.claude_auth_token;
-        CLAUDE_CODE_SUPPRESS_SESSION_ATTRIBUTION = "1";
-        CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS = "1";
-      };
-      model = "fable";
-      attribution = {
-        commit = "";
-        pr = "";
-      };
-      teammateMode = "auto";
-      remoteControlAtStartup = false;
-      feedbackDrafts = "off";
-      switchModelsOnFlag = true;
-    };
+    content = builtins.toJSON (
+      import ../../lib/claude/managed-settings.nix {
+        baseUrl = config.sops.placeholder.claude_base_url;
+        authToken = config.sops.placeholder.claude_auth_token;
+      }
+    );
   };
 
-  # claude/CLAUDE.md is public; the work domain it names comes from sops
+  # lib/claude/CLAUDE.md is public; the work domain it names comes from sops
   sops.templates."claude-managed-CLAUDE.md" = {
     path = "/etc/claude-code/CLAUDE.md";
     owner = "leca";
     mode = "0400";
     content = builtins.replaceStrings [ "@@WORK_DOMAIN@@" ] [ config.sops.placeholder.work_domain ] (
-      builtins.readFile ./claude/CLAUDE.md
+      builtins.readFile ../../lib/claude/CLAUDE.md
     );
   };
 

@@ -17,6 +17,10 @@
       url = "github:nlewo/comin/v0.14.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    nix-darwin = {
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -27,6 +31,7 @@
       disko,
       sops-nix,
       comin,
+      nix-darwin,
       ...
     }:
     let
@@ -40,6 +45,10 @@
         mcnug-3 = ./bare-metal/mcnug/mcnug-3/configuration.nix;
         tadpole = ./bare-metal/tadpole/configuration.nix;
         toady = ./bare-metal/toady/configuration.nix;
+      };
+      # nix-darwin hosts (Macs); facts for each live in ./inventory.nix too
+      darwinHosts = {
+        minimac = ./bare-metal/minimac/configuration.nix;
       };
       forAllSystems = lib.genAttrs [
         "aarch64-darwin"
@@ -67,6 +76,22 @@
           ];
         }
       ) hosts;
+
+      darwinConfigurations = lib.mapAttrs (
+        name: configuration:
+        nix-darwin.lib.darwinSystem {
+          specialArgs = {
+            inherit inventory nixpkgs-unstable;
+            host = inventory.hosts.${name};
+          };
+          modules = [
+            sops-nix.darwinModules.sops
+            comin.darwinModules.comin
+            ./lib/darwin/common.nix
+            configuration
+          ];
+        }
+      ) darwinHosts;
 
       devShells = forAllSystems (
         system:
