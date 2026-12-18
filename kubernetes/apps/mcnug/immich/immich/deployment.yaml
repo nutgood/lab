@@ -1,5 +1,4 @@
-# https://immich.<tailnet>.ts.net via the tailscale operator. v4 release
-# candidate: the mobile apps need the beta builds (Play beta / TestFlight).
+# https://immich.<tailnet>.ts.net via the tailscale operator.
 # The first account created in the web UI becomes the admin.
 apiVersion: apps/v1
 kind: Deployment
@@ -9,7 +8,7 @@ metadata:
 spec:
   replicas: 1
   strategy:
-    type: Recreate
+    type: Recreate # RWO cache
   selector:
     matchLabels:
       app.kubernetes.io/name: immich
@@ -33,7 +32,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: immich
-          image: ghcr.io/immich-app/immich-server:v4.0.0-rc.3
+          image: ghcr.io/immich-app/immich-server:v4.0.0
           env:
             - name: TZ
               value: America/Toronto
@@ -87,7 +86,24 @@ spec:
               drop: [ALL]
           volumeMounts:
             - { name: library, mountPath: /data }
+            - { name: cache, mountPath: /cache }
       volumes:
         - name: library
           persistentVolumeClaim:
             claimName: immich-library-nfs
+        - name: cache
+          persistentVolumeClaim:
+            claimName: immich-cache
+---
+# data immich downloads and keeps (v4's /cache), on fast storage
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: immich-cache
+  namespace: immich
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: ceph-block
+  resources:
+    requests:
+      storage: 5Gi
