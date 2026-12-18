@@ -290,10 +290,10 @@
 			"ip":  ["tcp:443"],
 		},
 		{
-			// shitos-1 (Windows KubeVirt VM): SSH and RDP for admins
+			// shitos-1 (Windows KubeVirt VM): SSH, RDP and T3 for admins
 			"src": ["autogroup:admin"],
 			"dst": ["tag:shitos"],
-			"ip":  ["tcp:22", "tcp:3389"],
+			"ip":  ["tcp:22", "tcp:3389", "tcp:3773"],
 		},
 		{
 			// toady's agents reach cliproxyapi (quokka), a tailscale ingress
