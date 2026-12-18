@@ -24,6 +24,10 @@
     openssh.authorizedKeys.keyFiles = [ ../../keys/leca.pub ];
   };
   nix.settings.trusted-users = [ "leca" ];
+  # sudo without a password, like toady (agents and T3 run as leca)
+  security.sudo.extraConfig = ''
+    leca ALL=(ALL) NOPASSWD: ALL
+  '';
 
   # always on, like a server
   power = {
