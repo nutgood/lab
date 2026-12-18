@@ -1,5 +1,7 @@
 # https://immich.<tailnet>.ts.net via the tailscale operator.
-# The first account created in the web UI becomes the admin.
+# Login is OIDC through pocket-id (https://auth.${DOMAIN}, public); the client
+# is declared in terraform/pocket-id.tf. Members of the pocket-id group
+# immich_admins are immich admins. Settings set here are locked in the web UI.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -33,6 +35,9 @@ spec:
       containers:
         - name: immich
           image: ghcr.io/immich-app/immich-server:v4.0.0
+          envFrom:
+            - secretRef:
+                name: immich-oidc
           env:
             - name: TZ
               value: America/Toronto
@@ -54,6 +59,23 @@ spec:
             # the tailscale ingress proxy
             - name: IMMICH_TRUSTED_PROXIES
               value: 10.42.0.0/16
+            - name: IMMICH_CONFIG_SERVER_EXTERNAL_DOMAIN
+              value: https://immich.${TAILNET}
+            - name: IMMICH_CONFIG_OAUTH_ENABLED
+              value: "true"
+            - name: IMMICH_CONFIG_OAUTH_ISSUER_URL
+              value: https://auth.${DOMAIN}
+            - name: IMMICH_CONFIG_OAUTH_CLIENT_ID
+              value: immich
+            - name: IMMICH_CONFIG_OAUTH_BUTTON_TEXT
+              value: Login with Pocket ID
+            - name: IMMICH_CONFIG_OAUTH_AUTO_REGISTER
+              value: "true"
+            - name: IMMICH_CONFIG_OAUTH_AUTO_LAUNCH
+              value: "true"
+            # pocket-id only, no local passwords
+            - name: IMMICH_CONFIG_PASSWORD_LOGIN_ENABLED
+              value: "false"
           ports:
             - name: http
               containerPort: 2283

@@ -18,6 +18,11 @@ data "sops_file" "paperless_oidc" {
   source_file = "../kubernetes/apps/mcnug/paperless/paperless/oidc.sops.yaml"
 }
 
+# IMMICH_CONFIG_OAUTH_CLIENT_SECRET: what immich presents to pocket-id
+data "sops_file" "immich_oidc" {
+  source_file = "../kubernetes/apps/mcnug/immich/immich/oidc.sops.yaml"
+}
+
 # Provider credentials (exported as env vars, see README.md) and policy_* values
 data "sops_file" "terraform" {
   source_file = "secrets.sops.yaml"
@@ -33,6 +38,7 @@ locals {
 
   pocket_id_url = "https://auth.${local.domain}"
   paperless_url = "https://paperless.${local.tailnet}"
+  immich_url    = "https://immich.${local.tailnet}"
 
   # policy_<name> in secrets.sops.yaml becomes ${<name>} in the policy template
   policy_vars = {

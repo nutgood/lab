@@ -25,3 +25,32 @@ resource "pocketid_client" "paperless" {
 
   depends_on = [cloudflare_dns_record.public_ingress]
 }
+
+# Members get immich_role=admin in their tokens, which makes them immich admins
+# (synced on every login); everyone else is a regular user.
+resource "pocketid_group" "immich_admins" {
+  name          = "immich_admins"
+  friendly_name = "Immich admins"
+  custom_claims = {
+    immich_role = "admin"
+  }
+
+  depends_on = [cloudflare_dns_record.public_ingress]
+}
+
+resource "pocketid_client" "immich" {
+  name      = "Immich"
+  client_id = "immich"
+  # only read when the client is created; to rotate, change it in the sops file
+  # and replace the resource (terraform apply -replace=pocketid_client.immich)
+  client_secret = data.sops_file.immich_oidc.data["stringData.IMMICH_CONFIG_OAUTH_CLIENT_SECRET"]
+  callback_urls = [
+    "${local.immich_url}/auth/login",
+    "${local.immich_url}/user-settings",
+    "app.immich:///oauth-callback",
+  ]
+  launch_url   = local.immich_url
+  pkce_enabled = true
+
+  depends_on = [cloudflare_dns_record.public_ingress]
+}

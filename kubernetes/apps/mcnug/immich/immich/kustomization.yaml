@@ -1,6 +1,9 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
+  # IMMICH_CONFIG_OAUTH_CLIENT_SECRET, which terraform/pocket-id.tf registers in
+  # pocket-id; terraform's CI key can read it (.sops.yaml)
+  - oidc.sops.yaml
   - database.yaml
   - valkey.yaml
   - library-nfs.yaml
