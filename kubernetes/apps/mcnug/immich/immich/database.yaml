@@ -1,0 +1,28 @@
+# immich's metadata (photos themselves are on immich-library). Postgres with
+# VectorChord (+ pgvector) for the CLIP and face search indexes; immich runs as
+# a superuser so it can manage the extensions and run its own pg_dumpall.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: immich-db
+  namespace: immich
+spec:
+  instances: 2
+  imageName: ghcr.io/tensorchord/cloudnative-vectorchord:18.6-1.1.1
+  postgresql:
+    shared_preload_libraries: [vchord.so]
+  bootstrap:
+    initdb:
+      database: immich
+      owner: immich
+      postInitApplicationSQL:
+        - CREATE EXTENSION IF NOT EXISTS vchord CASCADE;
+        - CREATE EXTENSION IF NOT EXISTS earthdistance CASCADE;
+  managed:
+    roles:
+      - name: immich
+        ensure: present
+        login: true
+        superuser: true
+  storage:
+    size: 10Gi

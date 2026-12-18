@@ -1,0 +1,93 @@
+# https://immich.<tailnet>.ts.net via the tailscale operator. v4 release
+# candidate: the mobile apps need the beta builds (Play beta / TestFlight).
+# The first account created in the web UI becomes the admin.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: immich
+  namespace: immich
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: immich
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: immich
+    spec:
+      # the service is named immich: keep IMMICH_* service link variables out
+      # of immich's environment
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        # the NFS library share (library-nfs.yaml)
+        supplementalGroups: [988]
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: immich
+          image: ghcr.io/immich-app/immich-server:v4.0.0-rc.3
+          env:
+            - name: TZ
+              value: America/Toronto
+            - name: DB_HOSTNAME
+              value: immich-db-rw
+            - name: DB_DATABASE_NAME
+              valueFrom:
+                secretKeyRef: { name: immich-db-app, key: dbname }
+            - name: DB_USERNAME
+              valueFrom:
+                secretKeyRef: { name: immich-db-app, key: username }
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: immich-db-app, key: password }
+            - name: REDIS_HOSTNAME
+              value: immich-valkey
+            - name: IMMICH_MACHINE_LEARNING_URL
+              value: http://immich-machine-learning:3003
+            # the tailscale ingress proxy
+            - name: IMMICH_TRUSTED_PROXIES
+              value: 10.42.0.0/16
+          ports:
+            - name: http
+              containerPort: 2283
+          startupProbe:
+            httpGet:
+              path: /api/server/ping
+              port: http
+            periodSeconds: 10
+            failureThreshold: 60 # first boot runs the migrations
+          readinessProbe:
+            httpGet:
+              path: /api/server/ping
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/server/ping
+              port: http
+            periodSeconds: 30
+            failureThreshold: 5
+          resources:
+            requests:
+              cpu: 200m
+              memory: 1Gi
+            limits:
+              memory: 6Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - { name: library, mountPath: /data }
+      volumes:
+        - name: library
+          persistentVolumeClaim:
+            claimName: immich-library-nfs
