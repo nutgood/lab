@@ -2,13 +2,18 @@
 # whole famille group, while documents stay private to their owner. The AI
 # workflow creates new ones owned by the document's owner only, so every few
 # minutes this gives famille view and edit rights on any that lack them.
+#
+# It also shares every document owned by the accounts in SHARED_UPLOADERS
+# with famille. Workflows can't match on the uploading user, so this is how a
+# shared upload account (its API token is used by QuickScan) files everything
+# into famille.
 apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: taxonomy-share
   namespace: paperless
 spec:
-  schedule: "*/5 * * * *"
+  schedule: "* * * * *"
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 1
   failedJobsHistoryLimit: 3
@@ -49,6 +54,30 @@ spec:
                           return json.load(resp)
 
                   group = call("/groups/?name__iexact=famille")["results"][0]["id"]
+                  shared = {
+                      "view": {"users": [], "groups": [group]},
+                      "change": {"users": [], "groups": [group]},
+                  }
+
+                  for name in os.environ.get("SHARED_UPLOADERS", "").split():
+                      users = call("/users/?username__iexact=" + name)["results"]
+                      if not users:
+                          print("uploader", name, "not found")
+                          continue
+                      docs = call("/documents/?page_size=100000&full_perms=true&fields=id,permissions&owner__id=" + str(users[0]["id"]))["results"]
+                      missing = [
+                          d["id"] for d in docs
+                          if group not in d["permissions"]["view"]["groups"]
+                          or group not in d["permissions"]["change"]["groups"]
+                      ]
+                      if missing:
+                          call("/documents/bulk_edit/", {
+                              "documents": missing,
+                              "method": "set_permissions",
+                              "parameters": {"set_permissions": shared, "merge": True},
+                          })
+                      print("documents of", name, len(docs), "shared", len(missing))
+
                   for kind in ("tags", "correspondents", "document_types", "storage_paths"):
                       objects = call("/" + kind + "/?page_size=100000&full_perms=true")["results"]
                       missing = [
@@ -61,14 +90,13 @@ spec:
                               "objects": missing,
                               "object_type": kind,
                               "operation": "set_permissions",
-                              "permissions": {
-                                  "view": {"users": [], "groups": [group]},
-                                  "change": {"users": [], "groups": [group]},
-                              },
+                              "permissions": shared,
                               "merge": True,
                           })
                       print(kind, len(objects), "shared", len(missing))
               env:
+                - name: SHARED_UPLOADERS
+                  value: famille-upload
                 - name: PAPERLESS_ADMIN_USER
                   valueFrom:
                     secretKeyRef: { name: paperless, key: PAPERLESS_ADMIN_USER }
