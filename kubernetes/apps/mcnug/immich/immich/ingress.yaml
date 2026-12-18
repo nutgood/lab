@@ -1,0 +1,16 @@
+# https://immich.<tailnet>.ts.net via the tailscale operator (cert from Let's Encrypt).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: immich
+  namespace: immich
+spec:
+  ingressClassName: tailscale
+  defaultBackend:
+    service:
+      name: immich
+      port:
+        name: http
+  tls:
+    - hosts:
+        - immich

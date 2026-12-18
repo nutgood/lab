@@ -1,0 +1,75 @@
+# library: originals, thumbnails, encoded video and immich's own DB dumps, on
+# the nuggets NFS share (10.5.0.5:/nuggets/immich/library, see
+# csi-driver-nfs/helmrelease.yaml). The share is owned 988:988, mode 770: the
+# job below creates the directory as 988 with mode 2770 (setgid, so every file
+# immich writes stays in group 988), and immich runs with 988 as a
+# supplemental group. Until the job has run, the immich pod waits on the mount.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: immich-library
+spec:
+  capacity:
+    storage: 1Ti # informational: NFS has no quota here
+  accessModes: [ReadWriteMany]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  mountOptions: [nfsvers=4.1, hard, noatime, nconnect=4]
+  csi:
+    driver: nfs.csi.k8s.io
+    volumeHandle: 10.5.0.5#nuggets#immich/library
+    volumeAttributes:
+      server: 10.5.0.5
+      share: /nuggets/immich/library
+  claimRef:
+    namespace: immich
+    name: immich-library-nfs
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: immich-library-nfs
+  namespace: immich
+spec:
+  accessModes: [ReadWriteMany]
+  storageClassName: ""
+  volumeName: immich-library
+  resources:
+    requests:
+      storage: 1Ti
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: immich-library-dir
+  namespace: immich
+spec:
+  backoffLimit: 10
+  template:
+    spec:
+      restartPolicy: OnFailure
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 988
+        runAsGroup: 988
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: mkdir
+          image: valkey/valkey:9.0.9-alpine
+          command: [sh, -c, "mkdir -p /nuggets/immich/library && chmod 2770 /nuggets/immich /nuggets/immich/library"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - { name: nuggets, mountPath: /nuggets }
+      volumes:
+        - name: nuggets
+          csi:
+            driver: nfs.csi.k8s.io
+            volumeAttributes:
+              server: 10.5.0.5
+              share: /nuggets
+              mountOptions: nfsvers=4.1,hard,noatime,nconnect=4
