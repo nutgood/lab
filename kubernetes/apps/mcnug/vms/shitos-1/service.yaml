@@ -1,4 +1,4 @@
-# shitos-1.<tailnet>.ts.net: SSH and RDP through the tailscale operator. It has
+# shitos-1.<tailnet>.ts.net: SSH, RDP and T3 through the tailscale operator. It has
 # its own tag, so the tailnet policy grants admins this VM and nothing else.
 apiVersion: v1
 kind: Service
@@ -20,3 +20,8 @@ spec:
     - name: rdp
       port: 3389
       targetPort: 3389
+    # T3 in LAN mode (pairing codes only): the desktop app can't launch T3 on a
+    # Windows host over SSH, so it pairs with this server directly
+    - name: t3
+      port: 3773
+      targetPort: 3773
