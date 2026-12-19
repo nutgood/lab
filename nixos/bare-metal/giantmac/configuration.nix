@@ -40,6 +40,7 @@
       act
       ansible
       argocd
+      bashInteractive
       btop
       cloc
       coreutils-prefixed
@@ -51,6 +52,7 @@
       fio
       flyctl
       git
+      gnupg
       goreleaser
       grafana-loki # logcli
       htop
@@ -63,6 +65,7 @@
       mkcert
       openssh
       osslsigncode
+      pinentry_mac
       prometheus
       pssh
       python3Packages.keyring
@@ -75,6 +78,7 @@
       unbound
       units
       watch
+      wireguard-go
       wireguard-tools
       xcodegen
       yubikey-manager

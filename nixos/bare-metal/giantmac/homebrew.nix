@@ -8,8 +8,8 @@
     onActivation = {
       autoUpdate = false;
       upgrade = false;
-      # anything not listed here gets uninstalled
-      cleanup = "none";
+      # anything not listed here gets uninstalled (taps too)
+      cleanup = "uninstall";
     };
 
     taps = [
