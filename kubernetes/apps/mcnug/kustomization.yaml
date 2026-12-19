@@ -10,7 +10,6 @@ resources:
   - cliproxyapi
   - csi-driver-nfs
   - gateway
-  - hector
   - immich
   - paperless
   - pocket-id
