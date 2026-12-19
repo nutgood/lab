@@ -4,16 +4,19 @@
 # --wipe-ceph also zaps the Rook OSD disk. Only use it for a fresh cluster or a
 # host whose OSD has already been removed from Ceph. A host's dataDisk (part of
 # its OS filesystem, e.g. toady's second btrfs device) is always zapped.
+# LAB_TARGET and LAB_SSH_PORT override the address, e.g. a VM reached through
+# `virtctl port-forward`.
 set -euo pipefail
 
 host=${1:?usage: install.sh <host> [--wipe-ceph]}
 wipe_ceph=${2:-}
 cd "$(dirname "$0")/.."
 
-ip=$(nix eval --raw "./nixos#inventory.hosts.${host}.mgmtIp")
+ip=${LAB_TARGET:-$(nix eval --raw "./nixos#inventory.hosts.${host}.mgmtIp")}
+port=${LAB_SSH_PORT:-22}
 os_disk=$(nix eval --raw "./nixos#inventory.hosts.${host}.osDisk")
 key=${LAB_SSH_KEY:-$HOME/.ssh/key_nuggets_p384}
-ssh_opts=(-o IdentitiesOnly=yes -o IdentityAgent=none -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -i "$key")
+ssh_opts=(-p "$port" -o IdentitiesOnly=yes -o IdentityAgent=none -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -i "$key")
 
 extra=$(mktemp -d)
 trap 'rm -rf "$extra"' EXIT
@@ -24,7 +27,7 @@ sops decrypt --extract '["age_key"]' "nixos/secrets/hosts/${host}.yaml" >"$extra
 chmod 600 "$extra/etc/ssh/ssh_host_ecdsa_key" "$extra/var/lib/sops-nix/key.txt"
 cp "nixos/keys/${host}.pub" "$extra/etc/ssh/ssh_host_ecdsa_key.pub"
 
-na=(nixos-anywhere --flake "./nixos#${host}" --target-host "root@${ip}" --build-on remote -i "$key"
+na=(nixos-anywhere --flake "./nixos#${host}" --target-host "root@${ip}" --ssh-port "$port" --post-kexec-ssh-port "$port" --build-on remote -i "$key"
   --ssh-option IdentitiesOnly=yes --ssh-option IdentityAgent=none)
 
 # LAB_SKIP_KEXEC=1 resumes on a host that is already in the installer

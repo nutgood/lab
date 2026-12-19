@@ -86,6 +86,13 @@
       osDisk = "/dev/disk/by-id/nvme-Samsung_SSD_990_PRO_2TB_S7KHNJ0X724873T";
       dataDisk = "/dev/disk/by-id/nvme-Samsung_SSD_990_PRO_2TB_S7KHNU0Y836931D";
     };
+    # NixOS desktop KubeVirt VM (kubernetes/apps/mcnug/vms/froggy) on the pod
+    # network, so it has no LAN address: deploys and SSH go over the tailnet.
+    froggy = {
+      mgmtIp = "froggy";
+      # the VM spec gives the root disk this serial
+      osDisk = "/dev/disk/by-id/virtio-froggy-root";
+    };
     # M4 Mac mini (16GB) on the home LAN, nix-darwin: leca's Mac and a T3 dev box.
     minimac = {
       mgmtIp = "10.0.0.59";
