@@ -41,10 +41,10 @@ spec:
       domain:
         cpu:
           sockets: 1
-          cores: 8
+          cores: 4
           threads: 1
         memory:
-          guest: 24Gi
+          guest: 12Gi
         firmware:
           bootloader:
             efi:

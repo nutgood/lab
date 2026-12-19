@@ -42,7 +42,7 @@ a lingering systemd user service from `~/.t3`. nix-ld lets the binaries it
 downloads run. One btrfs spans both 2TB NVMes (data single, metadata raid1),
 and snapper takes hourly snapshots of `/home`.
 
-froggy is a NixOS KubeVirt VM on the cluster (8 vCPU, 24GB, live-migratable
+froggy is a NixOS KubeVirt VM on the cluster (4 vCPU, 12GB, live-migratable
 ceph disk) with the same T3 setup as toady plus a GNOME desktop over RDP. It
 runs tailscale itself and is only reachable as `froggy` on the tailnet. The
 install steps are in its
