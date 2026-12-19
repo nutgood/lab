@@ -1,0 +1,75 @@
+# "Paperless (<account>)" for a family member's paperless account, the same as
+# printer-nutgood.yaml (workflow "Printer: <account>" assigns the owner). The
+# account name is a person's name, so it comes from cluster-settings
+# (PAPERLESS_MEMBER_<n>) and stays out of git.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: airprint-member-1
+  namespace: airprint
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate # two copies would fight over the mDNS name
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: airprint
+      app.kubernetes.io/instance: member-1
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: airprint
+        app.kubernetes.io/instance: member-1
+      annotations:
+        k8s.v1.cni.cncf.io/networks: '[{"name": "home-lan", "interface": "net1"}]'
+    spec:
+      containers:
+        - name: airprint
+          # floating tag rebuilt from main; pulled again whenever the pod restarts
+          image: ghcr.io/nutgood/lab-airprint:main
+          imagePullPolicy: Always
+          env:
+            - name: PRINTER_NAME
+              value: Paperless (${PAPERLESS_MEMBER_1})
+            - name: AVAHI_HOSTNAME
+              value: paperless-${PAPERLESS_MEMBER_1}
+            # paperless account that owns what is printed here
+            - name: PAPERLESS_OWNER
+              value: ${PAPERLESS_MEMBER_1}
+            - name: PAPERLESS_URL
+              value: http://paperless.paperless.svc:8000
+          envFrom:
+            - secretRef:
+                name: airprint
+          ports:
+            - name: ipp
+              containerPort: 631
+          readinessProbe:
+            tcpSocket:
+              port: ipp
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: ipp
+            initialDelaySeconds: 15
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+              # dbus and avahi start as root and drop to their own users
+              add: [CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID, KILL, NET_BIND_SERVICE]
+          volumeMounts:
+            - { name: spool, mountPath: /var/spool/ippeveprinter }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: spool
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
