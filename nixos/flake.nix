@@ -45,6 +45,8 @@
         mcnug-3 = ./bare-metal/mcnug/mcnug-3/configuration.nix;
         tadpole = ./bare-metal/tadpole/configuration.nix;
         toady = ./bare-metal/toady/configuration.nix;
+        # KubeVirt VMs on the mcnug cluster
+        froggy = ./vms/froggy/configuration.nix;
       };
       # nix-darwin hosts (Macs); facts for each live in ./inventory.nix too
       darwinHosts = {

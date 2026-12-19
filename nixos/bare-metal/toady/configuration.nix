@@ -1,7 +1,4 @@
-# Headless dev box on the home LAN; its only job is T3. leca connects over SSH
-# and T3 installs and runs itself as a systemd user service from ~/.t3, so the
-# glibc binaries it downloads need nix-ld. The agent CLIs and devtools come
-# from Nix (agents.nix, devtools.nix).
+# Headless dev box on the home LAN; its only job is T3 (lib/dev-box).
 {
   host,
   inventory,
@@ -13,8 +10,7 @@ in
 {
   imports = [
     ./disk.nix
-    ./agents.nix
-    ./devtools.nix
+    ../../lib/dev-box
     ./git.nix
   ];
 
@@ -57,24 +53,4 @@ in
     TIMELINE_LIMIT_MONTHLY = 0;
     TIMELINE_LIMIT_YEARLY = 0;
   };
-
-  users.users.leca = {
-    isNormalUser = true;
-    extraGroups = [
-      "wheel"
-      "docker"
-    ];
-    # start T3's user service at boot, without a login session
-    linger = true;
-    openssh.authorizedKeys.keyFiles = [ ../../keys/leca.pub ];
-  };
-  # checkouts live in ~/src
-  systemd.tmpfiles.rules = [ "d /home/leca/src 0755 leca users -" ];
-  # leca has no password; key-only SSH
-  security.sudo.wheelNeedsPassword = false;
-  nix.settings.trusted-users = [ "leca" ];
-
-  programs.nix-ld.enable = true;
-  # T3's installer puts its `t3` launcher in ~/.local/bin
-  environment.localBinInPath = true;
 }

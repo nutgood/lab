@@ -21,7 +21,7 @@ in
   ];
 
   sops.secrets = lib.genAttrs [ "claude_base_url" "claude_auth_token" "work_domain" ] (_: {
-    sopsFile = ../../secrets/toady.yaml;
+    sopsFile = ../../secrets + "/${config.networking.hostName}.yaml";
   });
 
   # Managed settings and CLAUDE.md: highest precedence, so every claude (and
@@ -32,7 +32,7 @@ in
     owner = "leca";
     mode = "0400";
     content = builtins.toJSON (
-      import ../../lib/claude/managed-settings.nix {
+      import ../claude/managed-settings.nix {
         baseUrl = config.sops.placeholder.claude_base_url;
         authToken = config.sops.placeholder.claude_auth_token;
       }
@@ -45,7 +45,7 @@ in
     owner = "leca";
     mode = "0400";
     content = builtins.replaceStrings [ "@@WORK_DOMAIN@@" ] [ config.sops.placeholder.work_domain ] (
-      builtins.readFile ../../lib/claude/CLAUDE.md
+      builtins.readFile ../claude/CLAUDE.md
     );
   };
 

@@ -9,6 +9,7 @@ keys:
   - &tadpole age1rtkxycrmwryuhmu2pcrrh0cr43c9enwu060ukl0lal09fusteqjqksumer
   - &toady age1ucxpx6mdmqc8wrrxahxd0kzuvev5742c9t3plmv0hwhttfzwsdrs62e8qr
   - &minimac age1uszxhnk8h2yyp4s49c6hgvnygjqwxas0aqe72s9jv0elvke7nfhqmqjv57
+  - &froggy age1pmq3xq8mjzjpes888qcn69zmsms72d50j84dllecfaqputlwue3qxew6vc
   # flux in-cluster decryption key (private half lives in nixos/secrets/k3s.yaml)
   - &flux age1k8ezk76uugjmtetagdzx0x54nda0fllr8jcplmh9lutn9m2ec52qujx5hs
   # terraform in GitHub Actions (private half only in the SOPS_AGE_KEY Actions
@@ -41,10 +42,15 @@ creation_rules:
     key_groups:
       - age: [*admin, *minimac]
 
+  # froggy's agent and desktop credentials
+  - path_regex: ^nixos/secrets/froggy\.yaml$
+    key_groups:
+      - age: [*admin, *froggy]
+
   # secrets every host needs (tailscale key)
   - path_regex: ^nixos/secrets/[^/]+\.yaml$
     key_groups:
-      - age: [*admin, *mcnug-1, *mcnug-2, *mcnug-3, *tadpole, *toady]
+      - age: [*admin, *mcnug-1, *mcnug-2, *mcnug-3, *tadpole, *toady, *froggy]
 
   # terraform's own credentials and values
   - path_regex: ^terraform/.+\.sops\.ya?ml$

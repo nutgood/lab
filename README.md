@@ -23,6 +23,7 @@ Homelab v2, managed with GitOps; this repo is the single source of truth.
 | mcnug-3 | k3s server, ceph osd | 10.90.0.13           | 10.5.0.13            |
 | tadpole | Home Assistant OS VM | 10.0.0.16 (home LAN) | -                    |
 | toady   | T3 dev box           | 10.0.0.110 (home LAN)| -                    |
+| froggy  | desktop T3 dev box   | tailnet only (VM)    | -                    |
 
 mcnug-1 to mcnug-3 are Minisforum MS-01s with 128GB RAM. The 1TB NVMe holds
 NixOS (disko, ext4) and the 2TB NVMe is a raw Rook OSD.
@@ -41,6 +42,12 @@ a lingering systemd user service from `~/.t3`. nix-ld lets the binaries it
 downloads run. One btrfs spans both 2TB NVMes (data single, metadata raid1),
 and snapper takes hourly snapshots of `/home`.
 
+froggy is a NixOS KubeVirt VM on the cluster (4 vCPU, 12GB, live-migratable
+ceph disk) with the same T3 setup as toady plus a GNOME desktop over RDP. It
+runs tailscale itself and is only reachable as `froggy` on the tailnet. The
+install steps are in its
+[`virtualmachine.yaml`](kubernetes/apps/mcnug/vms/froggy/virtualmachine.yaml).
+
 ## Layout
 
 ```
@@ -49,12 +56,15 @@ nixos/
   inventory.nix             IPs, MACs, disks
   lib/                      reusable modules: common, disk, sops, tailscale, comin,
                             k3s (+cilium/flux bootstrap), ms01-network, lan-bridge, haos-vm,
-                            opwan (public IPs: wireguard + bgp, on mcnug-1)
+                            opwan (public IPs: wireguard + bgp, on mcnug-1),
+                            dev-box (T3 user, agent CLIs, devtools)
   bare-metal/
     mcnug/common.nix        shared by the k3s nodes
     mcnug/mcnug-{1,2,3}/    per-node configuration.nix
     tadpole/                Home Assistant host
     toady/                  T3 dev box (btrfs across both disks)
+  vms/
+    froggy/                 GNOME + T3 dev box, a KubeVirt VM
   keys/                     admin + host SSH public keys
   secrets/common.yaml       tailscale key (admin + all hosts)
   secrets/k3s.yaml          k3s token, flux age key (admin + cluster nodes)
