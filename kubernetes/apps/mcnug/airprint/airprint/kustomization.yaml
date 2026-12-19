@@ -7,4 +7,5 @@ resources:
   - networkattachmentdefinition.yaml
   # one printer per paperless account, plus a shared one
   - printer-nutgood.yaml
+  - printer-member-1.yaml
   - printer-famille.yaml
