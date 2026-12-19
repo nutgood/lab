@@ -90,5 +90,9 @@
     minimac = {
       mgmtIp = "10.0.0.59";
     };
+    # M5 Ultra Mac Studio, nix-darwin: leca's workstation.
+    giantmac = {
+      mgmtIp = "10.0.0.48";
+    };
   };
 }

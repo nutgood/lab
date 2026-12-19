@@ -49,6 +49,7 @@
       # nix-darwin hosts (Macs); facts for each live in ./inventory.nix too
       darwinHosts = {
         minimac = ./bare-metal/minimac/configuration.nix;
+        giantmac = ./bare-metal/giantmac/configuration.nix;
       };
       forAllSystems = lib.genAttrs [
         "aarch64-darwin"
