@@ -2,7 +2,7 @@
 
 Homelab v2, managed with GitOps; this repo is the single source of truth.
 
-- **NixOS** runs on every host, defined in [`nixos/`](nixos/). Installs use
+- **NixOS** runs on every host, defined in [`metal/`](metal/). Installs use
   nixos-anywhere. After that, [comin](https://github.com/nlewo/comin) on each
   host pulls `main` and switches to its own configuration.
 - **Kubernetes** (k3s) runs the workloads and is reconciled by Flux from
@@ -33,7 +33,7 @@ runs Home Assistant OS as a libvirt VM, bridged onto the LAN (`br0`) so
 discovery works. The pinned HAOS image only seeds the VM disk on first boot, and
 HAOS updates itself after that. USB radios (the ZWA-2 for Z-Wave and the
 Sonoff dongle for Zigbee) are passed through by vendor:product. They're listed
-as `haosUsb` in [`nixos/inventory.nix`](nixos/inventory.nix). HAOS's own
+as `haosUsb` in [`metal/inventory.nix`](metal/inventory.nix). HAOS's own
 address (10.0.0.94) is set inside HAOS with `ha network update`.
 
 toady is a headless Ryzen 9 9950X desktop (192GB) on the home LAN, not in the
@@ -51,7 +51,7 @@ install steps are in its
 ## Layout
 
 ```
-nixos/
+metal/
   flake.nix                 host list, devshell
   inventory.nix             IPs, MACs, disks
   lib/                      reusable modules: common, disk, sops, tailscale, comin,
@@ -95,7 +95,7 @@ scripts/                    install, secrets check
 ## Day to day
 
 ```sh
-nix develop ./nixos     # or direnv; also enables the pre-commit secrets check
+nix develop ./metal     # or direnv; also enables the pre-commit secrets check
 just check              # evaluate all hosts
 git push                # comin deploys hosts, Flux deploys the cluster
 just restart-k3s        # rolling k3s restart (comin never restarts k3s)
@@ -105,7 +105,7 @@ just kubeconfig
 ```
 
 The default SSH key is `~/.ssh/key_nuggets_p384` (ECDSA P-384); override it with
-`LAB_SSH_KEY`. Cilium and Flux are pinned in `nixos/lib/k3s.nix`.
+`LAB_SSH_KEY`. Cilium and Flux are pinned in `metal/lib/k3s.nix`.
 
 ## Ingress
 
@@ -169,11 +169,11 @@ apply the rest. The first admin and passkey are made at
 
 ## Secrets
 
-- Edit a secret in place with `sops nixos/secrets/common.yaml`.
+- Edit a secret in place with `sops metal/secrets/common.yaml`.
 - Add a host: generate a P-384 host key (`ssh-keygen -t ecdsa -b 384`) and an
   age key (`age-keygen`). Put both private keys in
-  `nixos/secrets/hosts/<host>.yaml` as `ssh_host_ecdsa_key` and `age_key`, put
-  the SSH public key in `nixos/keys/`, add the age public key to `.sops.yaml`,
+  `metal/secrets/hosts/<host>.yaml` as `ssh_host_ecdsa_key` and `age_key`, put
+  the SSH public key in `metal/keys/`, add the age public key to `.sops.yaml`,
   then run `just updatekeys`. sops uses separate age (X25519) keys because age
   can't use ECDSA.
 - Hide a hostname: add it to `kubernetes/clusters/mcnug/cluster-settings.sops.yaml`

@@ -5,7 +5,7 @@
 {
   imports = [ ../comin.nix ];
 
-  # Each host decrypts with its own age key (nixos/secrets/hosts/<host>.yaml),
+  # Each host decrypts with its own age key (metal/secrets/hosts/<host>.yaml),
   # installed by hand at bootstrap (see the host's configuration.nix).
   sops = {
     age = {

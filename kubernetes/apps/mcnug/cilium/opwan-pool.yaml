@@ -1,4 +1,4 @@
-# Public IPs routed to the cluster by opwan (tunnel + BGP: nixos/lib/opwan.nix).
+# Public IPs routed to the cluster by opwan (tunnel + BGP: metal/lib/opwan.nix).
 # Only services that opt in get one:
 #   metadata.labels: { lab/ip-pool: opwan }
 #   spec.type: LoadBalancer

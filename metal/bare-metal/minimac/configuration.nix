@@ -7,7 +7,7 @@
 #   1. official Nix installer (multi-user)
 #   2. install the age key from secrets/hosts/minimac.yaml to /var/lib/sops-nix/key.txt
 #   3. move /etc/{zshrc,bashrc,nix/nix.conf} aside to *.before-nix-darwin
-#   4. sudo nix run nix-darwin/nix-darwin-26.05#darwin-rebuild -- switch --flake ./nixos#minimac
+#   4. sudo nix run nix-darwin/nix-darwin-26.05#darwin-rebuild -- switch --flake ./metal#minimac
 # comin takes over from there.
 { pkgs, ... }:
 {

@@ -1,6 +1,6 @@
 # The envoy deployment and Service behind Gateway public. The Service holds
 # ${PUBLIC_INGRESS_V4}, one of the opwan public IPs (cilium/opwan-pool.yaml).
-# opwan only lands on mcnug-1 (nixos/lib/opwan.nix), so envoy runs there with
+# opwan only lands on mcnug-1 (metal/lib/opwan.nix), so envoy runs there with
 # externalTrafficPolicy: Local and connections keep their real source, a
 # Cloudflare edge (clienttrafficpolicy.yaml). When mcnug-1 is down the tunnel
 # is down too.

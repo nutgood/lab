@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
-command -v gitleaks >/dev/null || { echo "check-secrets: gitleaks missing, commit from inside 'nix develop ./nixos'" >&2; exit 1; }
+command -v gitleaks >/dev/null || { echo "check-secrets: gitleaks missing, commit from inside 'nix develop ./metal'" >&2; exit 1; }
 
 fail=0
 bad() { echo "check-secrets: $*" >&2; fail=1; }
@@ -30,7 +30,7 @@ while IFS= read -r f; do
   # 4. sops files must be fully encrypted
   case "$f" in
     .sops.yaml) ;; # sops config (public keys only)
-    nixos/secrets/*.yaml | *.sops.yaml | *.sops.yml)
+    metal/secrets/*.yaml | *.sops.yaml | *.sops.yml)
       git show ":$f" | python3 -c '
 import re, sys
 f = sys.argv[1]
@@ -38,7 +38,7 @@ lines = sys.stdin.read().splitlines()
 if not any(l.startswith("sops:") for l in lines):
     sys.exit(f"{f}: no sops metadata, file is not encrypted")
 # fully encrypted files: every value must be ENC[...]
-host_secret = f.startswith(("nixos/secrets/", "terraform/"))
+host_secret = f.startswith(("metal/secrets/", "terraform/"))
 in_sops = in_data = False
 for l in lines:
     if not l.strip() or l.lstrip().startswith("#"):

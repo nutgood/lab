@@ -6,7 +6,7 @@
 # Bootstrap (once, as leca with sudo):
 #   1. official Nix installer (multi-user)
 #   2. move /etc/{zshrc,bashrc,shells,nix/nix.conf} aside to *.before-nix-darwin
-#   3. sudo nix run nix-darwin/nix-darwin-26.05#darwin-rebuild -- switch --flake ./nixos#giantmac
+#   3. sudo nix run nix-darwin/nix-darwin-26.05#darwin-rebuild -- switch --flake ./metal#giantmac
 #   4. chsh -s /run/current-system/sw/bin/fish; mise reshim
 # comin takes over from there.
 { pkgs, ... }:

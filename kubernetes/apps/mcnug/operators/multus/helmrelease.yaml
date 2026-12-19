@@ -1,6 +1,6 @@
 # Multus (thin plugin) chained in front of cilium, so a pod can ask for a second
 # interface with the k8s.v1.cni.cncf.io/networks annotation. cilium stays the
-# primary network for every pod; cilium's cni.exclusive=false (nixos/lib/k3s.nix)
+# primary network for every pod; cilium's cni.exclusive=false (metal/lib/k3s.nix)
 # keeps it from renaming multus' config away. The chart's init container also
 # installs the reference CNI plugins (macvlan, dhcp, ...) into /opt/cni/bin, and
 # the dhcp daemon lets NetworkAttachmentDefinitions lease addresses from the LAN.

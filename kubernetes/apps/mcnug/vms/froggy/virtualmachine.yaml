@@ -1,5 +1,5 @@
 # froggy: NixOS desktop dev box (GNOME over RDP, T3), defined in
-# nixos/vms/froggy. It runs tailscale itself, like every NixOS host, so there's
+# metal/vms/froggy. It runs tailscale itself, like every NixOS host, so there's
 # no tailscale service here; comin keeps it on main.
 #
 # Install: the root disk starts as a Debian cloud image that only exists so
@@ -57,7 +57,7 @@ spec:
           disks:
             - name: root
               bootOrder: 1
-              # nixos/inventory.nix osDisk: /dev/disk/by-id/virtio-froggy-root
+              # metal/inventory.nix osDisk: /dev/disk/by-id/virtio-froggy-root
               serial: froggy-root
               disk:
                 bus: virtio

@@ -32,7 +32,7 @@ spec:
     sandbox:
       enabled: true
       createNamespace: true
-      # gvisor RuntimeClass + runsc come from nixos/lib/k3s.nix
+      # gvisor RuntimeClass + runsc come from metal/lib/k3s.nix
       runtimeClassName: gvisor
   # the chart has no backup settings: archive hector-db's WAL and base backups
   # to versitygw (objectstore.yaml) through the barman-cloud plugin

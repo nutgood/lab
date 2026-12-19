@@ -1,6 +1,6 @@
 keys:
   - &admin age1escq6npv53nh8rgdt74dqa4s8nn6d0jed87y0lpapea5hr88dc9qds24hx
-  # per-host age keys (private half in nixos/secrets/hosts/<host>.yaml, installed to
+  # per-host age keys (private half in metal/secrets/hosts/<host>.yaml, installed to
   # /var/lib/sops-nix/key.txt). Not derived from the P-384 SSH host keys: age
   # only speaks X25519.
   - &mcnug-1 age1mrrvre5hwsrltez6f6hpmx9dz82aa5lap40pqhnzcun60w5mtudsxkh80y
@@ -10,7 +10,7 @@ keys:
   - &toady age1ucxpx6mdmqc8wrrxahxd0kzuvev5742c9t3plmv0hwhttfzwsdrs62e8qr
   - &minimac age1uszxhnk8h2yyp4s49c6hgvnygjqwxas0aqe72s9jv0elvke7nfhqmqjv57
   - &froggy age1pmq3xq8mjzjpes888qcn69zmsms72d50j84dllecfaqputlwue3qxew6vc
-  # flux in-cluster decryption key (private half lives in nixos/secrets/k3s.yaml)
+  # flux in-cluster decryption key (private half lives in metal/secrets/k3s.yaml)
   - &flux age1k8ezk76uugjmtetagdzx0x54nda0fllr8jcplmh9lutn9m2ec52qujx5hs
   # terraform in GitHub Actions (private half only in the SOPS_AGE_KEY Actions
   # secret; to rotate, generate a new one, replace it here and run updatekeys)
@@ -18,37 +18,37 @@ keys:
 
 creation_rules:
   # host SSH + age private keys: only the admin can read these
-  - path_regex: ^nixos/secrets/hosts/[^/]+\.yaml$
+  - path_regex: ^metal/secrets/hosts/[^/]+\.yaml$
     key_groups:
       - age: [*admin]
 
   # k3s token + flux key: cluster nodes only
-  - path_regex: ^nixos/secrets/k3s\.yaml$
+  - path_regex: ^metal/secrets/k3s\.yaml$
     key_groups:
       - age: [*admin, *mcnug-1, *mcnug-2, *mcnug-3]
 
   # opwan tunnel key and public prefixes: only the node holding the tunnel
-  - path_regex: ^nixos/secrets/opwan\.yaml$
+  - path_regex: ^metal/secrets/opwan\.yaml$
     key_groups:
       - age: [*admin, *mcnug-1]
 
   # toady's agent credentials (claude via cliproxyapi): only toady
-  - path_regex: ^nixos/secrets/toady\.yaml$
+  - path_regex: ^metal/secrets/toady\.yaml$
     key_groups:
       - age: [*admin, *toady]
 
   # minimac's agent secrets (claude via quokka)
-  - path_regex: ^nixos/secrets/minimac\.yaml$
+  - path_regex: ^metal/secrets/minimac\.yaml$
     key_groups:
       - age: [*admin, *minimac]
 
   # froggy's agent and desktop credentials
-  - path_regex: ^nixos/secrets/froggy\.yaml$
+  - path_regex: ^metal/secrets/froggy\.yaml$
     key_groups:
       - age: [*admin, *froggy]
 
   # secrets every host needs (tailscale key)
-  - path_regex: ^nixos/secrets/[^/]+\.yaml$
+  - path_regex: ^metal/secrets/[^/]+\.yaml$
     key_groups:
       - age: [*admin, *mcnug-1, *mcnug-2, *mcnug-3, *tadpole, *toady, *froggy]
 

@@ -1,5 +1,5 @@
 # A second pod interface (net1) straight on the home LAN: macvlan on lan0, the
-# nodes' VLAN 1 sub-interface (nixos/lib/ms01-network.nix), with an address
+# nodes' VLAN 1 sub-interface (metal/lib/ms01-network.nix), with an address
 # leased from the router by multus' dhcp daemon. Its default route gets metric
 # 1000 so cilium's (eth0) stays the one in use; only 10.0.0.0/24 goes out net1.
 apiVersion: k8s.cni.cncf.io/v1

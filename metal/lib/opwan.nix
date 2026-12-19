@@ -6,7 +6,7 @@
 # -> backend pod. Replies leave from the public IP, and the `from <public prefix>
 # lookup 51820` rules send them back down the tunnel instead of the home WAN.
 #
-# The public prefixes and our ASN are in nixos/secrets/opwan.yaml, not here:
+# The public prefixes and our ASN are in metal/secrets/opwan.yaml, not here:
 #   networkd: drop-in for opwan0 with, per prefix, a [RoutingPolicyRule] (table
 #             51820, priority 1000: after the local table, which cilium moves
 #             to 100, and before tailscale's 52xx rules) and a blackhole

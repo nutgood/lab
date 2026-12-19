@@ -21,7 +21,7 @@ Never commit, push, paste into an issue or PR, or print in output:
 
 How secrets are handled here:
 
-- Every secret lives in a sops-encrypted file: `nixos/secrets/*.yaml` for
+- Every secret lives in a sops-encrypted file: `metal/secrets/*.yaml` for
   hosts, `kubernetes/**/*.sops.yaml` for Flux, `terraform/secrets.sops.yaml`
   for Terraform. Recipients are in `.sops.yaml`.
 - Terraform reads every sensitive value from sops (`terraform/sops.tf`), never
@@ -49,7 +49,7 @@ How secrets are handled here:
   (`just check`) and is meant to go live.
 - comin never restarts k3s. After a change that needs it, run `just restart-k3s`
   (rolling, one node at a time) so etcd keeps quorum.
-- Host facts (IPs, MACs, disks) live in `nixos/inventory.nix`. Shared modules
-  live in `nixos/lib/`, and per-host config in `nixos/bare-metal/`.
+- Host facts (IPs, MACs, disks) live in `metal/inventory.nix`. Shared modules
+  live in `metal/lib/`, and per-host config in `metal/bare-metal/`.
 - tadpole (formerly mcnug-4) runs the Home Assistant OS VM. Never wipe, restart or reconfigure the
   VM (`/var/lib/haos`, `virsh`) without the user's explicit go-ahead.
