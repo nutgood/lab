@@ -116,24 +116,52 @@ resource "cloudflare_dns_record" "mx_host" {
   comment = "mx (nutgood/lab)"
 }
 
+# Every mail domain: MX to mx1/mx2 of the primary domain, SPF, DMARC and the
+# SMTP2GO records. Stalwart sends through SMTP2GO (kubernetes/apps/mcnug/mail/
+# stalwart/plan.ndjson), whose return path em<id>.<domain> carries its SPF and
+# whose s<id>._domainkey key signs as the domain, so DMARC aligns on both
+# (relaxed for SPF, the return path being a subdomain). The root SPF allows no
+# one: no legitimate mail uses the bare domain as its envelope sender.
+locals {
+  mail_domains = {
+    primary = { name = local.domain, zone_id = local.cloudflare_zone_id }
+    d2      = { name = data.sops_file.cluster_settings.data["stringData.MAIL_DOMAIN_2"], zone_id = data.sops_file.terraform.data["cloudflare_zone_id_2"] }
+    d3      = { name = data.sops_file.cluster_settings.data["stringData.MAIL_DOMAIN_3"], zone_id = data.sops_file.terraform.data["cloudflare_zone_id_3"] }
+  }
+  # SMTP2GO account number in its selectors; secret like any account ID
+  smtp2go_id = data.sops_file.terraform.data["smtp2go_selector_id"]
+
+  mail_mx = merge([
+    for d, v in local.mail_domains : {
+      for mx in keys(local.mx_ipv4) : "${d}/${mx}" => { domain = v, mx = mx }
+    }
+  ]...)
+  smtp2go_cnames = merge([
+    for d, v in local.mail_domains : {
+      "${d}/dkim"  = { domain = v, name = "s${local.smtp2go_id}._domainkey.${v.name}", target = "dkim.smtp2go.net" }
+      "${d}/rpath" = { domain = v, name = "em${local.smtp2go_id}.${v.name}", target = "return.smtp2go.net" }
+    }
+  ]...)
+}
+
 # equal priority: senders spread over both and fall back to the other
 resource "cloudflare_dns_record" "mx" {
-  for_each = local.mx_ipv4
+  for_each = local.mail_mx
 
-  zone_id  = local.cloudflare_zone_id
-  name     = local.domain
+  zone_id  = each.value.domain.zone_id
+  name     = each.value.domain.name
   type     = "MX"
-  content  = "${each.key}.${local.domain}"
+  content  = "${each.value.mx}.${local.domain}"
   priority = 10
   ttl      = 300
   comment  = "mx (nutgood/lab)"
 }
 
-# Nothing sends mail for the domain yet: SPF allows no one and DMARC rejects
-# whatever claims to be from it. Both change once Stalwart sends.
 resource "cloudflare_dns_record" "spf" {
-  zone_id = local.cloudflare_zone_id
-  name    = local.domain
+  for_each = local.mail_domains
+
+  zone_id = each.value.zone_id
+  name    = each.value.name
   type    = "TXT"
   content = "\"v=spf1 -all\""
   ttl     = 300
@@ -141,12 +169,43 @@ resource "cloudflare_dns_record" "spf" {
 }
 
 resource "cloudflare_dns_record" "dmarc" {
-  zone_id = local.cloudflare_zone_id
-  name    = "_dmarc.${local.domain}"
+  for_each = local.mail_domains
+
+  zone_id = each.value.zone_id
+  name    = "_dmarc.${each.value.name}"
   type    = "TXT"
-  content = "\"v=DMARC1; p=reject; adkim=s; aspf=s\""
+  content = "\"v=DMARC1; p=reject; adkim=r; aspf=r\""
   ttl     = 300
   comment = "dmarc (nutgood/lab)"
+}
+
+resource "cloudflare_dns_record" "smtp2go" {
+  for_each = local.smtp2go_cnames
+
+  zone_id = each.value.domain.zone_id
+  name    = each.value.name
+  type    = "CNAME"
+  content = each.value.target
+  ttl     = 300
+  proxied = false
+  comment = "smtp2go (nutgood/lab)"
+}
+
+moved {
+  from = cloudflare_dns_record.mx["mx1"]
+  to   = cloudflare_dns_record.mx["primary/mx1"]
+}
+moved {
+  from = cloudflare_dns_record.mx["mx2"]
+  to   = cloudflare_dns_record.mx["primary/mx2"]
+}
+moved {
+  from = cloudflare_dns_record.spf
+  to   = cloudflare_dns_record.spf["primary"]
+}
+moved {
+  from = cloudflare_dns_record.dmarc
+  to   = cloudflare_dns_record.dmarc["primary"]
 }
 
 # peeper's public IPv4, for `LAB_TARGET=... just install peeper`

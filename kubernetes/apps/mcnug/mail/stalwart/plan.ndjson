@@ -1,13 +1,20 @@
 {"@type":"upsert","object":"Domain","matchOn":["name"],"value":{"domain":{"name":"${DOMAIN}"}}}
+{"@type":"upsert","object":"Domain","matchOn":["name"],"value":{"domain2":{"name":"${MAIL_DOMAIN_2}"}}}
+{"@type":"upsert","object":"Domain","matchOn":["name"],"value":{"domain3":{"name":"${MAIL_DOMAIN_3}"}}}
 {"@type":"upsert","object":"Directory","matchOn":["description"],"value":{"pocket-id":{"@type":"Oidc","description":"Pocket ID","issuerUrl":"https://auth.${DOMAIN}","claimUsername":"preferred_username","usernameDomain":"${DOMAIN}","claimName":"name","claimGroups":"groups","acceptedAudiences":{"bulwark":true,"stalwart":true,"https://stalwart.${TAILNET}":true},"unscopedTokens":"interoperable"}}}
 {"@type":"update","object":"Authentication","value":{"directoryId":"#pocket-id"}}
 {"@type":"upsert","object":"Account","matchOn":["name"],"value":{"admin":{"@type":"User","name":"${STALWART_ADMIN}","domainId":"#domain","roles":{"@type":"Admin"}}}}
+{"@type":"upsert","object":"Account","matchOn":["name"],"value":{"paperless":{"@type":"User","name":"paperless","domainId":"#domain","description":"paperless-ngx mail inbox (app password in paperless/paperless/mail.sops.yaml)"}}}
 {"@type":"upsert","object":"OAuthClient","matchOn":["clientId"],"value":{"webui-client":{"clientId":"stalwart","description":"Stalwart web admin and account manager, for the recovery admin sign-in","redirectUris":{"https://stalwart.${TAILNET}/admin/oauth/callback":true,"https://stalwart.${TAILNET}/account/oauth/callback":true,"https://mail.${DOMAIN}/account/oauth/callback":true}}}}
 {"@type":"upsert","object":"Application","matchOn":["description"],"value":{"webui":{"description":"Stalwart Web Interface","oauthClientId":"stalwart","oauthScopes":{"profile":true,"email":true}}}}
 {"@type":"update","object":"Http","value":{"usePermissiveCors":true,"clientIpSource":"xForwardedFor","forwardedHops":1}}
 {"@type":"update","object":"SystemSettings","value":{"defaultHostname":"mail.${DOMAIN}","defaultDomainId":"#domain"}}
 {"@type":"upsert","object":"NetworkListener","matchOn":["name"],"value":{"smtp":{"name":"smtp","overrideProxyTrustedNetworks":{"10.42.0.0/16":true}}}}
+{"@type":"upsert","object":"Certificate","matchOn":["certificate"],"value":{"internal":{"certificate":{"@type":"File","filePath":"/etc/stalwart/tls/tls.crt"},"privateKey":{"@type":"File","filePath":"/etc/stalwart/tls/tls.key"}}}}
 {"@type":"update","object":"InMemoryStore","value":{"@type":"Redis","url":"redis://stalwart-valkey.mail.svc.cluster.local:6379"}}
 {"@type":"update","object":"Coordinator","value":{"@type":"Default"}}
+{"@type":"upsert","object":"MtaRoute","matchOn":["name"],"value":{"smtp2go":{"@type":"Relay","name":"smtp2go","host":"mail.smtp2go.com","port":587,"implicitTls":false,"auth":{"@type":"Basic","username":"${SMTP2GO_USERNAME}","secret":{"@type":"EnvironmentVariable","variableName":"SMTP2GO_PASSWORD"}}}}}
+{"@type":"update","object":"MtaOutboundStrategy","value":{"route":{"match":{"0":{"if":"is_local_domain(rcpt_domain)","then":"'local'"}},"else":"'smtp2go'"},"tls":{"match":{"0":{"if":"mx == 'mail.smtp2go.com'","then":"'default'"},"1":{"if":"retry_num > 0 && last_error == 'tls'","then":"'invalid-tls'"}},"else":"'default'"}}}
+{"@type":"update","object":"MtaStageData","value":{"dkimSignDomain":{"match":{},"else":"false"}}}
 {"@type":"create","object":"Action","value":{"reload":{"@type":"ReloadSettings"}}}
 {"@type":"create","object":"Action","value":{"apps":{"@type":"UpdateApps"}}}

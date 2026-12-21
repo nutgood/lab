@@ -19,6 +19,12 @@
 #     (10.42.0.0/16): SMTP from
 #     the MX hosts arrives through the tailscale proxy pod with the real
 #     sender in that header (smtp-service.yaml, netpol.yaml)
+#   - the domains ${DOMAIN}, ${MAIL_DOMAIN_2} and ${MAIL_DOMAIN_3}
+#   - outbound: everything not local goes through SMTP2GO (route smtp2go, user
+#     ${SMTP2GO_USERNAME}, password from smtp2go.sops.yaml) on 587 with
+#     STARTTLS, and the relay's certificate is always checked. SMTP2GO signs
+#     DKIM as each domain (terraform/mx.tf), so Stalwart's own signing is off:
+#     its keys aren't published.
 #   - CORS for any origin (Bulwark's browser side calls JMAP from
 #     webmail.${DOMAIN}) and the client address from X-Forwarded-For, so a
 #     failed sign-in doesn't ban the proxy everyone comes through

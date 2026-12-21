@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: smtp2go
+    namespace: mail
+stringData:
+    SMTP2GO_USERNAME: ENC[AES256_GCM,data:5YA7vqZy2m1JB5BLd/cOmRc=,iv:ceYJtvYhoNdAgIkt8BfRwSrN4uox91bvr0XYQ1r0NpM=,tag:SgNCFWghXICRLEFevUD+/Q==,type:str]
+    SMTP2GO_PASSWORD: ENC[AES256_GCM,data:RJohG7RPqWBVEBQW77ZmZWJ4q6CPNO7YkxqvLGhu8oQ=,iv:Z9qfm1EHjp/aT9XWOrILYcNTHQ1eYXFyiriRrFE8MfQ=,tag:Xev23F8R0Iq9ktknX02Uzw==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBYMThaYjkzb05RNGtMMEE5
+            VUVZcGF5NTgwVDFOUjlTVlZ2bWZZS3JjTFhFCnJrSXZkVjhFNnJwcmhMQzVlMUZl
+            OXVBbk45Wkt2dVhta2h5ZEtYZmZ2Q28KLS0tIFJ5WkN6WlJlMzRySmpYUkZjV2dF
+            clBrbHVONXFLcml6WnBLa041TCtVZncKxvPsYAKeFbqrqF2ejVplfkoYOzpbNuJv
+            QZEDAbFa6VzXJtKSC+8u6g9OMJKU/DqlBtF0N4uIfrKc74Cw3yuAaw==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1escq6npv53nh8rgdt74dqa4s8nn6d0jed87y0lpapea5hr88dc9qds24hx
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBPWHlabnFTRkhoeVliTHhD
+            NGxmblFiNmcydmdDbTVPSHNCMkZGbDc2MFVnCk83emY0c1J2OFZFQW1uR1BXTlVI
+            eDRKdm5MaVNaVjc5NWJwYWQwZU5RUkUKLS0tIEZscmtiZkR1SXJHNFpyTDdVZmlv
+            V1VyTlNoWkJkeFlFUkxpU1lTbTQ2VGsKR3bDUnpNx41yOdVSnTKvhWdzSqxb2Y3I
+            3yY1UsDl2F3MONxHOucTvEiMKENkvOKSWkRsx2fYHxmDfRO1985tuw==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1k8ezk76uugjmtetagdzx0x54nda0fllr8jcplmh9lutn9m2ec52qujx5hs
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-21T16:56:34Z"
+    mac: ENC[AES256_GCM,data:/htRh8niUH+kGvRKvizccRLr6/WfY9EJKZcxD95zAAtBaMMDbg1Ph04A1WIS5MKu8HDgYrgGGERjAEpvPXM15kUgsD0vv3HCOzi/EIEGgo85tclI6kvVXtyJO56FmD8gyIyBz0Dpyep1AlKdKMN2BDo4bRrC2W1RbZFpi5ifPjg=,iv:v3RKxPC7TyZcGMNK7VDsFjxb0HCivE3Z8SUp1fMS6sQ=,tag:SBP5cv97dEb9pFAwr/59lg==,type:str]
+    version: 3.13.3

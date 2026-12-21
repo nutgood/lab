@@ -4,6 +4,9 @@ resources:
   # STALWART_RECOVERY_ADMIN (admin:<password>), and the same pair as
   # STALWART_USER / STALWART_PASSWORD for the config job
   - admin.sops.yaml
+  # SMTP2GO_USERNAME / SMTP2GO_PASSWORD: the SMTP2GO user Stalwart relays
+  # outbound mail through
+  - smtp2go.sops.yaml
   # ACCESS_KEY_ID / ACCESS_SECRET_KEY: this namespace's versitygw user, for
   # the database backups
   - versitygw-cnpg.sops.yaml
@@ -11,6 +14,7 @@ resources:
   - objectstore.yaml
   - scheduledbackup.yaml
   - valkey.yaml
+  - certificate.yaml
   - statefulset.yaml
   - pdb.yaml
   - service.yaml

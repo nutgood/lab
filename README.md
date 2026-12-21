@@ -156,7 +156,10 @@ refreshes those hashes and relocks changed flake inputs, then runs
   (`webmail.${DOMAIN}`). Inbound mail has two MX: mx1 is Stalwart's SMTP
   port on its own opwan IP (`MX_INGRESS_V4`), mx2 is peeper, a hardened
   Hetzner VPS (`nixos/lib/mx-edge.nix`, `terraform/mx.tf`) that forwards port
-  25 over the tailnet. Stalwart doesn't send internet mail yet.
+  25 over the tailnet. Mail domains are `${DOMAIN}`, `${MAIL_DOMAIN_2}` and
+  `${MAIL_DOMAIN_3}`; Stalwart sends through SMTP2GO, which `scripts/smtp2go.sh`
+  keeps in line with the repo (no Terraform provider). paperless reads
+  `paperless@${DOMAIN}` over IMAPS (internal CA, `kubernetes/apps/mcnug/internal-ca`).
 - **Home LAN**: a pod that needs L2 on the home LAN (mDNS, AirPrint) gets a
   second interface through Multus: macvlan on `lan0`, the nodes' VLAN 1
   sub-interface, with a DHCP lease from the router. See

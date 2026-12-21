@@ -1,5 +1,6 @@
-# Only the plain HTTP listener (JMAP, admin, health). The mail listeners stay
-# unpublished until there's a port-25 path.
+# In-cluster: the plain HTTP listener (JMAP, admin, health) and IMAPS for
+# paperless (certificate.yaml, netpol.yaml). SMTP has its own services
+# (smtp-public.yaml, smtp-service.yaml).
 apiVersion: v1
 kind: Service
 metadata:
@@ -12,3 +13,6 @@ spec:
     - name: http
       port: 8080
       targetPort: http
+    - name: imaps
+      port: 993
+      targetPort: 993

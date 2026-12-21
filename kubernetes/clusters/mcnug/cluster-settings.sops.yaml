@@ -12,6 +12,9 @@ stringData:
     PAPERLESS_MEMBER_1: ENC[AES256_GCM,data:ZKQLBWbfFQ==,iv:kwQb2w4p/Go6LdSUbHFooyZkK4pxostuxBI/65CSJo0=,tag:7G/xbpB0p8drDGzdOborHQ==,type:str]
     STALWART_ADMIN: ENC[AES256_GCM,data:AoFcRjCgnA==,iv:pLsX0mLOt3QKJ9BWinUjpTy1nvYrkdugl50oubysgt4=,tag:aVJvjz+iEfbgRPvNHto/AA==,type:str]
     MX_INGRESS_V4: ENC[AES256_GCM,data:rHf0zXmaLtkwptakss4K,iv:2gW2fNRcyVjzJyOgFjCuGc8/zEe0CgjLV/djTqzJ3IQ=,tag:B7VATczqVEzpr9CFp8zrXQ==,type:str]
+    MAIL_DOMAIN_2: ENC[AES256_GCM,data:BfdldgSd/eouAHc=,iv:g1CdKOur7Wc0MTLzCPA6T2UaQnY7r+sf69atlVBLVcU=,tag:0gK1EuSlRT3h77DP94BRCQ==,type:str]
+    MAIL_DOMAIN_3: ENC[AES256_GCM,data:i8O21fnQRr/qc3I=,iv:Z0sYPJ5JQO8CqFLaR+RPwTmTBIL0Lspr1opPhAVCoS8=,tag:ENi2Q4wtUglhxkDkDNtLig==,type:str]
+    SMTP2GO_USERNAME: ENC[AES256_GCM,data:rHyC7rVrJjX/f1LdkIsLU6k=,iv:V3gp9PDM9nj5p80eKF+SrDd1H3qGY1XpwIFOWIajZBU=,tag:RIsLSpurJe/KAyYYX0XVdw==,type:str]
 sops:
     age:
         - enc: |
@@ -42,6 +45,6 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1m4vuhuy3fduvty5dc7dl8lcfnamgjsn3hdusye9xyhe08v7nqslqcldg9p
     encrypted_regex: ^(data|stringData)$
-    lastmodified: "2026-12-21T16:17:10Z"
-    mac: ENC[AES256_GCM,data:bgGa/1L35lstYDnN8pWQgH4Ih8+i6Ti6k3Z+fy6/NP/5KdIshm3CBNxliCxS69rbAwHTkEBojOhCM4Vfnd7fl1ORqlNB2fvtqGbJghsP1agt/gtMBlxuWh/O0gqltqoF7tX41xCNKJ308d4Xap3yzk3ciH9VzP97bc0S/VuUHWc=,iv:NkSC5uJlny7EJw8klQg5+pWv5qfcuILBMqTo3q4bRSI=,tag:5fh1nW5QotUsjiZ2LQzjlw==,type:str]
+    lastmodified: "2026-12-21T16:57:36Z"
+    mac: ENC[AES256_GCM,data:T/NJ/mgdwH68tMJt1AWhsoZsnISx++HF3egNQz+gS6diwrLA+zSJRGNEo5/k0VSgU+FDlk5dyQNZFnjXr4Bdtiemq4Lj278YxtlEBxDf1RDHm+Nke4m7mLkmQC9FYOQGpyMY/hjX9/5qolDJyLemXXDXOEjfRYHpm2qEEnzee0o=,iv:Tbs+Jpyy8URquN7N2G3N3x2ycWl/Uy0fpttK0qCf7BA=,tag:Xjnkl4pGf/z7Y1fWLR4Few==,type:str]
     version: 3.13.3

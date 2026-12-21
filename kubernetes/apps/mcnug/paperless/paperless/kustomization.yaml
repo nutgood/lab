@@ -23,3 +23,7 @@ resources:
   - ingress.yaml
   - replicationsource.yaml
   - taxonomy-share.yaml
+  # IMAP_USERNAME / IMAP_PASSWORD: the paperless@ inbox in Stalwart, an app
+  # password Stalwart generated (scripts/stalwart-app-password.sh)
+  - mail.sops.yaml
+  - mail.yaml

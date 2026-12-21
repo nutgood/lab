@@ -124,6 +124,13 @@ spec:
               value: "2"
             - name: PAPERLESS_THREADS_PER_WORKER
               value: "2"
+            # the paperless@ inbox (mail.yaml) is Stalwart's in-cluster IMAPS,
+            # an internal address the SSRF guard would refuse, with a
+            # certificate from the internal CA
+            - name: PAPERLESS_EMAIL_ALLOW_INTERNAL_HOSTS
+              value: "true"
+            - name: PAPERLESS_EMAIL_CERTIFICATE_LOCATION
+              value: /etc/paperless/internal-ca/ca.crt
           ports:
             - name: http
               containerPort: 8000
@@ -168,6 +175,7 @@ spec:
             - { name: media, mountPath: /usr/src/paperless/media }
             - { name: consume, mountPath: /usr/src/paperless/consume }
             - { name: export, mountPath: /usr/src/paperless/export }
+            - { name: internal-ca, mountPath: /etc/paperless/internal-ca, readOnly: true }
       volumes:
         - name: data
           persistentVolumeClaim:
@@ -180,3 +188,8 @@ spec:
           emptyDir: {}
         - name: export
           emptyDir: {}
+        - name: internal-ca
+          secret:
+            secretName: internal-ca-bundle
+            items:
+              - { key: ca.crt, path: ca.crt }

@@ -1,0 +1,22 @@
+# Stalwart's in-cluster TLS name, from the internal CA: IMAPS for paperless
+# (paperless/paperless/mail.yaml), which checks it against the same CA. Mounted
+# into the pods; plan.ndjson registers it as a Stalwart Certificate. Five
+# years, since Stalwart only reads the files when it starts.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: stalwart-internal
+  namespace: mail
+spec:
+  secretName: stalwart-internal-tls
+  dnsNames:
+    - stalwart.mail.svc.cluster.local
+    - stalwart.mail.svc
+  duration: 43800h
+  renewBefore: 720h
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    kind: ClusterIssuer
+    name: internal-ca
