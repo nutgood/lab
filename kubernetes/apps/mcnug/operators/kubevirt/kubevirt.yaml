@@ -9,7 +9,22 @@ spec:
   certificateRotateStrategy: {}
   configuration:
     vmStateStorageClass: ceph-filesystem
-  customizeComponents: {}
+  # the two replicas of each control-plane deployment never share a node
+  # (upstream only prefers it)
+  customizeComponents:
+    patches:
+      - resourceType: Deployment
+        resourceName: virt-api
+        type: strategic
+        patch: '{"spec":{"template":{"spec":{"affinity":{"podAntiAffinity":{"requiredDuringSchedulingIgnoredDuringExecution":[{"topologyKey":"kubernetes.io/hostname","labelSelector":{"matchLabels":{"kubevirt.io":"virt-api"}}}]}}}}}}'
+      - resourceType: Deployment
+        resourceName: virt-controller
+        type: strategic
+        patch: '{"spec":{"template":{"spec":{"affinity":{"podAntiAffinity":{"requiredDuringSchedulingIgnoredDuringExecution":[{"topologyKey":"kubernetes.io/hostname","labelSelector":{"matchLabels":{"kubevirt.io":"virt-controller"}}}]}}}}}}'
+      - resourceType: Deployment
+        resourceName: virt-exportproxy
+        type: strategic
+        patch: '{"spec":{"template":{"spec":{"affinity":{"podAntiAffinity":{"requiredDuringSchedulingIgnoredDuringExecution":[{"topologyKey":"kubernetes.io/hostname","labelSelector":{"matchLabels":{"kubevirt.io":"virt-exportproxy"}}}]}}}}}}'
   imagePullPolicy: IfNotPresent
   # refuse to uninstall while any VM exists
   uninstallStrategy: BlockUninstallIfWorkloadsExist

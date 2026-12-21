@@ -9,6 +9,9 @@ metadata:
   namespace: mail
 spec:
   instances: 2
+  # never two instances on one node (the default only prefers it)
+  affinity:
+    podAntiAffinityType: required
   bootstrap:
     initdb:
       database: stalwart
