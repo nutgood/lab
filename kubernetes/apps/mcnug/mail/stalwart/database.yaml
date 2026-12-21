@@ -1,0 +1,22 @@
+# Everything Stalwart stores: accounts, settings, mail, blobs and the search
+# index (the blob and search stores are Default, i.e. this database), shared
+# by every Stalwart node. WAL archiving + base backups to versitygw
+# (objectstore.yaml).
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: stalwart-db
+  namespace: mail
+spec:
+  instances: 2
+  bootstrap:
+    initdb:
+      database: stalwart
+      owner: stalwart
+  storage:
+    size: 50Gi
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: versitygw

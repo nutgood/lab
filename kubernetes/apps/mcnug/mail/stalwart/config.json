@@ -1,4 +1,10 @@
 {
-  "@type": "RocksDb",
-  "path": "/var/lib/stalwart"
+  "@type": "PostgreSql",
+  "host": "stalwart-db-rw.mail.svc.cluster.local",
+  "database": "stalwart",
+  "authUsername": "stalwart",
+  "authSecret": {
+    "@type": "EnvironmentVariable",
+    "variableName": "STALWART_DB_PASSWORD"
+  }
 }

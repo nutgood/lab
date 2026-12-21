@@ -4,13 +4,19 @@ resources:
   # STALWART_RECOVERY_ADMIN (admin:<password>), and the same pair as
   # STALWART_USER / STALWART_PASSWORD for the config job
   - admin.sops.yaml
-  - pvc.yaml
-  - deployment.yaml
+  # ACCESS_KEY_ID / ACCESS_SECRET_KEY: this namespace's versitygw user, for
+  # the database backups
+  - versitygw-cnpg.sops.yaml
+  - database.yaml
+  - objectstore.yaml
+  - scheduledbackup.yaml
+  - valkey.yaml
+  - statefulset.yaml
+  - pdb.yaml
   - service.yaml
   - httproute.yaml
   - ingress.yaml
   - config-job.yaml
-  - replicationsource.yaml
 configMapGenerator:
   # only the data store; everything else lives in the database
   - name: stalwart-config
