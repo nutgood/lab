@@ -16,7 +16,7 @@ let
 
   flux = rec {
     # renovate: datasource=github-releases depName=fluxcd/flux2 extractVersion=^v(?<version>.+)$
-    version = "2.10.1";
+    version = "2.10.2";
     install = pkgs.fetchurl {
       url = "https://github.com/fluxcd/flux2/releases/download/v${version}/install.yaml";
       hash = "sha256-TbL7nOF5YiMn06mjanZbv8Ayn9UGkOjTfafdCRiwk5I=";
