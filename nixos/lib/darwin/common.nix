@@ -3,7 +3,10 @@
 # daemon. comin pulls main and switches to darwinConfigurations.<hostname>.
 { ... }:
 {
-  imports = [ ../comin.nix ];
+  imports = [
+    ../comin.nix
+    ./monitoring.nix
+  ];
 
   # Each host decrypts with its own age key (nixos/secrets/hosts/<host>.yaml),
   # installed by hand at bootstrap (see the host's configuration.nix).
