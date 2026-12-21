@@ -1,7 +1,8 @@
 {"@type":"upsert","object":"Domain","matchOn":["name"],"value":{"domain":{"name":"${DOMAIN}"}}}
 {"@type":"upsert","object":"Directory","matchOn":["description"],"value":{"pocket-id":{"@type":"Oidc","description":"Pocket ID","issuerUrl":"https://auth.${DOMAIN}","claimUsername":"preferred_username","usernameDomain":"${DOMAIN}","claimName":"name","claimGroups":"groups","acceptedAudiences":{"bulwark":true,"stalwart":true,"https://stalwart.${TAILNET}":true},"unscopedTokens":"interoperable"}}}
 {"@type":"update","object":"Authentication","value":{"directoryId":"#pocket-id"}}
-{"@type":"upsert","object":"Account","matchOn":["name"],"value":{"mail-admins":{"@type":"Group","name":"mail_admins","domainId":"#domain","roles":{"@type":"Admin"}}}}
+{"@type":"upsert","object":"Role","matchOn":["description"],"value":{"sysadmin":{"description":"System Administrator"}}}
+{"@type":"upsert","object":"Account","matchOn":["name"],"value":{"mail-admins":{"@type":"Group","name":"mail_admins","domainId":"#domain","roles":{"@type":"Custom","roleIds":{"#sysadmin":true}}}}}
 {"@type":"upsert","object":"OAuthClient","matchOn":["clientId"],"value":{"webui-client":{"clientId":"stalwart","description":"Stalwart web admin and account manager, for the recovery admin sign-in","redirectUris":{"https://stalwart.${TAILNET}/admin/oauth/callback":true,"https://stalwart.${TAILNET}/account/oauth/callback":true,"https://mail.${DOMAIN}/account/oauth/callback":true}}}}
 {"@type":"upsert","object":"Application","matchOn":["description"],"value":{"webui":{"description":"Stalwart Web Interface","oauthClientId":"stalwart","oauthScopes":{"profile":true,"email":true}}}}
 {"@type":"update","object":"Http","value":{"usePermissiveCors":true,"clientIpSource":"xForwardedFor","forwardedHops":1}}
