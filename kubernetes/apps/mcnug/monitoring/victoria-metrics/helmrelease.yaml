@@ -111,12 +111,14 @@ spec:
       spec:
         k8sCollector:
           enabled: true
+        # OOMs at 256Mi on its first start, reading every pod log already on
+        # the node
         resources:
           requests:
             cpu: 20m
-            memory: 64Mi
+            memory: 128Mi
           limits:
-            memory: 256Mi
+            memory: 1Gi
 
     vmagent:
       spec:
