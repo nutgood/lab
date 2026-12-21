@@ -1,0 +1,17 @@
+# https://stalwart.<tailnet>.ts.net via the tailscale operator: the web admin
+# (/admin), which the public route (httproute.yaml) doesn't serve.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: stalwart
+  namespace: mail
+spec:
+  ingressClassName: tailscale
+  defaultBackend:
+    service:
+      name: stalwart
+      port:
+        name: http
+  tls:
+    - hosts:
+        - stalwart

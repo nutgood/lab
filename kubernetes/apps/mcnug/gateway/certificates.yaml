@@ -11,3 +11,29 @@ spec:
   issuerRef:
     kind: ClusterIssuer
     name: letsencrypt
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: mail
+  namespace: gateway
+spec:
+  secretName: mail-tls
+  dnsNames:
+    - mail.${DOMAIN}
+  issuerRef:
+    kind: ClusterIssuer
+    name: letsencrypt
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: webmail
+  namespace: gateway
+spec:
+  secretName: webmail-tls
+  dnsNames:
+    - webmail.${DOMAIN}
+  issuerRef:
+    kind: ClusterIssuer
+    name: letsencrypt

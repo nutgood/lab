@@ -1,0 +1,117 @@
+# Bulwark webmail, public at https://webmail.${DOMAIN} (httproute.yaml). Users
+# sign in with pocket-id (client bulwark in terraform/pocket-id.tf), and the
+# browser then calls Stalwart's JMAP at https://mail.${DOMAIN} with that token.
+# Configured from the environment only, so there's no setup wizard. Stalwart
+# admins can open the admin console at /admin (STALWART_ADMIN_ACCESS=auto).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bulwark
+  namespace: mail
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate # RWO volume
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: bulwark
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: bulwark
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 1001
+        fsGroup: 1001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: bulwark
+          image: ghcr.io/bulwarkmail/webmail:1.24.0
+          env:
+            # Next.js binds to $HOSTNAME, which Kubernetes sets to the pod name
+            - name: HOSTNAME
+              value: 0.0.0.0
+            # what browsers use; the server side goes straight to the service
+            - name: JMAP_SERVER_URL
+              value: https://mail.${DOMAIN}
+            - name: JMAP_INTERNAL_SERVER_URL
+              value: http://stalwart.mail.svc.cluster.local:8080
+            - name: OAUTH_ENABLED
+              value: "true"
+            # every account is in stalwart's pocket-id directory, so there are
+            # no passwords to sign in with
+            - name: OAUTH_ONLY
+              value: "true"
+            - name: OAUTH_ISSUER_URL
+              value: https://auth.${DOMAIN}
+            - name: OAUTH_CLIENT_ID
+              value: bulwark
+            - name: OAUTH_CLIENT_SECRET_FILE
+              value: /secrets/OAUTH_CLIENT_SECRET
+            # pocket-id is shared with other apps: don't sign out of it too
+            - name: OAUTH_END_SESSION
+              value: "false"
+            - name: SESSION_SECRET_FILE
+              value: /secrets/SESSION_SECRET
+            - name: SETTINGS_SYNC_ENABLED
+              value: "true"
+            # envoy (Gateway public) already resolved the client address from
+            # Cloudflare's X-Forwarded-For
+            - name: TRUSTED_PROXY_DEPTH
+              value: "1"
+            - name: BULWARK_TELEMETRY
+              value: "off"
+          ports:
+            - name: http
+              containerPort: 3000
+          startupProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            periodSeconds: 2
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /api/ready
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+            limits:
+              memory: 768Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - { name: data, mountPath: /app/data }
+            - { name: next-cache, mountPath: /app/.next/cache }
+            - { name: tmp, mountPath: /tmp }
+            - { name: secrets, mountPath: /secrets, readOnly: true }
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: bulwark-data
+        - name: next-cache
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+        - name: secrets
+          projected:
+            sources:
+              - secret:
+                  name: bulwark
+              - secret:
+                  name: bulwark-oidc

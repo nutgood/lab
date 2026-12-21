@@ -1,0 +1,13 @@
+# synced user settings, plugin secrets and the admin state; mail itself stays
+# in stalwart
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: bulwark-data
+  namespace: mail
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: ceph-block
+  resources:
+    requests:
+      storage: 1Gi

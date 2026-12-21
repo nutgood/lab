@@ -80,3 +80,45 @@ resource "pocketid_client" "grafana" {
 
   depends_on = [cloudflare_dns_record.public_ingress]
 }
+
+# Who may sign in to mail (kubernetes/apps/mcnug/mail): Stalwart accepts
+# pocket-id tokens issued to the bulwark and stalwart clients, and only members
+# get those. A first sign-in makes the account <username>@<domain>.
+resource "pocketid_group" "mail_users" {
+  name          = "mail_users"
+  friendly_name = "Mail users"
+
+  depends_on = [cloudflare_dns_record.public_ingress]
+}
+
+# Bulwark webmail. Its callback has the UI language in the path.
+resource "pocketid_client" "bulwark" {
+  name      = "Mail"
+  client_id = "bulwark"
+  # only read when the client is created; to rotate, change it in the sops file
+  # and replace the resource (terraform apply -replace=pocketid_client.bulwark)
+  client_secret = data.sops_file.bulwark_oidc.data["stringData.OAUTH_CLIENT_SECRET"]
+  callback_urls = [
+    "${local.webmail_url}/*/auth/callback",
+  ]
+  launch_url          = local.webmail_url
+  pkce_enabled        = true
+  allowed_user_groups = [pocketid_group.mail_users.id]
+
+  depends_on = [cloudflare_dns_record.public_ingress]
+}
+
+# Stalwart's web admin (tailnet only). Public, since it runs in the browser.
+# Admin rights come from the account's role in Stalwart, not from pocket-id.
+resource "pocketid_client" "stalwart" {
+  name      = "Stalwart admin"
+  client_id = "stalwart"
+  callback_urls = [
+    "${local.stalwart_url}/admin/oauth/callback",
+  ]
+  is_public           = true
+  pkce_enabled        = true
+  allowed_user_groups = [pocketid_group.mail_users.id]
+
+  depends_on = [cloudflare_dns_record.public_ingress]
+}

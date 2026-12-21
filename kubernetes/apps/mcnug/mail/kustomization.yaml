@@ -1,0 +1,9 @@
+# Stalwart (mail server, JMAP) and Bulwark (webmail). No internet SMTP yet:
+# opwan blocks port 25 both ways and has no reverse DNS, so mail in and out
+# needs another path first.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - stalwart
+  - bulwark

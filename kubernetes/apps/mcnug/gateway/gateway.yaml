@@ -33,3 +33,31 @@ spec:
           selector:
             matchLabels:
               kubernetes.io/metadata.name: pocket-id
+    - name: https-mail
+      protocol: HTTPS
+      port: 443
+      hostname: mail.${DOMAIN}
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: mail-tls
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: mail
+    - name: https-webmail
+      protocol: HTTPS
+      port: 443
+      hostname: webmail.${DOMAIN}
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: webmail-tls
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: mail

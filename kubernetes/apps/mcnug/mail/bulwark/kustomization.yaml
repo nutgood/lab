@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  # SESSION_SECRET: encrypts remembered sessions and synced settings
+  - secret.sops.yaml
+  # OAUTH_CLIENT_SECRET: what bulwark presents to pocket-id; its own file so
+  # the terraform CI key can read it (.sops.yaml)
+  - oidc.sops.yaml
+  - pvc.yaml
+  - deployment.yaml
+  - service.yaml
+  - httproute.yaml
+  - replicationsource.yaml

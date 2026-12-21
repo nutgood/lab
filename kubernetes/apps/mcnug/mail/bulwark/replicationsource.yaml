@@ -1,0 +1,29 @@
+# Daily restic backup of bulwark-data to FUTO Backups (see
+# cliproxyapi/cliproxyapi/replicationsource.yaml).
+apiVersion: volsync.backube/v1alpha1
+kind: ReplicationSource
+metadata:
+  name: bulwark-data
+  namespace: mail
+  annotations:
+    backups.futo.tech/enabled: "true"
+spec:
+  sourcePVC: bulwark-data
+  trigger:
+    schedule: "35 3 * * *"
+  restic:
+    repository: bulwark-restic
+    copyMethod: Snapshot
+    volumeSnapshotClassName: ceph-block
+    pruneIntervalDays: 7
+    retain:
+      daily: 7
+      weekly: 4
+      monthly: 3
+    moverSecurityContext:
+      runAsNonRoot: true
+      runAsUser: 1001
+      runAsGroup: 1001
+      fsGroup: 1001
+      seccompProfile:
+        type: RuntimeDefault
