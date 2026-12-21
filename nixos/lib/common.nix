@@ -10,6 +10,7 @@
     ./sops.nix
     ./tailscale.nix
     ./comin.nix
+    ./monitoring.nix
   ];
 
   boot.initrd.availableKernelModules = [

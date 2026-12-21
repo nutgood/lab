@@ -1,0 +1,71 @@
+# Grafana at https://grafana.<tailnet>.ts.net (ingress.yaml), signing in through
+# pocket-id (client in terraform/pocket-id.tf). Members of the pocket-id group
+# grafana_admins are Grafana admins, everyone else a viewer. Break-glass: the
+# operator's admin user (secret grafana-admin-credentials) at
+# /login?disableAutoLogin.
+# Datasources and dashboards are grafana-operator CRs selected by the
+# dashboards=grafana label: the k8s-stack chart's (../victoria-metrics) plus
+# ../victoria-metrics/ceph.yaml.
+apiVersion: grafana.integreatly.org/v1beta1
+kind: Grafana
+metadata:
+  name: grafana
+  namespace: monitoring
+  labels:
+    dashboards: grafana
+spec:
+  version: 13.2.4
+  config:
+    server:
+      root_url: https://grafana.${TAILNET}
+    database:
+      type: postgres
+      host: grafana-db-rw.monitoring.svc:5432
+      name: grafana
+      user: grafana
+      ssl_mode: require
+    analytics:
+      reporting_enabled: "false"
+      check_for_updates: "false"
+      check_for_plugin_updates: "false"
+    auth:
+      signout_redirect_url: https://auth.${DOMAIN}/api/oidc/end-session
+    auth.generic_oauth:
+      enabled: "true"
+      name: Pocket ID
+      client_id: grafana
+      scopes: openid email profile groups
+      auth_url: https://auth.${DOMAIN}/authorize
+      token_url: https://auth.${DOMAIN}/api/oidc/token
+      api_url: https://auth.${DOMAIN}/api/oidc/userinfo
+      use_pkce: "true"
+      allow_sign_up: "true"
+      auto_login: "true"
+      login_attribute_path: preferred_username
+      name_attribute_path: name
+      email_attribute_path: email
+      groups_attribute_path: groups
+      role_attribute_path: contains(groups[*], 'grafana_admins') && 'Admin' || 'Viewer'
+  deployment:
+    spec:
+      template:
+        spec:
+          containers:
+            - name: grafana
+              env:
+                - name: GF_DATABASE_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: grafana-db-app
+                      key: password
+                - name: GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET
+                  valueFrom:
+                    secretKeyRef:
+                      name: grafana-oidc
+                      key: OIDC_CLIENT_SECRET
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  memory: 512Mi

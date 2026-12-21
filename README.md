@@ -57,7 +57,8 @@ nixos/
   lib/                      reusable modules: common, disk, sops, tailscale, comin,
                             k3s (+cilium/flux bootstrap), ms01-network, lan-bridge, haos-vm,
                             opwan (public IPs: wireguard + bgp, on mcnug-1),
-                            dev-box (T3 user, agent CLIs, devtools)
+                            dev-box (T3 user, agent CLIs, devtools),
+                            monitoring (journal + node metrics to the cluster)
   bare-metal/
     mcnug/common.nix        shared by the k3s nodes
     mcnug/mcnug-{1,2,3}/    per-node configuration.nix
@@ -73,7 +74,9 @@ kubernetes/
   clusters/mcnug/           Flux entrypoint: cluster-settings (DOMAIN etc.) + ordering
   apps/mcnug/               workloads, one dir per namespace (may use ${DOMAIN})
   apps/mcnug/rook-ceph/     storage operator + Ceph cluster
-  apps/mcnug/operators/     cnpg, cert-manager, envoy-gateway, multus (CRDs apps uses)
+  apps/mcnug/operators/     cnpg, cert-manager, envoy-gateway, multus, victoria-metrics,
+                            grafana-operator (CRDs apps uses)
+  apps/mcnug/monitoring/    VictoriaMetrics + VictoriaLogs (data on the NAS), Grafana
 terraform/                  cloudflare DNS, tailnet policy, pocket-id clients
 images/                     container images built by .github/workflows
 scripts/                    install, secrets check
@@ -121,6 +124,37 @@ The default SSH key is `~/.ssh/key_nuggets_p384` (ECDSA P-384); override it with
   second interface through Multus: macvlan on `lan0`, the nodes' VLAN 1
   sub-interface, with a DHCP lease from the router. See
   `kubernetes/apps/mcnug/airprint`.
+
+## Monitoring
+
+Everything is in the `monitoring` namespace, built from operators: the
+VictoriaMetrics operator runs the
+[k8s stack](kubernetes/apps/mcnug/monitoring/victoria-metrics/helmrelease.yaml),
+grafana-operator runs Grafana, and CNPG runs Grafana's database.
+
+- **Metrics:** VMSingle keeps 90 days. VMAgent scrapes the kubelets/cAdvisor,
+  the apiserver, etcd, CoreDNS, kube-state-metrics, node-exporter on every node
+  and the Ceph mgr. Series nobody uses (most apiserver and client-go
+  histograms, Go runtime internals, per-container cAdvisor details) are dropped
+  in VMAgent before they're stored.
+- **Logs:** VLSingle keeps 30 days. VLAgent collects every pod's logs, and every
+  NixOS host ships its journal with `systemd-journal-upload`
+  ([`nixos/lib/monitoring.nix`](nixos/lib/monitoring.nix)).
+- **Hosts outside the cluster** (tadpole, toady, froggy) run node_exporter and
+  vmagent, and push over the tailnet to `https://vmetrics.<tailnet>.ts.net` and
+  `https://vlogs.<tailnet>.ts.net`. The k3s nodes post their journals to VLSingle's
+  fixed ClusterIP `10.43.9.28`.
+- **Storage:** both databases live on the nuggets NAS
+  (`10.5.0.5:/nuggets/monitoring/{vmetrics,vlogs}`), on static NFS PVs with
+  `ReadWriteOncePod`, because two writers would corrupt the data.
+- **Grafana:** `https://grafana.<tailnet>.ts.net`, signing in through
+  pocket-id. Members of the pocket-id group `grafana_admins` are admins, and
+  everyone else is a viewer. The dashboards (Kubernetes views, Node Exporter
+  Full, etcd, VictoriaMetrics/Logs, Ceph) are grafana-operator CRs. The
+  operator's admin user (secret `grafana-admin-credentials`) is the
+  break-glass login at `/login?disableAutoLogin`.
+- **Alerts:** VMAlert evaluates the default rules and Alertmanager has no
+  receivers yet, so alerts only show up in Grafana.
 
 ## Paperless and AirPrint
 

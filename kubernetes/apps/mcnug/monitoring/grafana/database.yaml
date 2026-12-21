@@ -1,0 +1,15 @@
+# Grafana's own state: users, preferences, dashboards made in the UI. The
+# dashboards and datasources from git are re-applied by grafana-operator.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: grafana-db
+  namespace: monitoring
+spec:
+  instances: 2
+  storage:
+    size: 2Gi
+  bootstrap:
+    initdb:
+      database: grafana
+      owner: grafana

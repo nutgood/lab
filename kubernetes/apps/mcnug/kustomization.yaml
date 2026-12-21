@@ -11,6 +11,7 @@ resources:
   - csi-driver-nfs
   - gateway
   - immich
+  - monitoring
   - paperless
   - pocket-id
   - tailscale

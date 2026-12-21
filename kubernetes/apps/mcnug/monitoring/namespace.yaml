@@ -1,0 +1,8 @@
+# privileged: node-exporter (host network, PID and root filesystem) and the
+# VLAgent log collector (hostPath /var/log/pods) run here as DaemonSets
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: monitoring
+  labels:
+    pod-security.kubernetes.io/enforce: privileged

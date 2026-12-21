@@ -1,0 +1,262 @@
+# The VictoriaMetrics k8s stack, as custom resources for the operator in
+# ../../operators/victoria-metrics:
+#   - VMSingle (metrics, 90 days) and VLSingle (logs, 30 days), both on the
+#     nuggets NAS (nas-storage.yaml)
+#   - VMAgent scraping the cluster, VLAgent collecting every pod's logs
+#   - node-exporter, kube-state-metrics, VMAlert + Alertmanager (no receivers
+#     yet: alerts show up in Grafana)
+#   - dashboards and datasources as grafana-operator CRs for ../grafana
+# Hosts outside the cluster push to VMSingle and VLSingle themselves
+# (nixos/lib/monitoring.nix).
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: victoria-metrics
+  namespace: monitoring
+spec:
+  interval: 30m
+  chart:
+    spec:
+      chart: victoria-metrics-k8s-stack
+      version: 0.100.2
+      sourceRef:
+        kind: HelmRepository
+        name: victoriametrics
+  values:
+    fullnameOverride: vm
+    # the operator (and its CRDs) is its own release in the operators layer
+    victoria-metrics-operator:
+      enabled: false
+    # Grafana is grafana-operator's (../grafana); still render the datasources
+    grafana:
+      enabled: false
+      forceDeployDatasource: true
+
+    defaultDashboards:
+      grafanaOperator:
+        enabled: true
+        spec:
+          instanceSelector:
+            matchLabels:
+              dashboards: grafana
+      dashboards:
+        # kubelet internals (PLEG, pod worker latencies): nothing to act on here
+        kubelet:
+          enabled: false
+    defaultDatasources:
+      grafanaOperator:
+        enabled: true
+        spec:
+          instanceSelector:
+            matchLabels:
+              dashboards: grafana
+
+    defaultRules:
+      groups:
+        # these need the apiserver SLI histograms, dropped in vmagent below
+        kube-apiserver-burnrate.rules:
+          enabled: false
+        kube-apiserver-histogram.rules:
+          enabled: false
+        kube-apiserver-slos:
+          enabled: false
+
+    vmsingle:
+      spec:
+        retentionPeriod: 90d
+        # NFS: one writer only (ReadWriteOncePod on the PVC enforces it)
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 988
+          runAsGroup: 988
+        storage:
+          accessModes: [ReadWriteOncePod]
+          storageClassName: ""
+          volumeName: monitoring-vmetrics
+          resources:
+            requests:
+              storage: 500Gi
+        resources:
+          requests:
+            cpu: 100m
+            memory: 512Mi
+          limits:
+            memory: 2Gi
+
+    vlsingle:
+      enabled: true
+      spec:
+        retentionPeriod: 30d
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 988
+          runAsGroup: 988
+        storage:
+          accessModes: [ReadWriteOncePod]
+          storageClassName: ""
+          volumeName: monitoring-vlogs
+          resources:
+            requests:
+              storage: 500Gi
+        resources:
+          requests:
+            cpu: 50m
+            memory: 256Mi
+          limits:
+            memory: 1Gi
+
+    # pod logs from /var/log/pods on every node
+    vlagent:
+      enabled: true
+      spec:
+        k8sCollector:
+          enabled: true
+        resources:
+          requests:
+            cpu: 20m
+            memory: 64Mi
+          limits:
+            memory: 256Mi
+
+    vmagent:
+      spec:
+        scrapeInterval: 30s
+        resources:
+          requests:
+            cpu: 50m
+            memory: 256Mi
+          limits:
+            memory: 1Gi
+        # Applied to everything before it is written: series nobody graphs or
+        # alerts on. Mostly per-resource x per-verb x ~40-bucket histograms
+        # from the apiserver, client-go internals and Go runtime details.
+        inlineRelabelConfig:
+          # apiserver: keep the request latency histogram (API server dashboard)
+          - action: drop
+            if: '{__name__=~"apiserver_.+_bucket", __name__!="apiserver_request_duration_seconds_bucket"}'
+          # kubelet: keep PLEG relist latency (KubeletPlegDurationHigh)
+          - action: drop
+            if: '{__name__=~"kubelet_.+_bucket", __name__!="kubelet_pleg_relist_duration_seconds_bucket"}'
+          - action: drop
+            source_labels: [__name__]
+            regex: >-
+              (apiserver_(admission|cache_list|flowcontrol|storage_list|watch_cache|watch_list)_.+|aggregator_.+|apiextensions_.+|authentication_.+|authorization_.+|field_validation_.+|registered_metrics_total|kubernetes_feature_enabled|etcd_request_.+_bucket|etcd_debugging_.+|grpc_server_handling_seconds_bucket|rest_client_.+_bucket|workqueue_.+_bucket|storage_operation_.+_bucket|csi_operations_seconds_bucket|prober_probe_duration_seconds_bucket|go_(cpu_classes|godebug|sched|sync)_.+|go_gc_(cycles|gogc|gomemlimit|heap|limiter|pauses|scan|stack)_.+)
+          # cadvisor: per-container details no dashboard here uses
+          - action: drop
+            source_labels: [__name__]
+            regex: >-
+              container_(blkio_device_usage_total|file_descriptors|last_seen|memory_failcnt|memory_failures_total|memory_kernel_usage|memory_mapped_file|network_tcp_usage_total|network_udp_usage_total|pressure_.+|processes|sockets|spec_.+|tasks_state|threads|threads_max|ulimits_soft)
+          # cadvisor series for host cgroups (system.slice etc.), not pods
+          - action: drop
+            if: '{__name__=~"container_.+", pod=""}'
+
+    kubelet:
+      vmScrapes:
+        # per-probe counters for every container
+        probes:
+          enabled: false
+
+    # k3s runs every control plane component in one process on the node
+    kubeEtcd:
+      # --etcd-expose-metrics (nixos/lib/k3s.nix): plain HTTP on 2381
+      endpoints: [10.5.0.11, 10.5.0.12, 10.5.0.13]
+      service:
+        port: 2381
+        targetPort: 2381
+      vmScrape:
+        spec:
+          jobLabel: app.kubernetes.io/component
+          endpoints:
+            - port: http-metrics
+              scheme: http
+    # scheduler and controller-manager internals: nothing to act on here
+    kubeControllerManager:
+      enabled: false
+    kubeScheduler:
+      enabled: false
+    # cilium replaces kube-proxy
+    kubeProxy:
+      enabled: false
+
+    prometheus-node-exporter:
+      defaultArgs:
+        - --collector.filesystem.mount-points-exclude=^/(dev|proc|sys|nix/store|run/(containerd|credentials|k3s|netns|user)/.+|var/lib/(docker|kubelet|rancher)/.+)($|/)
+        - --collector.filesystem.fs-types-exclude=^(autofs|binfmt_misc|bpf|cgroup2?|configfs|debugfs|devpts|devtmpfs|fusectl|hugetlbfs|iso9660|mqueue|nsfs|overlay|proc|procfs|pstore|rpc_pipefs|securityfs|selinuxfs|squashfs|sysfs|tracefs|erofs|tmpfs|ramfs)$
+      extraArgs:
+        # one veth per pod (lxc*), cilium's own devices
+        - --collector.netdev.device-exclude=^(lxc.*|veth.*|cilium_.*)$
+        - --collector.netclass.ignored-devices=^(lxc.*|veth.*|cilium_.*)$
+        - --no-collector.arp
+        - --no-collector.bcache
+        - --no-collector.btrfs
+        - --no-collector.fibrechannel
+        - --no-collector.infiniband
+        - --no-collector.ipvs
+        - --no-collector.nfsd
+        - --no-collector.powersupplyclass
+        - --no-collector.selinux
+        - --no-collector.tapestats
+        - --no-collector.watchdog
+        - --no-collector.xfs
+        - --no-collector.zfs
+      resources:
+        requests:
+          cpu: 20m
+          memory: 32Mi
+        limits:
+          memory: 128Mi
+      vmScrape:
+        spec:
+          jobLabel: jobLabel
+          selector:
+            matchLabels:
+              app.kubernetes.io/name: prometheus-node-exporter
+          endpoints:
+            - port: metrics
+              # instance=<node name>, the same as the hosts outside the cluster
+              relabelConfigs:
+                - sourceLabels: [__meta_kubernetes_pod_node_name]
+                  targetLabel: instance
+
+    kube-state-metrics:
+      # the default list minus objects nobody graphs here
+      collectors:
+        - cronjobs
+        - daemonsets
+        - deployments
+        - horizontalpodautoscalers
+        - ingresses
+        - jobs
+        - namespaces
+        - nodes
+        - persistentvolumeclaims
+        - persistentvolumes
+        - poddisruptionbudgets
+        - pods
+        - replicasets
+        - services
+        - statefulsets
+        - storageclasses
+      resources:
+        requests:
+          cpu: 20m
+          memory: 64Mi
+        limits:
+          memory: 256Mi
+
+    alertmanager:
+      spec:
+        resources:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+          limits:
+            memory: 128Mi
+    vmalert:
+      spec:
+        resources:
+          requests:
+            cpu: 20m
+            memory: 64Mi
+          limits:
+            memory: 256Mi

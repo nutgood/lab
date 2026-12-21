@@ -23,6 +23,11 @@ data "sops_file" "immich_oidc" {
   source_file = "../kubernetes/apps/mcnug/immich/immich/oidc.sops.yaml"
 }
 
+# OIDC_CLIENT_SECRET: what grafana presents to pocket-id
+data "sops_file" "grafana_oidc" {
+  source_file = "../kubernetes/apps/mcnug/monitoring/grafana/oidc.sops.yaml"
+}
+
 # Provider credentials (exported as env vars, see README.md) and policy_* values
 data "sops_file" "terraform" {
   source_file = "secrets.sops.yaml"
@@ -39,6 +44,7 @@ locals {
   pocket_id_url = "https://auth.${local.domain}"
   paperless_url = "https://paperless.${local.tailnet}"
   immich_url    = "https://immich.${local.tailnet}"
+  grafana_url   = "https://grafana.${local.tailnet}"
 
   # policy_<name> in secrets.sops.yaml becomes ${<name>} in the policy template
   policy_vars = {
