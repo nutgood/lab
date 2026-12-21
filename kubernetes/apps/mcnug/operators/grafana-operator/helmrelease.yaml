@@ -16,6 +16,10 @@ spec:
   upgrade:
     crds: CreateReplace
   values:
+    # the chart sets no seccomp profile, which the restricted namespace requires
+    podSecurityContext:
+      seccompProfile:
+        type: RuntimeDefault
     resources:
       requests:
         cpu: 20m
