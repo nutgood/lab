@@ -114,7 +114,7 @@ in
       repo = "https://helm.cilium.io";
       # renovate: datasource=helm depName=cilium registryUrl=https://helm.cilium.io
       version = "1.20.6";
-      hash = "sha256-DHWS63UXns9G3T7CIUWRbwFkxEASFOoVr7WyMLHRGiE=";
+      hash = "sha256-9wOQctxbeOA4qmMn3rN/bnT5oKZZuaIRPpYWqrdQ1Go=";
       targetNamespace = "kube-system";
       # run the helm job on the host network; there is no CNI yet
       extraFieldDefinitions.spec.bootstrap = true;
