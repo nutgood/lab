@@ -13,7 +13,9 @@ locals {
   admin_ssh_key = trimspace(file("${path.module}/../nixos/keys/admin.pub"))
 }
 
-# --- peeper: Hetzner Cloud, the cheapest x86 type in Europe -------------------
+# --- peeper: Hetzner Cloud, cx23 (2 vCPU, 4 GB) -------------------------------
+# The cheapest x86 type orderable in Europe with room for comin to build NixOS
+# on the host (cpx11 is retired there, cpx02 has 1 GB).
 
 resource "hcloud_ssh_key" "admin" {
   name       = "admin"
@@ -71,7 +73,7 @@ locals {
 
 resource "hcloud_server" "peeper" {
   name         = "peeper"
-  server_type  = "cpx11"
+  server_type  = "cx23"
   location     = "fsn1"
   image        = "debian-13"
   ssh_keys     = [hcloud_ssh_key.admin.id]
@@ -109,6 +111,16 @@ resource "ovh_vps" "bullfrog" {
         { label = "vps_datacenter", value = "BHS" },
         { label = "vps_os", value = "Debian 13" },
       ]
+    }
+  ]
+  # the plan's mandatory add-ons: the OS, local storage (free) and the
+  # cheapest automated backup (Standard)
+  plan_option = [
+    for code in ["option-linux", "option-storage-local-2027-model1", "option-auto-backup-2027-1-model1"] : {
+      duration     = "P1M"
+      plan_code    = code
+      pricing_mode = "default"
+      quantity     = 1
     }
   ]
 
