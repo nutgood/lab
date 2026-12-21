@@ -14,6 +14,14 @@ terraform {
       source  = "pocket-id/pocketid"
       version = "~> 3.1"
     }
+    hcloud = {
+      source  = "hetznercloud/hcloud"
+      version = "~> 1.72"
+    }
+    ovh = {
+      source  = "ovh/ovh"
+      version = "~> 2.27"
+    }
     tailscale = {
       source  = "tailscale/tailscale"
       version = "~> 0.30"

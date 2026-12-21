@@ -45,6 +45,10 @@
 		"tag:k8s-operator":           [],
 		"tag:k8s":                    ["tag:k8s-operator"],
 		"tag:paperless":              ["tag:k8s-operator"],
+		// Stalwart's SMTP listener (kubernetes/apps/mcnug/mail/stalwart)
+		"tag:stalwart-smtp":          ["tag:k8s-operator"],
+		// the vmetrics/vlogs ingresses, where hosts push metrics and journals
+		"tag:monitoring":             ["tag:k8s-operator"],
 		"tag:shitos":                 ["tag:k8s-operator"],
 		"tag:pve":                    ["autogroup:admin"],
 		"tag:dns-profile-my-devices": ["autogroup:admin"],
@@ -60,6 +64,9 @@
 		"tag:omlx":          [],
 		"tag:omlx-client":   ["autogroup:admin"],
 		"tag:nuggets":       ["autogroup:admin"],
+		// the public MX hosts (terraform/mx.tf): on the internet, so they reach
+		// only what the grants below name, and only admins reach them
+		"tag:mx":            ["autogroup:admin"],
 	},
 
 	"nodeAttrs": [
@@ -300,6 +307,24 @@
 			"src": ["tag:nuggets"],
 			"dst": ["tag:k8s"],
 			"ip":  ["tcp:443"],
+		},
+		{
+			// the MX hosts forward SMTP to Stalwart, and nothing else
+			"src": ["tag:mx"],
+			"dst": ["tag:stalwart-smtp"],
+			"ip":  ["tcp:25"],
+		},
+		{
+			// and push their metrics and journals
+			"src": ["tag:mx"],
+			"dst": ["tag:monitoring"],
+			"ip":  ["tcp:443"],
+		},
+		{
+			// SSH to the MX hosts, for admins only
+			"src": ["autogroup:admin"],
+			"dst": ["tag:mx"],
+			"ip":  ["tcp:22"],
 		},
 		{
 			// API server proxy, auth mode: tailnet admins get cluster-admin

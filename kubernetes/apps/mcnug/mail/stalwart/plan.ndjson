@@ -5,6 +5,8 @@
 {"@type":"upsert","object":"OAuthClient","matchOn":["clientId"],"value":{"webui-client":{"clientId":"stalwart","description":"Stalwart web admin and account manager, for the recovery admin sign-in","redirectUris":{"https://stalwart.${TAILNET}/admin/oauth/callback":true,"https://stalwart.${TAILNET}/account/oauth/callback":true,"https://mail.${DOMAIN}/account/oauth/callback":true}}}}
 {"@type":"upsert","object":"Application","matchOn":["description"],"value":{"webui":{"description":"Stalwart Web Interface","oauthClientId":"stalwart","oauthScopes":{"profile":true,"email":true}}}}
 {"@type":"update","object":"Http","value":{"usePermissiveCors":true,"clientIpSource":"xForwardedFor","forwardedHops":1}}
+{"@type":"update","object":"SystemSettings","value":{"defaultHostname":"mail.${DOMAIN}"}}
+{"@type":"upsert","object":"NetworkListener","matchOn":["name"],"value":{"smtp":{"name":"smtp","overrideProxyTrustedNetworks":{"10.42.0.0/16":true}}}}
 {"@type":"update","object":"InMemoryStore","value":{"@type":"Redis","url":"redis://stalwart-valkey.mail.svc.cluster.local:6379"}}
 {"@type":"update","object":"Coordinator","value":{"@type":"Default"}}
 {"@type":"create","object":"Action","value":{"reload":{"@type":"ReloadSettings"}}}

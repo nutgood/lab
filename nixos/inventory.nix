@@ -88,6 +88,16 @@
     };
     # NixOS desktop KubeVirt VM (kubernetes/apps/mcnug/vms/froggy) on the pod
     # network, so it has no LAN address: deploys and SSH go over the tailnet.
+    # public MX hosts (terraform/mx.tf); public addresses stay out of the repo,
+    # so they're reached over the tailnet (install: LAB_TARGET=<public ip>)
+    bullfrog = {
+      mgmtIp = "bullfrog";
+      osDisk = "/dev/sda";
+    };
+    peeper = {
+      mgmtIp = "peeper";
+      osDisk = "/dev/sda";
+    };
     froggy = {
       mgmtIp = "froggy";
       # the VM spec gives the root disk this serial

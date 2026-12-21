@@ -14,6 +14,8 @@ resources:
   - statefulset.yaml
   - pdb.yaml
   - service.yaml
+  - smtp-service.yaml
+  - netpol.yaml
   - httproute.yaml
   - ingress.yaml
   - config-job.yaml

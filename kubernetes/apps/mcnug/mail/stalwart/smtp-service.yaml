@@ -1,0 +1,23 @@
+# stalwart-smtp.<tailnet>.ts.net:25 through the tailscale operator: where the
+# public MX hosts (nixos/lib/mx-edge.nix, tag:mx) forward SMTP. Its own tag, so
+# the tailnet policy lets tag:mx reach this and nothing else. The MX hosts
+# speak PROXY protocol, which Stalwart trusts from the pod network (the
+# tailscale proxy pod is the peer it sees; plan.ndjson), and netpol.yaml keeps
+# every other pod off port 25.
+apiVersion: v1
+kind: Service
+metadata:
+  name: stalwart-smtp
+  namespace: mail
+  annotations:
+    tailscale.com/hostname: stalwart-smtp
+    tailscale.com/tags: tag:stalwart-smtp
+spec:
+  type: LoadBalancer
+  loadBalancerClass: tailscale
+  selector:
+    app.kubernetes.io/name: stalwart
+  ports:
+    - name: smtp
+      port: 25
+      targetPort: 25
