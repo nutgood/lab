@@ -59,8 +59,7 @@ spec:
               value: /secrets/SESSION_SECRET
             - name: SETTINGS_SYNC_ENABLED
               value: "true"
-            # envoy (Gateway public) already resolved the client address from
-            # Cloudflare's X-Forwarded-For
+            # httproute.yaml sets X-Forwarded-For to the client alone
             - name: TRUSTED_PROXY_DEPTH
               value: "1"
             - name: BULWARK_TELEMETRY

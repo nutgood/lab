@@ -26,6 +26,16 @@ spec:
               type: ReplaceFullPath
               replaceFullPath: /
             statusCode: 302
-    - backendRefs:
+    - # Envoy appends the Cloudflare edge to X-Forwarded-For, so the client
+      # isn't the last entry. Stalwart and Bulwark read the last one: hand
+      # them only the client envoy resolved (clienttrafficpolicy.yaml), or
+      # Stalwart's fail2ban bans Cloudflare edges, and with them everyone.
+      filters:
+        - type: RequestHeaderModifier
+          requestHeaderModifier:
+            set:
+              - name: X-Forwarded-For
+                value: "%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%"
+      backendRefs:
         - name: stalwart
           port: 8080
