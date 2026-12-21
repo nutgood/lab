@@ -24,6 +24,12 @@ spec:
       name: grafana
       user: grafana
       ssl_mode: require
+    # Grafana 13 tries to update its bundled plugins (Prometheus, MySQL, ...)
+    # from the catalog at startup. It unloads each one, then can't write to
+    # the read-only image, which leaves Prometheus (every dashboard's
+    # datasource) unregistered. Keep the bundled versions.
+    plugins:
+      preinstall_auto_update: "false"
     analytics:
       reporting_enabled: "false"
       check_for_updates: "false"
