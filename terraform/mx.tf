@@ -22,10 +22,10 @@ resource "hcloud_ssh_key" "admin" {
 
 # Kept apart from the server so the address survives a rebuild.
 resource "hcloud_primary_ip" "peeper_v4" {
-  name          = "peeper-v4"
-  type          = "ipv4"
-  location      = "fsn1"
-  auto_delete   = false
+  name        = "peeper-v4"
+  type        = "ipv4"
+  location    = "fsn1"
+  auto_delete = false
 }
 
 resource "hcloud_firewall" "mx" {
