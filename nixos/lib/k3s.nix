@@ -19,7 +19,7 @@ let
     version = "2.10.2";
     install = pkgs.fetchurl {
       url = "https://github.com/fluxcd/flux2/releases/download/v${version}/install.yaml";
-      hash = "sha256-TbL7nOF5YiMn06mjanZbv8Ayn9UGkOjTfafdCRiwk5I=";
+      hash = "sha256-QoqWjvayvLPCubmewDrdjPI4Q3TC3z/tsujDLjyPw3Q=";
     };
   };
 
