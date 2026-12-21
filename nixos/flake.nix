@@ -16,6 +16,9 @@
     comin = {
       url = "github:nlewo/comin/v0.14.0";
       inputs.nixpkgs.follows = "nixpkgs";
+      # else its own nixpkgs-unstable node takes the name "nixpkgs" in
+      # flake.lock, and Renovate reads that as our nixpkgs branch
+      inputs.treefmt-nix.inputs.nixpkgs.follows = "nixpkgs";
     };
     nix-darwin = {
       url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";

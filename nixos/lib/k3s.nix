@@ -15,6 +15,7 @@ let
   initIp = inventory.hosts.${inventory.k3s.initServer}.clusterIp;
 
   flux = rec {
+    # renovate: datasource=github-releases depName=fluxcd/flux2 extractVersion=^v(?<version>.+)$
     version = "2.10.1";
     install = pkgs.fetchurl {
       url = "https://github.com/fluxcd/flux2/releases/download/v${version}/install.yaml";
@@ -111,6 +112,7 @@ in
     autoDeployCharts.cilium = {
       name = "cilium";
       repo = "https://helm.cilium.io";
+      # renovate: datasource=helm depName=cilium registryUrl=https://helm.cilium.io
       version = "1.20.5";
       hash = "sha256-DHWS63UXns9G3T7CIUWRbwFkxEASFOoVr7WyMLHRGiE=";
       targetNamespace = "kube-system";

@@ -79,7 +79,8 @@ kubernetes/
   apps/mcnug/monitoring/    VictoriaMetrics + VictoriaLogs (data on the NAS), Grafana
 terraform/                  cloudflare DNS, tailnet policy, pocket-id clients
 images/                     container images built by .github/workflows
-scripts/                    install, secrets check
+scripts/                    install, secrets check, renovate-nix
+renovate.json5              dependency updates
 ```
 
 ## Bootstrap chain
@@ -109,6 +110,23 @@ just kubeconfig
 
 The default SSH key is `~/.ssh/key_nuggets_p384` (ECDSA P-384); override it with
 `LAB_SSH_KEY`. Cilium and Flux are pinned in `nixos/lib/k3s.nix`.
+
+## Updates
+
+[Renovate](https://docs.renovatebot.com) opens a PR for every new image, chart,
+action, provider and pinned release, plus a weekly `flake.lock` and
+`.terraform.lock.hcl` refresh ([`renovate.json5`](renovate.json5)). Updates
+wait three days after release. Only GitHub Actions updates automerge, because
+everything else goes live on merge. The repo has issues turned off, so there's
+no dependency dashboard.
+
+Versions that no Renovate manager understands carry a
+`# renovate: datasource=... depName=...` comment on the line above them.
+Renovate can't recompute a Nix fetch hash, so on `renovate/*` branches the
+`nix` workflow runs [`scripts/renovate-nix.sh`](scripts/renovate-nix.sh), which
+refreshes those hashes and relocks changed flake inputs, then runs
+`nix flake check`. After a `flake.lock` update that changes k3s, run
+`just restart-k3s`.
 
 ## Ingress
 

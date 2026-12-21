@@ -33,6 +33,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
+  # renovate: datasource=github-releases depName=getsops/sops
   SOPS_VERSION: v3.13.3
 
 jobs:
