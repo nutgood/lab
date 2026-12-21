@@ -56,6 +56,24 @@ resource "pocketid_client" "immich" {
   depends_on = [cloudflare_dns_record.public_ingress]
 }
 
+# Every immich-pr instance (kubernetes/apps/mcnug/immich-pr) at
+# https://immich-pr-<n>.<tailnet>, so adding a PR instance needs no change here.
+resource "pocketid_client" "immich_pr" {
+  name      = "Immich PRs"
+  client_id = "immich-pr"
+  # only read when the client is created; to rotate, change it in the sops file
+  # and replace the resource (terraform apply -replace=pocketid_client.immich_pr)
+  client_secret = data.sops_file.immich_pr_oidc.data["stringData.IMMICH_CONFIG_OAUTH_CLIENT_SECRET"]
+  callback_urls = [
+    "${local.immich_pr_url}/auth/login",
+    "${local.immich_pr_url}/user-settings",
+    "app.immich:///oauth-callback",
+  ]
+  pkce_enabled = true
+
+  depends_on = [cloudflare_dns_record.public_ingress]
+}
+
 # Members are Grafana admins (role_attribute_path in
 # kubernetes/apps/mcnug/monitoring/grafana/grafana.yaml); everyone else who
 # signs in is a viewer.

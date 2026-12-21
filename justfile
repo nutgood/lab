@@ -42,6 +42,25 @@ restart-k3s *nodes:
 tf *args:
     scripts/tf.sh "$@"
 
+# add a throwaway immich running PR <n>'s images (kubernetes/apps/mcnug/immich-pr); commit + push to deploy
+immich-pr pr:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    [[ "$1" =~ ^[0-9]+$ ]] || { echo "usage: just immich-pr <pr number>" >&2; exit 1; }
+    dir=kubernetes/apps/mcnug/immich-pr
+    [[ -e $dir/pr-$1.yaml ]] && { echo "pr-$1 already exists" >&2; exit 1; }
+    sed -e "s/PR_NUMBER/$1/g" -e '1s/;.*//' -e 2d $dir/pr.yaml.tmpl > $dir/pr-$1.yaml
+    echo "  - pr-$1.yaml" >> $dir/kustomization.yaml
+    echo "added $dir/pr-$1.yaml; once pushed: https://immich-pr-$1.<tailnet>.ts.net"
+
+# remove a PR immich; flux deletes its namespace and everything in it
+immich-pr-rm pr:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    dir=kubernetes/apps/mcnug/immich-pr
+    rm $dir/pr-$1.yaml
+    sed -i.bak "/^  - pr-$1\.yaml$/d" $dir/kustomization.yaml && rm $dir/kustomization.yaml.bak
+
 # scan staged changes for secrets (also runs as the pre-commit hook)
 check-secrets:
     scripts/check-secrets.sh

@@ -1,0 +1,124 @@
+# immich-server from the PR's image, at https://immich-pr-<n>.<tailnet>.ts.net.
+# Login is OIDC through pocket-id (client immich-pr in terraform/pocket-id.tf).
+# The seed job (seed.yaml) makes the first admin with the pocket-id admin's
+# email, so their first pocket-id login lands on that admin account and its
+# test photos. Password login stays on for the seed job only.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: immich
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate # RWO library
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: immich
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: immich
+    spec:
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: immich
+          image: ghcr.io/immich-app/immich-server:pr-${PR}
+          # pr-<n> moves with every push to the PR; a restart picks it up
+          imagePullPolicy: Always
+          envFrom:
+            - secretRef:
+                name: immich-oidc
+          env:
+            - name: TZ
+              value: America/Toronto
+            - name: DB_HOSTNAME
+              value: immich-db-rw
+            - name: DB_DATABASE_NAME
+              valueFrom:
+                secretKeyRef: { name: immich-db-app, key: dbname }
+            - name: DB_USERNAME
+              valueFrom:
+                secretKeyRef: { name: immich-db-app, key: username }
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: immich-db-app, key: password }
+            - name: REDIS_HOSTNAME
+              value: immich-valkey
+            - name: IMMICH_CONFIG_MACHINE_LEARNING_URLS
+              value: http://immich-machine-learning:3003
+            # the tailscale ingress proxy
+            - name: IMMICH_TRUSTED_PROXIES
+              value: 10.42.0.0/16
+            - name: IMMICH_CONFIG_SERVER_EXTERNAL_DOMAIN
+              value: https://immich-pr-${PR}.${TAILNET}
+            - name: IMMICH_CONFIG_OAUTH_ENABLED
+              value: "true"
+            - name: IMMICH_CONFIG_OAUTH_ISSUER_URL
+              value: https://auth.${DOMAIN}
+            - name: IMMICH_CONFIG_OAUTH_CLIENT_ID
+              value: immich-pr
+            - name: IMMICH_CONFIG_OAUTH_BUTTON_TEXT
+              value: Login with Pocket ID
+            - name: IMMICH_CONFIG_OAUTH_AUTO_REGISTER
+              value: "true"
+            - name: IMMICH_CONFIG_OAUTH_AUTO_LAUNCH
+              value: "true"
+          ports:
+            - name: http
+              containerPort: 2283
+          startupProbe:
+            httpGet:
+              path: /api/server/ping
+              port: http
+            periodSeconds: 10
+            failureThreshold: 60 # first boot runs the migrations
+          readinessProbe:
+            httpGet:
+              path: /api/server/ping
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/server/ping
+              port: http
+            periodSeconds: 30
+            failureThreshold: 5
+          resources:
+            requests:
+              cpu: 200m
+              memory: 1Gi
+            limits:
+              memory: 6Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - { name: data, mountPath: /data }
+            - { name: cache, mountPath: /cache }
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: immich-data
+        - name: cache
+          emptyDir: {}
+---
+# originals (the ~10GB of test photos), thumbnails and encoded video
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: immich-data
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: ceph-block
+  resources:
+    requests:
+      storage: 40Gi

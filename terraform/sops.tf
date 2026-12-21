@@ -23,6 +23,11 @@ data "sops_file" "immich_oidc" {
   source_file = "../kubernetes/apps/mcnug/immich/immich/oidc.sops.yaml"
 }
 
+# IMMICH_CONFIG_OAUTH_CLIENT_SECRET: what every immich-pr instance presents
+data "sops_file" "immich_pr_oidc" {
+  source_file = "../kubernetes/apps/mcnug/immich-pr/instance/oidc.sops.yaml"
+}
+
 # OIDC_CLIENT_SECRET: what grafana presents to pocket-id
 data "sops_file" "grafana_oidc" {
   source_file = "../kubernetes/apps/mcnug/monitoring/grafana/oidc.sops.yaml"
@@ -55,6 +60,8 @@ locals {
   pocket_id_url = "https://auth.${local.domain}"
   paperless_url = "https://paperless.${local.tailnet}"
   immich_url    = "https://immich.${local.tailnet}"
+  # pocket-id callback pattern: any https://immich-pr-<n>.<tailnet>
+  immich_pr_url = "https://immich-pr-*.${local.tailnet}"
   grafana_url   = "https://grafana.${local.tailnet}"
   webmail_url   = "https://webmail.${local.domain}"
   stalwart_url  = "https://stalwart.${local.tailnet}"
