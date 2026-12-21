@@ -26,7 +26,7 @@ in
             "http://10.43.9.28:9428/insert/journald"
           else
             # placeholder: the --url in ExecStart below wins
-            "https://vlogs.$TAILNET/insert/journald";
+            "https://vlogs.$TAILNET:443/insert/journald";
       };
     }
 
@@ -42,16 +42,20 @@ in
         after = [ "tailscaled.service" ];
         serviceConfig = {
           EnvironmentFile = tailnetEnv;
+          # the explicit :443 matters: without a port, journal-upload appends
+          # its default :19532 after the path
           ExecStart = [
             ""
-            "${config.systemd.package}/lib/systemd/systemd-journal-upload --save-state --url=https://vlogs.\${TAILNET}/insert/journald"
+            "${config.systemd.package}/lib/systemd/systemd-journal-upload --save-state --url=https://vlogs.\${TAILNET}:443/insert/journald"
           ];
         };
       };
       services.journald.upload.settings.Upload = {
-        # no client certificate; the server is the tailscale ingress (Let's
-        # Encrypt) and the tailnet already authenticates this host
+        # no client certificate (both must be "-"); the server is the
+        # tailscale ingress (Let's Encrypt) and the tailnet already
+        # authenticates this host
         ServerKeyFile = "-";
+        ServerCertificateFile = "-";
         TrustedCertificateFile = "/etc/ssl/certs/ca-certificates.crt";
       };
 
