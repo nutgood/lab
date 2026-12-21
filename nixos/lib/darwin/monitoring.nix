@@ -10,7 +10,8 @@
   ...
 }:
 let
-  home = config.users.users.${config.system.primaryUser}.home;
+  user = config.system.primaryUser;
+  home = config.users.users.${user}.home;
   # 9100 is often taken by a Homebrew node_exporter
   nodeExporterAddr = "127.0.0.1:19100";
 
@@ -70,4 +71,16 @@ in
       StandardErrorPath = "${home}/Library/Logs/lab-vmagent.log";
     };
   };
+
+  # A switch (comin) can load changed agents into the login session without
+  # starting them (seen on minimac: runs = 0). kickstart is a no-op for a
+  # running agent.
+  system.activationScripts.postActivation.text = ''
+    uid=$(id -u ${user} 2>/dev/null || true)
+    if [ -n "$uid" ] && launchctl print "gui/$uid" >/dev/null 2>&1; then
+      for agent in node-exporter vmagent; do
+        launchctl kickstart "gui/$uid/org.nixos.$agent" 2>/dev/null || true
+      done
+    fi
+  '';
 }
