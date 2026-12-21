@@ -10,8 +10,7 @@ keys:
   - &toady age1ucxpx6mdmqc8wrrxahxd0kzuvev5742c9t3plmv0hwhttfzwsdrs62e8qr
   - &minimac age1uszxhnk8h2yyp4s49c6hgvnygjqwxas0aqe72s9jv0elvke7nfhqmqjv57
   - &froggy age1pmq3xq8mjzjpes888qcn69zmsms72d50j84dllecfaqputlwue3qxew6vc
-  # public MX hosts (terraform/mx.tf); they get only secrets/mx.yaml
-  - &bullfrog age1avn5nvkgwu7ydpk7vntf72uqc3e67mryt9tne0z2p85nq6vqmgus6hxswm
+  # public MX host (terraform/mx.tf); it gets only secrets/mx.yaml
   - &peeper age1fkwkfep874ylvq06hkzwx5qvz0nrg9cmpmz4h5cerud03emccypsjgehnq
   # flux in-cluster decryption key (private half lives in nixos/secrets/k3s.yaml)
   - &flux age1k8ezk76uugjmtetagdzx0x54nda0fllr8jcplmh9lutn9m2ec52qujx5hs
@@ -54,7 +53,7 @@ creation_rules:
   # common.yaml (they're on the internet)
   - path_regex: ^nixos/secrets/mx\.yaml$
     key_groups:
-      - age: [*admin, *bullfrog, *peeper]
+      - age: [*admin, *peeper]
 
   # secrets every host needs (tailscale key)
   - path_regex: ^nixos/secrets/[^/]+\.yaml$

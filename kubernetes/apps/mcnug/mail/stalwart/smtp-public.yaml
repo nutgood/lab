@@ -1,0 +1,24 @@
+# mx1: Stalwart's SMTP listener on ${MX_INGRESS_V4}, an opwan public IP of its
+# own (not the gateway's, which Cloudflare keeps hidden). opwan only lands on
+# mcnug-1 (nixos/lib/opwan.nix), so with externalTrafficPolicy: Local the
+# connection goes to the Stalwart pod there and keeps the sender's real
+# address for SPF and reputation checks. While mcnug-1 or that pod is down,
+# senders use mx2 (peeper, smtp-service.yaml) instead.
+apiVersion: v1
+kind: Service
+metadata:
+  name: stalwart-smtp-public
+  namespace: mail
+  labels:
+    lab/ip-pool: opwan
+  annotations:
+    lbipam.cilium.io/ips: ${MX_INGRESS_V4}
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Local
+  selector:
+    app.kubernetes.io/name: stalwart
+  ports:
+    - name: smtp
+      port: 25
+      targetPort: 25

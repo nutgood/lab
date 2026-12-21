@@ -15,6 +15,7 @@ resources:
   - pdb.yaml
   - service.yaml
   - smtp-service.yaml
+  - smtp-public.yaml
   - netpol.yaml
   - httproute.yaml
   - ingress.yaml

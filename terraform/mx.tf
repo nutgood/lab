@@ -1,6 +1,8 @@
-# The two public MX hosts (nixos/vps/<host>): opwan blocks port 25, so mail
-# comes in on these and HAProxy forwards each connection over the tailnet to
-# Stalwart (kubernetes/apps/mcnug/mail/stalwart/smtp-service.yaml). Nothing is
+# The MX hosts. mx1 is opwan: the Stalwart SMTP LoadBalancer on an opwan IP
+# (kubernetes/apps/mcnug/mail/stalwart/smtp-public.yaml). mx2 is peeper below
+# (nixos/vps/peeper): HAProxy forwards each connection over the tailnet to
+# Stalwart (kubernetes/apps/mcnug/mail/stalwart/smtp-service.yaml), so mail
+# still gets in while mcnug-1, which holds the opwan tunnel, is down. Nothing is
 # queued here; while Stalwart is down senders get a temporary failure and
 # retry. Terraform only creates the machines, with Debian and the admin SSH
 # key; `LAB_TARGET=<ip> just install <host>` replaces it with NixOS, after which
@@ -68,7 +70,7 @@ resource "hcloud_firewall" "mx" {
 
 locals {
   # true while a host still needs `just install`; false closes public SSH
-  mx_install_ssh = true
+  mx_install_ssh = false
 }
 
 resource "hcloud_server" "peeper" {
@@ -92,57 +94,63 @@ resource "hcloud_server" "peeper" {
   }
 }
 
-# --- bullfrog: OVH VPS-1, Beauharnois -----------------------------------------
-
-data "ovh_me" "me" {}
-
-# Ordered with Debian 13. The SSH key can only be set together with an
-# image_id, which OVH lists per VPS (/vps/<name>/images/available), so it is
-# added in a second apply once the VPS exists.
-resource "ovh_vps" "bullfrog" {
-  display_name   = "bullfrog"
-  ovh_subsidiary = data.ovh_me.me.ovh_subsidiary
-  plan = [
-    {
-      duration     = "P1M"
-      plan_code    = "vps-2027-model1"
-      pricing_mode = "default"
-      configuration = [
-        { label = "vps_datacenter", value = "BHS" },
-        { label = "vps_os", value = "Debian 13" },
-      ]
-    }
-  ]
-  # the plan's mandatory add-ons: the OS, local storage (free) and the
-  # cheapest automated backup (Standard)
-  plan_option = [
-    for code in ["option-linux", "option-storage-local-2027-model1", "option-auto-backup-2027-1-model1"] : {
-      duration     = "P1M"
-      plan_code    = code
-      pricing_mode = "default"
-      quantity     = 1
-    }
-  ]
-
-  lifecycle {
-    # deleting it terminates the subscription
-    prevent_destroy = true
-  }
-}
-
-data "ovh_vps" "bullfrog" {
-  service_name = ovh_vps.bullfrog.name
-}
+# --- DNS -------------------------------------------------------------------------
 
 locals {
   mx_ipv4 = {
-    peeper   = hcloud_primary_ip.peeper_v4.ip_address
-    bullfrog = one([for ip in data.ovh_vps.bullfrog.ips : ip if can(regex("^[0-9.]+$", ip))])
+    mx1 = data.sops_file.cluster_settings.data["stringData.MX_INGRESS_V4"]
+    mx2 = sensitive(hcloud_primary_ip.peeper_v4.ip_address)
   }
 }
 
-# The public IPv4s, for `just install` (tofu output -json mx_ipv4).
-output "mx_ipv4" {
-  value     = local.mx_ipv4
+# not proxied: Cloudflare's proxy doesn't carry SMTP
+resource "cloudflare_dns_record" "mx_host" {
+  for_each = local.mx_ipv4
+
+  zone_id = local.cloudflare_zone_id
+  name    = "${each.key}.${local.domain}"
+  type    = "A"
+  content = each.value
+  ttl     = 300
+  proxied = false
+  comment = "mx (nutgood/lab)"
+}
+
+# equal priority: senders spread over both and fall back to the other
+resource "cloudflare_dns_record" "mx" {
+  for_each = local.mx_ipv4
+
+  zone_id  = local.cloudflare_zone_id
+  name     = local.domain
+  type     = "MX"
+  content  = "${each.key}.${local.domain}"
+  priority = 10
+  ttl      = 300
+  comment  = "mx (nutgood/lab)"
+}
+
+# Nothing sends mail for the domain yet: SPF allows no one and DMARC rejects
+# whatever claims to be from it. Both change once Stalwart sends.
+resource "cloudflare_dns_record" "spf" {
+  zone_id = local.cloudflare_zone_id
+  name    = local.domain
+  type    = "TXT"
+  content = "\"v=spf1 -all\""
+  ttl     = 300
+  comment = "spf (nutgood/lab)"
+}
+
+resource "cloudflare_dns_record" "dmarc" {
+  zone_id = local.cloudflare_zone_id
+  name    = "_dmarc.${local.domain}"
+  type    = "TXT"
+  content = "\"v=DMARC1; p=reject; adkim=s; aspf=s\""
+  ttl     = 300
+  comment = "dmarc (nutgood/lab)"
+}
+
+# peeper's public IPv4, for `LAB_TARGET=... just install peeper`
+output "peeper_ipv4" {
+  value     = hcloud_primary_ip.peeper_v4.ip_address
   sensitive = true
 }

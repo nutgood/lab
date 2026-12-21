@@ -129,7 +129,15 @@ in
       linkConfig.RequiredForOnline = "routable";
     };
   };
-  services.resolved.enable = true;
+  services.resolved = {
+    enable = true;
+    # no multicast name resolution on a public interface
+    settings.Resolve.LLMNR = false;
+  };
+  # nothing listens publicly but HAProxy and tailscaled: local exporters stay
+  # on loopback, the firewall aside
+  services.vmagent.extraArgs = [ "-httpListenAddr=127.0.0.1:8429" ];
+  services.comin.exporter.listen_address = "127.0.0.1";
 
   # --- secrets and tailnet ----------------------------------------------------
   # own file: tailscale_authkey (tag:mx, pre-approved) and tailnet

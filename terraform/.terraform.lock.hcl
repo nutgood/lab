@@ -71,13 +71,9 @@ provider "registry.opentofu.org/hetznercloud/hcloud" {
 }
 
 provider "registry.opentofu.org/ovh/ovh" {
-  version     = "2.27.0"
-  constraints = "~> 2.27"
+  version = "2.27.0"
   hashes = [
     "h1:8XWoGb0ZQzPzvUH7OqAEMFxlacg6Y6JGQzRpZEiUX2c=",
-    "h1:CBa6JbaJfCW0nEwxf/FYD4Pj7e1oc7uOQdTpKGAjLPw=",
-    "h1:RWVN2xJptbbNgsLbTRCOM/Enzcbj4UV4OB8Dv1bGWQM=",
-    "h1:rdgaKWJq1inuVLeWIwmhvZ2I471Ow8zFEQmF9HcRF1Y=",
     "zh:06cd048f7e920f2ff0f0449f6e0ccb3a3d241e899e4aead55abb12e0f47a6918",
     "zh:182c4616dc09e55e150a7f0c10d60bd2c183ea1ca08ef3188657f4f1b286a940",
     "zh:3bbb3408e2ae44530ba8b6e06de06255fc43e55f9854a80169345059163658e1",
