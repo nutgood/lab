@@ -1,6 +1,8 @@
 // Renovate (Mend-hosted GitHub app). main is live: comin deploys nixos/ and
 // Flux reconciles kubernetes/ from it, and terraform/ applies on push. So only
-// CI-only updates (GitHub Actions) automerge; everything else waits for review.
+// CI-only updates (GitHub Actions) automerge here; Claude reviews every other
+// PR, adapts the repo if needed and merges what it judges safe
+// (.github/workflows/renovate-claude.yml).
 {
   $schema: 'https://docs.renovatebot.com/renovate-schema.json',
   extends: ['config:recommended', ':semanticCommits'],
