@@ -43,6 +43,9 @@ spec:
         # kubelet internals (PLEG, pod worker latencies): nothing to act on here
         kubelet:
           enabled: false
+        # the Macs (nixos/lib/darwin/monitoring.nix); Node Exporter Full is Linux-only
+        nodes-darwin:
+          enabled: true
     defaultDatasources:
       grafanaOperator:
         enabled: true

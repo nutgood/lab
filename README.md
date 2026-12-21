@@ -144,6 +144,12 @@ grafana-operator runs Grafana, and CNPG runs Grafana's database.
   vmagent, and push over the tailnet to `https://vmetrics.<tailnet>.ts.net` and
   `https://vlogs.<tailnet>.ts.net`. The k3s nodes post their journals to VLSingle's
   fixed ClusterIP `10.43.9.28`.
+- **Macs** (minimac, giantmac) run node_exporter and vmagent as launchd agents
+  of leca ([`nixos/lib/darwin/monitoring.nix`](nixos/lib/darwin/monitoring.nix)),
+  pushing to the same `vmetrics` ingress, with the tailnet name read from
+  Tailscale.app. They only report while leca is logged in. Their dashboard is
+  "Node Exporter / MacOS", because Node Exporter Full is Linux-only. Their logs
+  aren't shipped.
 - **Storage:** both databases live on the nuggets NAS
   (`10.5.0.5:/nuggets/monitoring/{vmetrics,vlogs}`), on static NFS PVs with
   `ReadWriteOncePod`, because two writers would corrupt the data.
