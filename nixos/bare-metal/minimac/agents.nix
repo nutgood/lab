@@ -1,6 +1,6 @@
 # Agent CLIs T3 drives, from nixos-unstable like toady's. Claude talks to
 # cliproxyapi (quokka, a *.ts.net name; Tailscale.app's MagicDNS resolves it);
-# codex logs in itself (`codex login --device-auth`).
+# codex uses quokka too (/etc/codex/config.toml).
 {
   config,
   lib,
@@ -36,6 +36,17 @@ in
         authToken = config.sops.placeholder.claude_auth_token;
       }
     );
+  };
+
+  # Codex system config: every codex (and T3's) uses quokka, no login
+  sops.templates."codex-config.toml" = {
+    path = "/etc/codex/config.toml";
+    owner = "leca";
+    mode = "0400";
+    content = import ../../lib/codex/config.nix {
+      baseUrl = config.sops.placeholder.claude_base_url;
+      authToken = config.sops.placeholder.claude_auth_token;
+    };
   };
 
   # lib/claude/CLAUDE.md is public; the work domain it names comes from sops
