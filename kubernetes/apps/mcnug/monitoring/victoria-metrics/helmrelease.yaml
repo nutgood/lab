@@ -53,6 +53,33 @@ spec:
           instanceSelector:
             matchLabels:
               dashboards: grafana
+      # Grafana 13 no longer bundles the Prometheus datasource, which every
+      # dashboard uses: plugin + version make grafana-operator install it.
+      # Versions pinned for all three plugins.
+      victoriametrics:
+        datasources:
+          - name: VictoriaMetrics
+            type: prometheus
+            access: proxy
+            uid: VictoriaMetrics
+            isDefault: true
+            plugin: true
+            version: 13.3.2
+          - name: VictoriaMetrics (DS)
+            type: victoriametrics-metrics-datasource
+            access: proxy
+            uid: VictoriaMetricsDS
+            isDefault: false
+            plugin: true
+            version: 1.0.3
+      victorialogs:
+        datasources:
+          - name: VictoriaLogs (DS)
+            type: victoriametrics-logs-datasource
+            access: proxy
+            uid: VictoriaLogs
+            plugin: true
+            version: 0.36.1
 
     defaultRules:
       groups:
