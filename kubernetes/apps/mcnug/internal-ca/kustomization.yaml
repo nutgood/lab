@@ -1,0 +1,8 @@
+# A private CA for TLS between pods, where Let's Encrypt can't issue: names like
+# stalwart.mail.svc.cluster.local. Certificates come from ClusterIssuer
+# internal-ca; clients trust the ca.crt in their own certificate's secret.
+# Cluster-scoped, plus its key in cert-manager's namespace.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ca.yaml

@@ -47,6 +47,12 @@ spec:
             # and the only host OAuth sign-in is accepted for
             - name: STALWART_PUBLIC_URL
               value: https://mail.${DOMAIN}
+            # the SMTP2GO relay route reads it (plan.ndjson)
+            - name: SMTP2GO_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: smtp2go
+                  key: SMTP2GO_PASSWORD
             - name: STALWART_DB_PASSWORD
               valueFrom:
                 secretKeyRef:
@@ -90,6 +96,10 @@ spec:
               mountPath: /etc/stalwart/config.json
               subPath: config.json
               readOnly: true
+            # in-cluster TLS (certificate.yaml), for IMAPS from paperless
+            - name: internal-tls
+              mountPath: /etc/stalwart/tls
+              readOnly: true
             - { name: logs, mountPath: /var/log/stalwart }
             # web applications (the admin UI) unpack here
             - { name: tmp, mountPath: /tmp }
@@ -97,6 +107,9 @@ spec:
         - name: config
           configMap:
             name: stalwart-config
+        - name: internal-tls
+          secret:
+            secretName: stalwart-internal-tls
         - name: logs
           emptyDir: {}
         - name: tmp

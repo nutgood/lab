@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: paperless-mail
+    namespace: paperless
+stringData:
+    IMAP_USERNAME: ENC[AES256_GCM,data:0yGaB0PJuXW8qP4TJ9l11Co=,iv:x4mN3R4n4P6eeqrmpmHKGhjdqg4fUYfktFbd5oyShAk=,tag:DKrkujPVImidDJXeCUBxgg==,type:str]
+    IMAP_PASSWORD: ENC[AES256_GCM,data:NrQqlqDwJ7sJBghsM9OxVcmbZS7FuZvYwmO/ZF5UHz0+10l58nV5cA==,iv:7C7ThBLshgpB67Av6yIWNq+SrwwBYV1WdCS32h9FbSQ=,tag:t/oDvTfdrAWEEzh1fSwNQA==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBuL1puRlRQdEdkRDBmS0Rm
+            SXZXV3psN09BYTVLZUoxeWVrREV5NHlBUUE4CmY1VTB6eEFCMlRKaXoyekNwUXZl
+            aXpJVUVjbnY0ZldUNloxcmRtZ2VWa0kKLS0tIG1aVGdiei9WWXE0WTY5N0N0ZUZR
+            MklVcW1aVkZ0VjBWbk54aERoTFZGSEEKANcrk/CWM4yVaOoqgJ1iKCZhuGUiA379
+            8OK2I8+l4XrJKEe6eBua0dd19+o5O+DD+Gfiv7znGzPwJheDLEV0FQ==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1escq6npv53nh8rgdt74dqa4s8nn6d0jed87y0lpapea5hr88dc9qds24hx
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBTWFFpSlhNT0Vydy9UMXNO
+            cTA1TndOeEErYkVPUWdjbUFwYlVtc0JFM2hnCkdSSGJ2cXdRVC8wa2hkK0lMWktS
+            WWdIZnFrSzFlekpCR1lrdXRwclRzQm8KLS0tIFRwVHNXYnhzTDJXNDJGS3ZFQk1u
+            V3luU1p6LzNZMEpKUGhNS0x0cDdlTUkKh6RgL6ifVKd61YlxlQpARBOcVaR8IzgH
+            MsslZDYEZzE2++JFntTTzeR89WNr5PQByWx2dWwkWeqhoAU5HO4qvQ==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1k8ezk76uugjmtetagdzx0x54nda0fllr8jcplmh9lutn9m2ec52qujx5hs
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-21T17:00:32Z"
+    mac: ENC[AES256_GCM,data:nxSxVmkSBDKjjNddQZjsN6Q57B4zRnh5vy88ADRKEjgi8SE3juF/Nms/XzdybQS9YKIBXIEdK1VgOSrAJSKV+5w2KxP+aN1P4JivR2+JUqH22pGgokonQZ6Qe/iP6blLysv9IbutafQvFSiwCu+7Juc047mi/Lv7MEQ/MMipZN0=,iv:6+MoTPYWHTpEHkY3B7S43Pk2VHE3oP/nkCPerhqVhCM=,tag:01v3tdkF0En/wCluCmUnFw==,type:str]
+    version: 3.13.3
