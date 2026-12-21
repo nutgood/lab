@@ -49,7 +49,6 @@ in
     );
   };
 
-  # quokka is a *.ts.net name. With systemd-resolved, MagicDNS only adds a
-  # split-DNS route on tailscale0; everything else still resolves over the LAN.
-  services.tailscale.extraSetFlags = lib.mkForce [ "--accept-dns=true" ];
+  # quokka is a *.ts.net name
+  lab.tailscale.acceptDns = true;
 }

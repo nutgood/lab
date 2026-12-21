@@ -54,3 +54,29 @@ resource "pocketid_client" "immich" {
 
   depends_on = [cloudflare_dns_record.public_ingress]
 }
+
+# Members are Grafana admins (role_attribute_path in
+# kubernetes/apps/mcnug/monitoring/grafana/grafana.yaml); everyone else who
+# signs in is a viewer.
+resource "pocketid_group" "grafana_admins" {
+  name          = "grafana_admins"
+  friendly_name = "Grafana admins"
+
+  depends_on = [cloudflare_dns_record.public_ingress]
+}
+
+resource "pocketid_client" "grafana" {
+  name      = "Grafana"
+  client_id = "grafana"
+  # only read when the client is created; to rotate, change it in the sops file
+  # and replace the resource (terraform apply -replace=pocketid_client.grafana)
+  client_secret = data.sops_file.grafana_oidc.data["stringData.OIDC_CLIENT_SECRET"]
+  callback_urls = [
+    "${local.grafana_url}/login/generic_oauth",
+  ]
+  logout_callback_urls = [local.grafana_url]
+  launch_url           = local.grafana_url
+  pkce_enabled         = true
+
+  depends_on = [cloudflare_dns_record.public_ingress]
+}

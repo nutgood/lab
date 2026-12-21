@@ -1,0 +1,81 @@
+# VMSingle and VLSingle data on the nuggets NFS share
+# (10.5.0.5:/nuggets/monitoring/{vmetrics,vlogs}, see
+# csi-driver-nfs/helmrelease.yaml). Static PVs: helmrelease.yaml's storage
+# specs bind their PVCs to these by volumeName. ReadWriteOncePod, because a
+# second VictoriaMetrics process on the same directory corrupts it.
+# The share is owned 988:988, mode 770: the job below creates the directories
+# as 988 with mode 2770, and both run as 988.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: monitoring-vmetrics
+spec:
+  capacity:
+    storage: 500Gi # informational: NFS has no quota here
+  accessModes: [ReadWriteOncePod]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  mountOptions: [nfsvers=4.1, hard, noatime, nconnect=4]
+  csi:
+    driver: nfs.csi.k8s.io
+    volumeHandle: 10.5.0.5#nuggets#monitoring/vmetrics
+    volumeAttributes:
+      server: 10.5.0.5
+      share: /nuggets/monitoring/vmetrics
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: monitoring-vlogs
+spec:
+  capacity:
+    storage: 500Gi # informational: NFS has no quota here
+  accessModes: [ReadWriteOncePod]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  mountOptions: [nfsvers=4.1, hard, noatime, nconnect=4]
+  csi:
+    driver: nfs.csi.k8s.io
+    volumeHandle: 10.5.0.5#nuggets#monitoring/vlogs
+    volumeAttributes:
+      server: 10.5.0.5
+      share: /nuggets/monitoring/vlogs
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: monitoring-nas-dirs
+  namespace: monitoring
+spec:
+  backoffLimit: 10
+  template:
+    spec:
+      restartPolicy: OnFailure
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 988
+        runAsGroup: 988
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: mkdir
+          image: valkey/valkey:9.0.9-alpine
+          command:
+            - sh
+            - -c
+            - mkdir -p /nuggets/monitoring/vmetrics /nuggets/monitoring/vlogs && chmod 2770 /nuggets/monitoring /nuggets/monitoring/vmetrics /nuggets/monitoring/vlogs
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - { name: nuggets, mountPath: /nuggets }
+      volumes:
+        - name: nuggets
+          csi:
+            driver: nfs.csi.k8s.io
+            volumeAttributes:
+              server: 10.5.0.5
+              share: /nuggets
+              mountOptions: nfsvers=4.1,hard,noatime,nconnect=4

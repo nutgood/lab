@@ -58,7 +58,7 @@ creation_rules:
       - age: [*admin, *terraform]
 
   # flux secrets terraform reads too (terraform/sops.tf); keep this list short
-  - path_regex: ^kubernetes/(clusters/mcnug/cluster-settings|apps/mcnug/pocket-id/pocket-id/api-key|apps/mcnug/paperless/paperless/oidc|apps/mcnug/immich/immich/oidc)\.sops\.yaml$
+  - path_regex: ^kubernetes/(clusters/mcnug/cluster-settings|apps/mcnug/pocket-id/pocket-id/api-key|apps/mcnug/paperless/paperless/oidc|apps/mcnug/immich/immich/oidc|apps/mcnug/monitoring/grafana/oidc)\.sops\.yaml$
     encrypted_regex: ^(data|stringData)$
     key_groups:
       - age: [*admin, *flux, *terraform]

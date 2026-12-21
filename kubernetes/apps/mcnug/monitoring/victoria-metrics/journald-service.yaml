@@ -1,0 +1,18 @@
+# VLSingle at a fixed ClusterIP, for the k3s nodes' own journals: their
+# systemd-journal-upload posts to http://10.43.9.28:9428/insert/journald
+# (nixos/lib/monitoring.nix). The nodes have no cluster DNS, but cilium's
+# socket LB serves ClusterIPs to host processes. Keep the address in sync.
+apiVersion: v1
+kind: Service
+metadata:
+  name: vlogs-journald
+  namespace: monitoring
+spec:
+  clusterIP: 10.43.9.28
+  selector:
+    app.kubernetes.io/name: vlsingle
+    app.kubernetes.io/instance: vm
+  ports:
+    - name: http
+      port: 9428
+      targetPort: 9428

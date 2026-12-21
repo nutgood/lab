@@ -1,0 +1,9 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  # OIDC_CLIENT_SECRET: what grafana presents to pocket-id; its own file so the
+  # terraform CI key can read it (.sops.yaml)
+  - oidc.sops.yaml
+  - database.yaml
+  - grafana.yaml
+  - ingress.yaml
