@@ -1,0 +1,131 @@
+// Renovate (Mend-hosted GitHub app). main is live: comin deploys nixos/ and
+// Flux reconciles kubernetes/ from it, and terraform/ applies on push. So only
+// CI-only updates (GitHub Actions) automerge; everything else waits for review.
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: ['config:recommended', ':semanticCommits'],
+
+  // issues are disabled on this public repo, so there's no dashboard issue
+  dependencyDashboard: false,
+
+  // let new releases settle before proposing them; registries that publish no
+  // timestamp (some OCI registries) would otherwise never get updates
+  minimumReleaseAge: '3 days',
+  minimumReleaseAgeBehaviour: 'timestamp-optional',
+
+  // .github/workflows/nix.yml pushes hash/flake.lock fixes onto renovate/*
+  // branches; without this Renovate would treat them as edited and stop
+  // rebasing them
+  gitIgnoredAuthors: ['41898282+github-actions[bot]@users.noreply.github.com'],
+
+  // weekly flake.lock (nixpkgs, sops-nix, ...) and .terraform.lock.hcl refresh
+  lockFileMaintenance: {
+    enabled: true,
+    schedule: ['before 6am on monday'],
+  },
+
+  nix: {enabled: true},
+  flux: {managerFilePatterns: ['/^kubernetes/.+\\.ya?ml$/']},
+  kubernetes: {managerFilePatterns: ['/^kubernetes/.+\\.ya?ml$/']},
+
+  customManagers: [
+    {
+      customType: 'regex',
+      description: 'versions annotated with a "# renovate:" comment on the line above',
+      managerFilePatterns: [
+        '/^kubernetes/.+\\.ya?ml$/',
+        '/^nixos/.+\\.nix$/',
+        '/^\\.github/workflows/.+\\.ya?ml$/',
+      ],
+      matchStrings: [
+        '# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)( registryUrl=(?<registryUrl>\\S+))?( extractVersion=(?<extractVersion>\\S+))?\\s*\\n\\s*[\\w-]+\\s*[:=]\\s*"?(?<currentValue>[^"\\s;]+)"?',
+      ],
+    },
+    {
+      customType: 'regex',
+      description: 'manifests kustomize pulls from GitHub releases (kubevirt, cdi)',
+      managerFilePatterns: ['/^kubernetes/.+/kustomization\\.ya?ml$/'],
+      matchStrings: [
+        'https://github\\.com/(?<depName>[^/]+/[^/]+)/releases/download/(?<currentValue>[^/]+)/',
+      ],
+      datasourceTemplate: 'github-releases',
+    },
+    {
+      customType: 'regex',
+      description: 'flake inputs pinned to a release tag (comin); nix.yml relocks',
+      managerFilePatterns: ['/^nixos/flake\\.nix$/'],
+      matchStrings: [
+        'url = "github:(?<depName>[^/"]+/[^/"]+)/(?<currentValue>v?\\d+\\.\\d+[^/"]*)"',
+      ],
+      datasourceTemplate: 'github-tags',
+    },
+    {
+      customType: 'regex',
+      description: 'images behind a YAML anchor (image: &image ...), which the kubernetes manager skips',
+      managerFilePatterns: ['/^kubernetes/.+\\.ya?ml$/'],
+      matchStrings: [
+        'image: &\\S+ (?<depName>[^:\\s]+):(?<currentValue>[^@\\s]+)(@(?<currentDigest>sha256:[a-f0-9]+))?',
+      ],
+      datasourceTemplate: 'docker',
+    },
+    {
+      customType: 'regex',
+      description: 'CNPG cluster images',
+      managerFilePatterns: ['/^kubernetes/.+\\.ya?ml$/'],
+      matchStrings: ['imageName: (?<depName>[^:\\s]+):(?<currentValue>\\S+)'],
+      datasourceTemplate: 'docker',
+    },
+  ],
+
+  packageRules: [
+    {
+      description: 'CI only, nothing deploys: automerge non-major',
+      matchManagers: ['github-actions'],
+      matchUpdateTypes: ['minor', 'patch', 'digest'],
+      automerge: true,
+    },
+    {
+      description: 'postgres <major>.<minor>-<vectorchord version>; a postgres major is a migration',
+      matchPackageNames: ['ghcr.io/tensorchord/cloudnative-vectorchord'],
+      versioning: 'regex:^(?<major>\\d+)\\.(?<minor>\\d+)-(?<patch>\\d+)\\.(?<build>\\d+)\\.(?<revision>\\d+)$',
+    },
+    {
+      matchPackageNames: ['ghcr.io/tensorchord/cloudnative-vectorchord'],
+      matchUpdateTypes: ['major'],
+      enabled: false,
+    },
+    {
+      groupName: 'rook-ceph',
+      matchDepNames: ['rook-ceph', 'rook-ceph-cluster'],
+    },
+    {
+      groupName: 'multus',
+      matchDepNames: ['rke2-multus', 'rke2-multus-crd'],
+    },
+    {
+      groupName: 'immich',
+      matchPackageNames: ['ghcr.io/immich-app/**'],
+    },
+    {
+      groupName: 'kubevirt',
+      matchPackageNames: ['kubevirt/kubevirt', 'quay.io/kubevirt/**'],
+    },
+    {
+      description: 'the operator ships the CRDs the k8s-stack chart uses',
+      groupName: 'victoria-metrics charts',
+      matchDepNames: ['victoria-metrics-operator', 'victoria-metrics-k8s-stack'],
+    },
+    {
+      description: 'nixpkgs can bump k3s, which comin never restarts',
+      matchManagers: ['nix'],
+      prBodyNotes: ['If this changes the k3s version, run `just restart-k3s` after it deploys.'],
+    },
+    {
+      description: 'a new NixOS release also needs nix-darwin on the matching branch',
+      matchManagers: ['nix'],
+      matchDepNames: ['nixpkgs'],
+      matchUpdateTypes: ['major'],
+      prBodyNotes: ['Also move nix-darwin in nixos/flake.nix to the matching `nix-darwin-YY.MM` branch.'],
+    },
+  ],
+}

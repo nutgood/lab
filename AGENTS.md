@@ -47,6 +47,11 @@ How secrets are handled here:
 - `main` is live: comin deploys every host from it within a minute or so, and
   Flux reconciles the cluster from it. Only push what was evaluated
   (`just check`) and is meant to go live.
+- Renovate keeps versions current (`renovate.json5`, README "Updates"). When
+  you pin a version that no Renovate manager detects (a `.nix` fetch, a CR
+  field), put a `# renovate: datasource=... depName=...` comment on the line
+  above it. If it's a Nix fetch with a hash, also add it to
+  `scripts/renovate-nix.sh`.
 - comin never restarts k3s. After a change that needs it, run `just restart-k3s`
   (rolling, one node at a time) so etcd keeps quorum.
 - Host facts (IPs, MACs, disks) live in `nixos/inventory.nix`. Shared modules

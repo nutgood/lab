@@ -1,0 +1,41 @@
+# Evaluates every host (`just check`) on pull requests touching nixos/. On
+# Renovate branches it first runs scripts/renovate-nix.sh and pushes the fixed
+# hashes / flake.lock (renovate.json5 ignores that commit's author, so Renovate
+# keeps rebasing the branch). A push made with GITHUB_TOKEN doesn't trigger
+# workflows, so this run checks the pushed commit itself.
+name: nix
+
+on:
+  pull_request:
+    paths:
+      - nixos/**
+      - scripts/renovate-nix.sh
+      - .github/workflows/nix.yml
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - uses: cachix/install-nix-action@v32
+
+      - name: Finish Renovate update
+        if: startsWith(github.head_ref, 'renovate/') && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          scripts/renovate-nix.sh
+          if ! git diff --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -am 'chore(deps): update nix hashes and flake.lock'
+            git push origin "HEAD:refs/heads/$BRANCH"
+          fi
+
+      - run: nix flake check ./nixos --no-build
