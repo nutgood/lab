@@ -1,0 +1,19 @@
+# Throwaway immich instances running the images immich CI publishes for a pull
+# request (ghcr.io/immich-app/immich-*:pr-<n>), each in its own namespace
+# immich-pr-<n> at https://immich-pr-<n>.<tailnet>.ts.net, with pocket-id
+# sign-in and ~10GB of test photos already uploaded.
+#
+#   just immich-pr 34348      # add pr-34348.yaml here, then commit and push
+#   just immich-pr-rm 34348   # remove it; flux deletes the whole namespace
+#
+# Each pr-<n>.yaml is a Flux Kustomization (made from pr.yaml.tmpl) that applies
+# ./instance with PR=<n>.
+# Everything an instance has (database, library, ML cache) lives in its own
+# namespace on ceph-block, so removing it leaves nothing behind. The test
+# photos are downloaded once by ./test-images and shared read-only.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - test-images
+  - pr-34348.yaml

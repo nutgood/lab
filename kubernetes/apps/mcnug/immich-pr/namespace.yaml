@@ -1,0 +1,8 @@
+# Holds only the job that downloads the shared test photos; each instance has
+# its own namespace, immich-pr-<n>.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: immich-pr
+  labels:
+    pod-security.kubernetes.io/enforce: restricted

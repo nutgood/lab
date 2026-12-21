@@ -1,0 +1,15 @@
+# https://immich-pr-<n>.<tailnet>.ts.net via the tailscale operator.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: immich
+spec:
+  ingressClassName: tailscale
+  defaultBackend:
+    service:
+      name: immich
+      port:
+        name: http
+  tls:
+    - hosts:
+        - immich-pr-${PR}

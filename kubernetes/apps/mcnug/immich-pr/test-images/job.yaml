@@ -1,0 +1,56 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: test-images
+  namespace: immich-pr
+  annotations:
+    # a changed fetch.py renames the configmap, and a job's template is
+    # immutable: recreate it (reruns, keeping what's downloaded)
+    kustomize.toolkit.fluxcd.io/force: enabled
+spec:
+  backoffLimit: 10
+  template:
+    spec:
+      restartPolicy: OnFailure
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 988
+        runAsGroup: 988
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: fetch
+          image: python:3.14.11-alpine3.25
+          command: [python3, /script/fetch.py]
+          env:
+            - name: TMPDIR
+              value: /tmp
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - { name: nuggets, mountPath: /nuggets }
+            - { name: script, mountPath: /script }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: nuggets
+          csi:
+            driver: nfs.csi.k8s.io
+            volumeAttributes:
+              server: 10.5.0.5
+              share: /nuggets
+              mountOptions: nfsvers=4.1,hard,noatime,nconnect=4
+        - name: script
+          configMap:
+            name: test-images-fetch
+        - name: tmp
+          emptyDir:
+            sizeLimit: 2Gi

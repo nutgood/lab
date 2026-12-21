@@ -1,0 +1,63 @@
+# Creates the admin and uploads the shared test photos (seed.mjs), read-only
+# from the nuggets NFS share where immich-pr/test-images put them.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: immich-seed
+  annotations:
+    # a changed seed.mjs renames the configmap, and a job's template is
+    # immutable: recreate it (reruns; already uploaded photos are skipped)
+    kustomize.toolkit.fluxcd.io/force: enabled
+spec:
+  backoffLimit: 20
+  template:
+    spec:
+      restartPolicy: OnFailure
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        # the NFS share's group
+        supplementalGroups: [988]
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: seed
+          image: ghcr.io/immich-app/immich-cli:2.2.60
+          command: [node, /seed/seed.mjs]
+          envFrom:
+            - secretRef:
+                name: immich-seed
+          env:
+            - name: HOME
+              value: /tmp
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 2Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - { name: test-images, mountPath: /test-images, readOnly: true }
+            - { name: seed, mountPath: /seed }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: test-images
+          csi:
+            driver: nfs.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              server: 10.5.0.5
+              share: /nuggets/immich-pr/test-images
+              mountOptions: nfsvers=4.1,hard,noatime,nconnect=4,ro
+        - name: seed
+          configMap:
+            name: immich-seed
+        - name: tmp
+          emptyDir: {}

@@ -1,0 +1,26 @@
+# immich PR #PR_NUMBER (see kustomization.yaml); `just immich-pr <n>` copies this
+# to pr-<n>.yaml. Not a resource itself.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: immich-pr-PR_NUMBER
+  namespace: flux-system
+spec:
+  dependsOn:
+    - name: operators
+  interval: 10m
+  path: ./kubernetes/apps/mcnug/immich-pr/instance
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: lab
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
+  postBuild:
+    substitute:
+      PR: "PR_NUMBER"
+    substituteFrom:
+      - kind: Secret
+        name: cluster-settings

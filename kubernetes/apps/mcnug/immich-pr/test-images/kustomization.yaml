@@ -1,0 +1,13 @@
+# Test photos every immich-pr instance uploads, downloaded once to the nuggets
+# NFS share (10.5.0.5:/nuggets/immich-pr/test-images, owned 988:988 like the
+# rest of the share; see csi-driver-nfs/helmrelease.yaml). fetch.py says what's
+# in there. To refetch, delete the directory and the job; flux recreates it.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: immich-pr
+configMapGenerator:
+  - name: test-images-fetch
+    files:
+      - fetch.py
+resources:
+  - job.yaml

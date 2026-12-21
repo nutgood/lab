@@ -1,0 +1,24 @@
+# One immich-pr instance, applied by immich-pr/pr-<n>.yaml with PR=<n>. Same
+# shape as ../../immich/immich, scaled down and self-contained: its own
+# database, valkey, ML and library, all deleted with the namespace.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: immich-pr-${PR}
+resources:
+  - namespace.yaml
+  # IMMICH_CONFIG_OAUTH_CLIENT_SECRET for the pocket-id client immich-pr
+  # (terraform/pocket-id.tf), shared by every instance
+  - oidc.sops.yaml
+  # SEED_ADMIN_EMAIL (the pocket-id admin's email) and SEED_ADMIN_PASSWORD
+  - seed.sops.yaml
+  - database.yaml
+  - valkey.yaml
+  - machine-learning.yaml
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
+  - seed.yaml
+configMapGenerator:
+  - name: immich-seed
+    files:
+      - seed.mjs

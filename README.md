@@ -78,6 +78,7 @@ kubernetes/
                             grafana-operator (CRDs apps uses)
   apps/mcnug/monitoring/    VictoriaMetrics + VictoriaLogs (data on the NAS), Grafana
   apps/mcnug/mail/          Stalwart (JMAP, pocket-id sign-in) + Bulwark webmail
+  apps/mcnug/immich-pr/     throwaway immich instances for upstream PRs
 terraform/                  cloudflare DNS, tailnet policy, pocket-id clients
 images/                     container images built by .github/workflows
 scripts/                    install, secrets check, renovate-nix
@@ -197,6 +198,21 @@ Documents are private to their owner. **Paperless (Famille)** files documents
 shared with the paperless group `famille`, which every pocket-id login joins;
 tags, correspondents and types are one set shared with that group
 (`taxonomy-share.yaml`). nutgood is a superuser and sees everything.
+
+## Immich PR instances
+
+`just immich-pr <n>` adds a throwaway immich that runs the images immich's CI
+publishes for pull request `<n>` (`ghcr.io/immich-app/immich-*:pr-<n>`); commit
+and push to deploy it. It comes up at `https://immich-pr-<n>.<tailnet>.ts.net`
+in its own namespace with its own database, ML and 40Gi library on ceph-block,
+and signs in through pocket-id (one client, `immich-pr`, matches every
+instance). A seed job uploads ~10GB of test photos (immich's test-assets plus
+Unsplash Lite photos, one album per folder, fetched once to
+`/nuggets/immich-pr/test-images`) into an admin account with the pocket-id
+admin's email, so their first sign-in lands there. Restart the deployments to
+pull a newer `pr-<n>` image. `just immich-pr-rm <n>` removes it, and flux
+deletes the namespace with everything in it. See
+[`kubernetes/apps/mcnug/immich-pr`](kubernetes/apps/mcnug/immich-pr/kustomization.yaml).
 
 ## Terraform (OpenTofu)
 
