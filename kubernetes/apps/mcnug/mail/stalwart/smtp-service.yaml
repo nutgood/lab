@@ -1,7 +1,7 @@
-# stalwart-smtp.<tailnet>.ts.net:25 through the tailscale operator: where the
-# public MX hosts (nixos/lib/mx-edge.nix, tag:mx) forward SMTP. Its own tag, so
-# the tailnet policy lets tag:mx reach this and nothing else. The MX hosts
-# speak PROXY protocol, which Stalwart trusts from the pod network (the
+# stalwart-smtp.<tailnet>.ts.net:25 through the tailscale operator: where mx2,
+# the public MX host (nixos/lib/mx-edge.nix, tag:mx), forwards SMTP. Its own tag, so
+# the tailnet policy lets tag:mx reach this and nothing else. peeper
+# speaks PROXY protocol, which Stalwart trusts from the pod network (the
 # tailscale proxy pod is the peer it sees; plan.ndjson), and netpol.yaml keeps
 # every other pod off port 25.
 apiVersion: v1

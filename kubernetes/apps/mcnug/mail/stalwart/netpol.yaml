@@ -1,7 +1,8 @@
 # Stalwart's HTTP listener (JMAP, admin, health) from anywhere in the cluster
-# (envoy, bulwark, the tailscale admin ingress, the config job, probes); SMTP
-# only from the tailscale proxy of smtp-service.yaml, since Stalwart trusts
-# PROXY protocol headers from the pod network. The other listeners aren't
+# (envoy, bulwark, the tailscale admin ingress, the config job, probes). SMTP
+# from the internet (mx1, smtp-public.yaml) and from the tailscale proxy of
+# smtp-service.yaml (mx2), but from no other pod: Stalwart trusts PROXY
+# protocol headers from the pod network. The other listeners aren't
 # published, so nothing else gets in.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -20,5 +21,11 @@ spec:
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: tailscale
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
       ports:
         - port: 25

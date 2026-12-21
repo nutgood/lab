@@ -29,6 +29,9 @@ cp "nixos/keys/${host}.pub" "$extra/etc/ssh/ssh_host_ecdsa_key.pub"
 
 na=(nixos-anywhere --flake "./nixos#${host}" --target-host "root@${ip}" --ssh-port "$port" --post-kexec-ssh-port "$port" --build-on remote -i "$key"
   --ssh-option IdentitiesOnly=yes --ssh-option IdentityAgent=none)
+# LAB_MAX_JOBS=1 builds one derivation at a time on the target: a small cloud VPS
+# builds in the installer's RAM, and parallel Go builds get OOM-killed there
+[[ -z ${LAB_MAX_JOBS:-} ]] || na+=(--option max-jobs "$LAB_MAX_JOBS" --option cores 2)
 
 # LAB_SKIP_KEXEC=1 resumes on a host that is already in the installer
 [[ -n ${LAB_SKIP_KEXEC:-} ]] || "${na[@]}" --phases kexec

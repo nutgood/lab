@@ -24,6 +24,7 @@ Homelab v2, managed with GitOps; this repo is the single source of truth.
 | tadpole | Home Assistant OS VM | 10.0.0.16 (home LAN) | -                    |
 | toady   | T3 dev box           | 10.0.0.110 (home LAN)| -                    |
 | froggy  | desktop T3 dev box   | tailnet only (VM)    | -                    |
+| peeper  | mx2 (SMTP forwarder) | tailnet only (Hetzner cloud VPS) | -        |
 
 mcnug-1 to mcnug-3 are Minisforum MS-01s with 128GB RAM. The 1TB NVMe holds
 NixOS (disko, ext4) and the 2TB NVMe is a raw Rook OSD.
@@ -64,6 +65,7 @@ nixos/
     mcnug/mcnug-{1,2,3}/    per-node configuration.nix
     tadpole/                Home Assistant host
     toady/                  T3 dev box (btrfs across both disks)
+  vps/peeper/               mx2, Hetzner VPS forwarding SMTP (lib/mx-edge.nix)
   vms/
     froggy/                 GNOME + T3 dev box, a KubeVirt VM
   keys/                     admin + host SSH public keys
@@ -151,8 +153,10 @@ refreshes those hashes and relocks changed flake inputs, then runs
   through the gateway) and a DNS record in `local.public_hosts` in
   `terraform/cloudflare.tf`, proxied by Cloudflare. Public today: pocket-id
   (`auth.${DOMAIN}`), Stalwart's JMAP (`mail.${DOMAIN}`) and Bulwark webmail
-  (`webmail.${DOMAIN}`). opwan blocks port 25 both ways and has no reverse
-  DNS, so Stalwart doesn't send or receive internet mail yet.
+  (`webmail.${DOMAIN}`). Inbound mail has two MX: mx1 is Stalwart's SMTP
+  port on its own opwan IP (`MX_INGRESS_V4`), mx2 is peeper, a hardened
+  Hetzner VPS (`nixos/lib/mx-edge.nix`, `terraform/mx.tf`) that forwards port
+  25 over the tailnet. Stalwart doesn't send internet mail yet.
 - **Home LAN**: a pod that needs L2 on the home LAN (mDNS, AirPrint) gets a
   second interface through Multus: macvlan on `lan0`, the nodes' VLAN 1
   sub-interface, with a DHCP lease from the router. See
