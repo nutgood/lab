@@ -51,7 +51,7 @@ spec:
       containers:
         - name: setup
           # already on the nodes; only python's standard library is used
-          image: ghcr.io/paperless-ngx/paperless-ngx:3.6.2
+          image: ghcr.io/paperless-ngx/paperless-ngx:3.6.3
           command:
             - python3
             - -c
