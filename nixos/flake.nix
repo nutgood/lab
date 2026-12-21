@@ -50,6 +50,9 @@
         toady = ./bare-metal/toady/configuration.nix;
         # KubeVirt VMs on the mcnug cluster
         froggy = ./vms/froggy/configuration.nix;
+        # public MX hosts on cloud VPSes
+        bullfrog = ./vps/bullfrog/configuration.nix;
+        peeper = ./vps/peeper/configuration.nix;
       };
       # nix-darwin hosts (Macs); facts for each live in ./inventory.nix too
       darwinHosts = {

@@ -3,12 +3,15 @@
 # (/api/v1/write) and journals (/insert/journald) here, see
 # nixos/lib/monitoring.nix. Both also serve their own UI (vmui, /select/vmui).
 # tag:k8s: the nuggets hosts reach it through the existing tag:nuggets ->
-# tag:k8s:443 grant.
+# tag:k8s:443 grant. tag:monitoring: the MX hosts (tag:mx) may reach these two
+# and no other tailscale ingress.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: vmetrics
   namespace: monitoring
+  annotations:
+    tailscale.com/tags: tag:k8s,tag:monitoring
 spec:
   ingressClassName: tailscale
   defaultBackend:
@@ -25,6 +28,8 @@ kind: Ingress
 metadata:
   name: vlogs
   namespace: monitoring
+  annotations:
+    tailscale.com/tags: tag:k8s,tag:monitoring
 spec:
   ingressClassName: tailscale
   defaultBackend:

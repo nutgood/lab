@@ -14,6 +14,10 @@
 #     what makes the three nodes one cluster. Nodes read it at start, so after
 #     the first apply on a fresh database: kubectl -n mail rollout restart
 #     statefulset/stalwart
+#   - PROXY protocol on the smtp listener only, trusted from the pod network
+#     (10.42.0.0/16): SMTP from
+#     the MX hosts arrives through the tailscale proxy pod with the real
+#     sender in that header (smtp-service.yaml, netpol.yaml)
 #   - CORS for any origin (Bulwark's browser side calls JMAP from
 #     webmail.${DOMAIN}) and the client address from X-Forwarded-For, so a
 #     failed sign-in doesn't ban the proxy everyone comes through
