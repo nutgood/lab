@@ -8,6 +8,9 @@ metadata:
   namespace: volsync-futo-backups
 spec:
   instances: 2
+  # never two instances on one node (the default only prefers it)
+  affinity:
+    podAntiAffinityType: required
   storage:
     size: 1Gi
   # WAL archiving + base backups to versitygw (objectstore.yaml)

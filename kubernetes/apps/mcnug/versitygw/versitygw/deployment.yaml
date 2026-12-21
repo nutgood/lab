@@ -10,6 +10,12 @@ metadata:
   namespace: versitygw
 spec:
   replicas: 3
+  # one pod per host and as many replicas as hosts: no room to surge, so
+  # replace one at a time
+  strategy:
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
   selector:
     matchLabels:
       app.kubernetes.io/name: versitygw
@@ -18,13 +24,13 @@ spec:
       labels:
         app.kubernetes.io/name: versitygw
     spec:
-      topologySpreadConstraints:
-        - maxSkew: 1
-          topologyKey: kubernetes.io/hostname
-          whenUnsatisfiable: DoNotSchedule
-          labelSelector:
-            matchLabels:
-              app.kubernetes.io/name: versitygw
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - topologyKey: kubernetes.io/hostname
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/name: versitygw
       # the share is owned 988:988, mode 770
       securityContext:
         runAsNonRoot: true

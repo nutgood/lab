@@ -7,6 +7,9 @@ metadata:
   namespace: paperless
 spec:
   instances: 2
+  # never two instances on one node (the default only prefers it)
+  affinity:
+    podAntiAffinityType: required
   storage:
     size: 10Gi
   plugins:

@@ -7,3 +7,16 @@ commonAnnotations:
 resources:
   - https://github.com/kubevirt/kubevirt/releases/download/v1.10.0/kubevirt-operator.yaml
   - kubevirt.yaml
+patches:
+  # its two replicas never share a node (upstream only prefers it)
+  - target:
+      kind: Deployment
+      name: virt-operator
+    patch: |
+      - op: add
+        path: /spec/template/spec/affinity/podAntiAffinity/requiredDuringSchedulingIgnoredDuringExecution
+        value:
+          - topologyKey: kubernetes.io/hostname
+            labelSelector:
+              matchLabels:
+                kubevirt.io: virt-operator
