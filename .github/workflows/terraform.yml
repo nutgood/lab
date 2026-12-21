@@ -1,7 +1,7 @@
 # Plans terraform/ with OpenTofu on pull requests and applies it on every push
 # to main. Every credential
 # and every value that names a domain, address or person is in a sops file;
-# the only Actions secret is SOPS_AGE_KEY, the terraform age key (.sops.yaml).
+# its only Actions secret is SOPS_AGE_KEY, the terraform age key (.sops.yaml).
 # Values read from sops are sensitive, so the public logs never show them.
 name: opentofu
 

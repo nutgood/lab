@@ -118,9 +118,20 @@ The default SSH key is `~/.ssh/key_nuggets_p384` (ECDSA P-384); override it with
 [Renovate](https://docs.renovatebot.com) opens a PR for every new image, chart,
 action, provider and pinned release, plus a weekly `flake.lock` and
 `.terraform.lock.hcl` refresh ([`renovate.json5`](renovate.json5)). Updates
-wait three days after release. Only GitHub Actions updates automerge, because
-everything else goes live on merge. The repo has issues turned off, so there's
-no dependency dashboard.
+wait three days after release. Renovate automerges GitHub Actions updates
+itself. The repo has issues turned off, so there's no dependency dashboard.
+
+Claude reviews every Renovate PR
+([`renovate-claude`](.github/workflows/renovate-claude.yml)). Once CI finishes,
+it reads the release notes for every version in the jump, checks chart values,
+config and migrations against this repo, and edits `kubernetes/`, `nixos/` or
+`terraform/` when the update needs a change. It then comments its verdict. When
+it judges the update safe to deploy unattended and CI passes (re-run on its
+fix), it squash-merges the PR. Otherwise it holds the PR and says what you need
+to do. Claude runs with a read-only token, and a separate job without Claude
+applies the fix, pushes and merges. Re-review a PR with
+`gh workflow run renovate-claude -f pr=<number>`. The workflow needs the
+`CLAUDE_CODE_OAUTH_TOKEN` Actions secret (`claude setup-token`).
 
 Versions that no Renovate manager understands carry a
 `# renovate: datasource=... depName=...` comment on the line above them.
