@@ -16,4 +16,3 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - test-images
-  - pr-34348.yaml
