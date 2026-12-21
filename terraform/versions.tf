@@ -12,7 +12,7 @@ terraform {
     }
     pocketid = {
       source  = "pocket-id/pocketid"
-      version = "~> 3.0"
+      version = "~> 3.1"
     }
     tailscale = {
       source  = "tailscale/tailscale"
