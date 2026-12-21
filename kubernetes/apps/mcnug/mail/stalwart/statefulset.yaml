@@ -1,15 +1,20 @@
-# Stalwart mail server, single node on RocksDB. config.json only names the data
-# store; domains, directories, listeners and the rest live in the database and
-# come from plan.ndjson (config-job.yaml) or the web admin.
+# Stalwart mail server, three nodes of one cluster. They share everything:
+# config.json names the Postgres data store (database.yaml), which also holds
+# blobs and the search index, and plan.ndjson (config-job.yaml) points the
+# in-memory store and coordinator at valkey.yaml. Domains, directories,
+# listeners and the rest live in the database.
+#
+# A StatefulSet for the stable, distinct pod hostnames (stalwart-0..2) the
+# node ids come from, and for ordered starts: on an empty database stalwart-0
+# initialises it alone before the others join. No volumes of its own.
 apiVersion: apps/v1
-kind: Deployment
+kind: StatefulSet
 metadata:
   name: stalwart
   namespace: mail
 spec:
-  replicas: 1
-  strategy:
-    type: Recreate # RWO volume, RocksDB
+  serviceName: stalwart
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: stalwart
@@ -19,8 +24,13 @@ spec:
         app.kubernetes.io/name: stalwart
     spec:
       automountServiceAccountToken: false
-      # the node id comes from the hostname, so keep it stable across pods
-      hostname: stalwart
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: stalwart
       securityContext:
         runAsNonRoot: true
         runAsUser: 2000
@@ -37,6 +47,11 @@ spec:
             # and the only host OAuth sign-in is accepted for
             - name: STALWART_PUBLIC_URL
               value: https://mail.${DOMAIN}
+            - name: STALWART_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: stalwart-db-app
+                  key: password
           envFrom:
             # STALWART_RECOVERY_ADMIN: a full-access login that works whatever
             # the directory says; the config job signs in with it
@@ -61,8 +76,7 @@ spec:
               cpu: 50m
               memory: 256Mi
             limits:
-              # RocksDB sizes its block cache from this
-              memory: 2Gi
+              memory: 1Gi
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -76,7 +90,6 @@ spec:
               mountPath: /etc/stalwart/config.json
               subPath: config.json
               readOnly: true
-            - { name: data, mountPath: /var/lib/stalwart }
             - { name: logs, mountPath: /var/log/stalwart }
             # web applications (the admin UI) unpack here
             - { name: tmp, mountPath: /tmp }
@@ -84,9 +97,6 @@ spec:
         - name: config
           configMap:
             name: stalwart-config
-        - name: data
-          persistentVolumeClaim:
-            claimName: stalwart-data
         - name: logs
           emptyDir: {}
         - name: tmp

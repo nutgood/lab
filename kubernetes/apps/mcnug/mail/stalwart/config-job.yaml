@@ -8,6 +8,10 @@
 #     passwords, API keys and the recovery admin. Accounts are made on first
 #     sign-in as plain users; pocket-id groups become local groups.
 #   - the web admin signs in with the pocket-id client stalwart
+#   - valkey (valkey.yaml) as the in-memory store and coordinator, which is
+#     what makes the three nodes one cluster. Nodes read it at start, so after
+#     the first apply on a fresh database: kubectl -n mail rollout restart
+#     statefulset/stalwart
 #   - CORS for any origin (Bulwark's browser side calls JMAP from
 #     webmail.${DOMAIN}) and the client address from X-Forwarded-For, so a
 #     failed sign-in doesn't ban the proxy everyone comes through
