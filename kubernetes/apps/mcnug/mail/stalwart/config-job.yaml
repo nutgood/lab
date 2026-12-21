@@ -6,9 +6,9 @@
 #     tokens issued to the bulwark and stalwart clients
 #     (terraform/pocket-id.tf) sign in; account passwords don't exist, only app
 #     passwords, API keys and the recovery admin. Accounts are made on first
-#     sign-in as plain users; pocket-id groups become local groups, and the
-#     group mail_admins (pocket-id group in terraform/pocket-id.tf) has the
-#     Admin role, so its members are Stalwart admins.
+#     sign-in as plain users; pocket-id groups become local groups. A group's
+#     roles don't pass to its members, so the admin is the account named
+#     ${STALWART_ADMIN} (cluster-settings: the pocket-id username), set here.
 #   - the web admin signs in with the pocket-id client stalwart
 #   - valkey (valkey.yaml) as the in-memory store and coordinator, which is
 #     what makes the three nodes one cluster. Nodes read it at start, so after
