@@ -1,6 +1,7 @@
 # pocket-id (kubernetes/apps/mcnug/pocket-id). The first admin and their passkey
-# are made by hand at https://auth.<domain>/setup; users and group membership
-# are managed in pocket-id's UI.
+# are made by hand at https://auth.<domain>/setup. The admin's account and
+# groups are managed here (pocketid_user.admin, identity from sops); other
+# users and their groups are managed in pocket-id's UI.
 
 # Members become superusers in paperless from their second login on
 # (PAPERLESS_SOCIAL_ACCOUNT_SYNC_SUPERUSER_GROUP).
@@ -121,4 +122,30 @@ resource "pocketid_client" "stalwart" {
   allowed_user_groups = [pocketid_group.mail_users.id]
 
   depends_on = [cloudflare_dns_record.public_ingress]
+}
+
+# The admin's account, adopted from the one made at /setup. Everything that
+# names them comes from pocket-id-users.sops.yaml. Groups listed here are the
+# whole set: one added in the UI is removed on the next apply.
+# The import id can't be sensitive; it's pocket-id's random internal UUID for
+# the account, which names no one outside pocket-id.
+import {
+  to = pocketid_user.admin
+  id = nonsensitive(data.sops_file.pocket_id_users.data["admin_id"])
+}
+
+resource "pocketid_user" "admin" {
+  username   = data.sops_file.pocket_id_users.data["admin_username"]
+  email      = data.sops_file.pocket_id_users.data["admin_email"]
+  first_name = data.sops_file.pocket_id_users.data["admin_first_name"]
+  last_name  = data.sops_file.pocket_id_users.data["admin_last_name"]
+  # set, not computed, so plans show it as sensitive instead of in clear
+  display_name = "${data.sops_file.pocket_id_users.data["admin_first_name"]} ${data.sops_file.pocket_id_users.data["admin_last_name"]}"
+  locale       = "en"
+  is_admin     = true
+  groups = [
+    pocketid_group.paperless_admins.id,
+    pocketid_group.grafana_admins.id,
+    pocketid_group.mail_users.id,
+  ]
 }
