@@ -1,0 +1,14 @@
+# Only the plain HTTP listener (JMAP, admin, health). The mail listeners stay
+# unpublished until there's a port-25 path.
+apiVersion: v1
+kind: Service
+metadata:
+  name: stalwart
+  namespace: mail
+spec:
+  selector:
+    app.kubernetes.io/name: stalwart
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

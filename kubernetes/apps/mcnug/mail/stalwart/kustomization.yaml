@@ -1,0 +1,25 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  # STALWART_RECOVERY_ADMIN (admin:<password>), and the same pair as
+  # STALWART_USER / STALWART_PASSWORD for the config job
+  - admin.sops.yaml
+  - pvc.yaml
+  - deployment.yaml
+  - service.yaml
+  - httproute.yaml
+  - ingress.yaml
+  - config-job.yaml
+  - replicationsource.yaml
+configMapGenerator:
+  # only the data store; everything else lives in the database
+  - name: stalwart-config
+    namespace: mail
+    files:
+      - config.json
+  # the settings stalwart keeps in its database, applied by config-job.yaml.
+  # The name hash changes with the plan, which changes the job.
+  - name: stalwart-plan
+    namespace: mail
+    files:
+      - plan.ndjson

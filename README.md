@@ -77,6 +77,7 @@ kubernetes/
   apps/mcnug/operators/     cnpg, cert-manager, envoy-gateway, multus, victoria-metrics,
                             grafana-operator (CRDs apps uses)
   apps/mcnug/monitoring/    VictoriaMetrics + VictoriaLogs (data on the NAS), Grafana
+  apps/mcnug/mail/          Stalwart (JMAP, pocket-id sign-in) + Bulwark webmail
 terraform/                  cloudflare DNS, tailnet policy, pocket-id clients
 images/                     container images built by .github/workflows
 scripts/                    install, secrets check, renovate-nix
@@ -136,8 +137,10 @@ refreshes those hashes and relocks changed flake inputs, then runs
   Envoy Gateway), which holds `PUBLIC_INGRESS_V4`, an opwan address. Each host
   needs an HTTPS listener and a Certificate there (Let's Encrypt over HTTP-01
   through the gateway) and a DNS record in `local.public_hosts` in
-  `terraform/cloudflare.tf`, proxied by Cloudflare. Only pocket-id
-  (`auth.${DOMAIN}`) is public today.
+  `terraform/cloudflare.tf`, proxied by Cloudflare. Public today: pocket-id
+  (`auth.${DOMAIN}`), Stalwart's JMAP (`mail.${DOMAIN}`) and Bulwark webmail
+  (`webmail.${DOMAIN}`). opwan blocks port 25 both ways and has no reverse
+  DNS, so Stalwart doesn't send or receive internet mail yet.
 - **Home LAN**: a pod that needs L2 on the home LAN (mDNS, AirPrint) gets a
   second interface through Multus: macvlan on `lan0`, the nodes' VLAN 1
   sub-interface, with a DHCP lease from the router. See

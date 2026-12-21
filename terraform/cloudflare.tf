@@ -3,7 +3,7 @@
 # Cloudflare reach envoy over HTTPS; envoy's own Let's Encrypt certificates
 # come from HTTP-01, which passes through the proxy on port 80.
 locals {
-  public_hosts = toset(["auth"])
+  public_hosts = toset(["auth", "mail", "webmail"])
 }
 
 resource "cloudflare_dns_record" "public_ingress" {

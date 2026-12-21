@@ -28,6 +28,11 @@ data "sops_file" "grafana_oidc" {
   source_file = "../kubernetes/apps/mcnug/monitoring/grafana/oidc.sops.yaml"
 }
 
+# OAUTH_CLIENT_SECRET: what bulwark presents to pocket-id
+data "sops_file" "bulwark_oidc" {
+  source_file = "../kubernetes/apps/mcnug/mail/bulwark/oidc.sops.yaml"
+}
+
 # Provider credentials (exported as env vars, see README.md) and policy_* values
 data "sops_file" "terraform" {
   source_file = "secrets.sops.yaml"
@@ -45,6 +50,8 @@ locals {
   paperless_url = "https://paperless.${local.tailnet}"
   immich_url    = "https://immich.${local.tailnet}"
   grafana_url   = "https://grafana.${local.tailnet}"
+  webmail_url   = "https://webmail.${local.domain}"
+  stalwart_url  = "https://stalwart.${local.tailnet}"
 
   # policy_<name> in secrets.sops.yaml becomes ${<name>} in the policy template
   policy_vars = {

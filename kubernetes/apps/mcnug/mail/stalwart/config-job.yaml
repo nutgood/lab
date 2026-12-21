@@ -1,0 +1,77 @@
+# Applies plan.ndjson, the settings Stalwart keeps in its database, with
+# stalwart-cli as the recovery admin. Every line is an upsert or update, so a
+# rerun changes nothing. The plan:
+#   - the domain ${DOMAIN}; accounts are <pocket-id username>@${DOMAIN}
+#   - an OIDC directory on pocket-id, the directory for every domain: pocket-id
+#     tokens issued to the bulwark and stalwart clients
+#     (terraform/pocket-id.tf) sign in; account passwords don't exist, only app
+#     passwords, API keys and the recovery admin. Accounts are made on first
+#     sign-in as plain users; pocket-id groups become local groups.
+#   - the web admin signs in with the pocket-id client stalwart
+#   - CORS for any origin (Bulwark's browser side calls JMAP from
+#     webmail.${DOMAIN}) and the client address from X-Forwarded-For, so a
+#     failed sign-in doesn't ban the proxy everyone comes through
+#
+# The ConfigMap name carries a hash of the plan, so a plan change changes the
+# job, and the force annotation lets Flux replace it (job specs are immutable).
+# Stalwart may still be starting: the job retries with backoff.
+# Rerun it by hand: kubectl -n mail delete job stalwart-config, then reconcile.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: stalwart-config
+  namespace: mail
+  annotations:
+    kustomize.toolkit.fluxcd.io/force: enabled
+spec:
+  backoffLimit: 20
+  template:
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: OnFailure
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: apply
+          image: ghcr.io/stalwartlabs/cli:2.0.2
+          args: [apply, --file, /plan/plan.ndjson]
+          env:
+            - name: STALWART_URL
+              value: http://stalwart.mail.svc.cluster.local:8080
+            # the CLI caches the server's schema; the image sets no HOME
+            - name: XDG_CACHE_HOME
+              value: /cache
+            - name: STALWART_USER
+              valueFrom:
+                secretKeyRef:
+                  name: stalwart-admin
+                  key: STALWART_USER
+            - name: STALWART_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: stalwart-admin
+                  key: STALWART_PASSWORD
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - { name: plan, mountPath: /plan, readOnly: true }
+            - { name: cache, mountPath: /cache }
+      volumes:
+        - name: plan
+          configMap:
+            name: stalwart-plan
+        - name: cache
+          emptyDir: {}
