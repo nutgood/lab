@@ -92,6 +92,17 @@ resource "pocketid_group" "mail_users" {
   depends_on = [cloudflare_dns_record.public_ingress]
 }
 
+# Members are Stalwart admins: Stalwart mirrors pocket-id groups as local
+# groups on sign-in, and plan.ndjson (kubernetes/apps/mcnug/mail/stalwart)
+# gives its mail_admins group the Admin role. Members also need mail_users to
+# sign in at all.
+resource "pocketid_group" "mail_admins" {
+  name          = "mail_admins"
+  friendly_name = "Mail admins"
+
+  depends_on = [cloudflare_dns_record.public_ingress]
+}
+
 # Bulwark webmail. Its callback has the UI language in the path.
 resource "pocketid_client" "bulwark" {
   name      = "Mail"
@@ -178,5 +189,6 @@ resource "pocketid_user" "admin" {
     pocketid_group.paperless_admins.id,
     pocketid_group.grafana_admins.id,
     pocketid_group.mail_users.id,
+    pocketid_group.mail_admins.id,
   ]
 }
