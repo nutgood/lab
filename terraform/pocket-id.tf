@@ -109,13 +109,17 @@ resource "pocketid_client" "bulwark" {
   depends_on = [cloudflare_dns_record.public_ingress]
 }
 
-# Stalwart's web admin (tailnet only). Public, since it runs in the browser.
-# Admin rights come from the account's role in Stalwart, not from pocket-id.
+# Stalwart's own web apps: the admin (/admin, tailnet only) and the account
+# manager (/account: app passwords, API keys), on the tailnet and at
+# mail.<domain>. Public, since they run in the browser. Admin rights come from
+# the account's role in Stalwart, not from pocket-id.
 resource "pocketid_client" "stalwart" {
-  name      = "Stalwart admin"
+  name      = "Stalwart"
   client_id = "stalwart"
   callback_urls = [
     "${local.stalwart_url}/admin/oauth/callback",
+    "${local.stalwart_url}/account/oauth/callback",
+    "https://mail.${local.domain}/account/oauth/callback",
   ]
   is_public           = true
   pkce_enabled        = true
