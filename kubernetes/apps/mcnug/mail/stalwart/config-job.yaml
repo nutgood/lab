@@ -19,7 +19,8 @@
 #     (10.42.0.0/16): SMTP from
 #     the MX hosts arrives through the tailscale proxy pod with the real
 #     sender in that header (smtp-service.yaml, netpol.yaml)
-#   - the domains ${DOMAIN}, ${MAIL_DOMAIN_2} and ${MAIL_DOMAIN_3}
+#   - the domains ${DOMAIN}, ${MAIL_DOMAIN_2} and ${MAIL_DOMAIN_3}; anything to
+#     an unknown address at the last two goes to the admin account (catch-all)
 #   - outbound: everything not local goes through SMTP2GO (route smtp2go, user
 #     ${SMTP2GO_USERNAME}, password from smtp2go.sops.yaml) on 587 with
 #     STARTTLS, and the relay's certificate is always checked. SMTP2GO signs

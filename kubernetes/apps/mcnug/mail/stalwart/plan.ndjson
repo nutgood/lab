@@ -1,6 +1,6 @@
 {"@type":"upsert","object":"Domain","matchOn":["name"],"value":{"domain":{"name":"${DOMAIN}"}}}
-{"@type":"upsert","object":"Domain","matchOn":["name"],"value":{"domain2":{"name":"${MAIL_DOMAIN_2}"}}}
-{"@type":"upsert","object":"Domain","matchOn":["name"],"value":{"domain3":{"name":"${MAIL_DOMAIN_3}"}}}
+{"@type":"upsert","object":"Domain","matchOn":["name"],"value":{"domain2":{"name":"${MAIL_DOMAIN_2}","catchAllAddress":"${STALWART_ADMIN}@${DOMAIN}"}}}
+{"@type":"upsert","object":"Domain","matchOn":["name"],"value":{"domain3":{"name":"${MAIL_DOMAIN_3}","catchAllAddress":"${STALWART_ADMIN}@${DOMAIN}"}}}
 {"@type":"upsert","object":"Directory","matchOn":["description"],"value":{"pocket-id":{"@type":"Oidc","description":"Pocket ID","issuerUrl":"https://auth.${DOMAIN}","claimUsername":"preferred_username","usernameDomain":"${DOMAIN}","claimName":"name","claimGroups":"groups","acceptedAudiences":{"bulwark":true,"stalwart":true,"https://stalwart.${TAILNET}":true},"unscopedTokens":"interoperable"}}}
 {"@type":"update","object":"Authentication","value":{"directoryId":"#pocket-id"}}
 {"@type":"upsert","object":"Account","matchOn":["name"],"value":{"admin":{"@type":"User","name":"${STALWART_ADMIN}","domainId":"#domain","roles":{"@type":"Admin"}}}}
