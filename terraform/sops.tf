@@ -33,6 +33,12 @@ data "sops_file" "bulwark_oidc" {
   source_file = "../kubernetes/apps/mcnug/mail/bulwark/oidc.sops.yaml"
 }
 
+# admin_id, admin_username, admin_email, admin_first_name, admin_last_name:
+# the pocket-id admin, managed by pocketid_user.admin
+data "sops_file" "pocket_id_users" {
+  source_file = "pocket-id-users.sops.yaml"
+}
+
 # Provider credentials (exported as env vars, see README.md) and policy_* values
 data "sops_file" "terraform" {
   source_file = "secrets.sops.yaml"
