@@ -128,6 +128,33 @@ resource "pocketid_client" "stalwart" {
   depends_on = [cloudflare_dns_record.public_ingress]
 }
 
+# Stalwart's web apps send their own origin as the RFC 8707 resource, and
+# pocket-id only accepts a resource that is one of its APIs. Tokens for them
+# carry that origin as audience: mail.<domain> is Stalwart's own resource
+# identifier, and the tailnet origin is in the OIDC directory's
+# acceptedAudiences (kubernetes/apps/mcnug/mail/stalwart/plan.ndjson). The
+# apps only ask for openid, profile and email, so the APIs have no permissions.
+resource "pocketid_api" "stalwart" {
+  for_each = {
+    tailnet = local.stalwart_url
+    public  = "https://mail.${local.domain}"
+  }
+
+  name     = "Stalwart (${each.key})"
+  resource = each.value
+
+  depends_on = [cloudflare_dns_record.public_ingress]
+}
+
+resource "pocketid_api_client_access" "stalwart" {
+  for_each = pocketid_api.stalwart
+
+  api_id    = each.value.id
+  client_id = pocketid_client.stalwart.id
+  # access to the API itself; there are no permissions to delegate
+  user_delegated_permissions = []
+}
+
 # The admin's account, adopted from the one made at /setup. Everything that
 # names them comes from pocket-id-users.sops.yaml. Groups listed here are the
 # whole set: one added in the UI is removed on the next apply.
