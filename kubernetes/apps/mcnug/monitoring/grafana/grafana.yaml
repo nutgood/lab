@@ -15,7 +15,7 @@ metadata:
     dashboards: grafana
 spec:
   # renovate: datasource=docker depName=grafana/grafana
-  version: 13.2.4
+  version: 13.4.0
   config:
     server:
       root_url: https://grafana.${TAILNET}
