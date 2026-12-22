@@ -44,6 +44,8 @@ let
       "projects" # sessions and auto-memory
       "file-history"
       "plans"
+      "tasks"
+      "teams" # agent teams
       "todos"
       "session-env"
       "skills"
