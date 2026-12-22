@@ -5,13 +5,19 @@
 #
 # Bootstrap (once, as leca with sudo):
 #   1. official Nix installer (multi-user)
-#   2. move /etc/{zshrc,bashrc,shells,nix/nix.conf} aside to *.before-nix-darwin
-#   3. sudo nix run nix-darwin/nix-darwin-26.05#darwin-rebuild -- switch --flake ./nixos#giantmac
-#   4. chsh -s /run/current-system/sw/bin/fish; mise reshim
+#   2. install the age key from secrets/hosts/giantmac.yaml to /var/lib/sops-nix/key.txt
+#   3. move /etc/{zshrc,bashrc,shells,nix/nix.conf} aside to *.before-nix-darwin
+#   4. sudo nix run nix-darwin/nix-darwin-26.05#darwin-rebuild -- switch --flake ./nixos#giantmac
+#   5. chsh -s /run/current-system/sw/bin/fish; mise reshim
 # comin takes over from there.
 { pkgs, ... }:
 {
-  imports = [ ./homebrew.nix ];
+  imports = [
+    ./homebrew.nix
+    ../../lib/agents
+  ];
+  # claude installs itself to ~/.local; codex is a Homebrew cask
+  lab.agents.installCli = false;
 
   nixpkgs.hostPlatform = "aarch64-darwin";
   networking.hostName = "giantmac";

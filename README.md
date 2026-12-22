@@ -58,7 +58,9 @@ nixos/
   lib/                      reusable modules: common, disk, sops, tailscale, comin,
                             k3s (+cilium/flux bootstrap), ms01-network, lan-bridge, haos-vm,
                             opwan (public IPs: wireguard + bgp, on mcnug-1),
-                            dev-box (T3 user, agent CLIs, devtools),
+                            dev-box (T3 user, devtools),
+                            agents (claude + codex: instructions, settings,
+                            a home per subscription sharing sessions),
                             monitoring (journal + node metrics to the cluster)
   bare-metal/
     mcnug/common.nix        shared by the k3s nodes
