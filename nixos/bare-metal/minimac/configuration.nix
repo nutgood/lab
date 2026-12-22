@@ -1,7 +1,7 @@
 # M4 Mac mini on the home LAN (leca's own Mac, also a T3 dev box like toady).
 # nix-darwin manages Nix, comin, leca's SSH key, power, and the devtools and
-# agent CLIs. Apps, Tailscale.app, dotfiles and leca's own git setup are left
-# alone. T3 installs and runs itself as a launchd agent from ~/.t3.
+# agent CLIs (lib/agents). Apps, Tailscale.app, dotfiles and leca's own git
+# setup are left alone. T3 installs and runs itself as a launchd agent from ~/.t3.
 #
 # Bootstrap (once, as an admin with sudo):
 #   1. official Nix installer (multi-user)
@@ -12,7 +12,7 @@
 { pkgs, ... }:
 {
   imports = [
-    ./agents.nix
+    ../../lib/agents
   ];
 
   nixpkgs.hostPlatform = "aarch64-darwin";

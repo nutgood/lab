@@ -17,6 +17,12 @@
 
   services.qemuGuest.enable = true;
 
+  # one shared login: claude and codex go through cliproxyapi (quokka)
+  lab.agents = {
+    quokka = true;
+    accounts = [ ];
+  };
+
   # KubeVirt masquerade: DHCP from the pod network, cluster DNS. networkd
   # only; GNOME would also turn on NetworkManager for the same NIC.
   networking = {
