@@ -57,7 +57,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: mkdir
-          image: valkey/valkey:9.0.9-alpine
+          image: valkey/valkey:9.2.1-alpine
           command: [sh, -c, "mkdir -p /nuggets/paperless/media && chmod 2770 /nuggets/paperless /nuggets/paperless/media"]
           securityContext:
             allowPrivilegeEscalation: false
