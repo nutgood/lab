@@ -18,6 +18,18 @@ spec:
       sourceRef:
         kind: GitRepository
         name: sync
+  # the NAS answers ESTALE to users who can't traverse /nuggets (988:988, 770);
+  # the chart has no value for supplementalGroups
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: sync
+            patch: |
+              - op: add
+                path: /spec/template/spec/securityContext/supplementalGroups
+                value: [988]
   values:
     image:
       repository: ghcr.io/nutgood/sync
