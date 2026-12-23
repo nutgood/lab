@@ -82,6 +82,7 @@ kubernetes/
                             grafana-operator (CRDs apps uses)
   apps/mcnug/monitoring/    VictoriaMetrics + VictoriaLogs (data on the NAS), Grafana
   apps/mcnug/mail/          Stalwart (JMAP, pocket-id sign-in) + Bulwark webmail
+  apps/mcnug/sync/          Sync API + admin and Drive (github.com/nutgood/sync)
   apps/mcnug/immich-pr/     throwaway immich instances for upstream PRs
 terraform/                  cloudflare DNS, tailnet policy, pocket-id clients
 images/                     container images built by .github/workflows
@@ -155,7 +156,8 @@ refreshes those hashes and relocks changed flake inputs, then runs
   through the gateway) and a DNS record in `local.public_hosts` in
   `terraform/cloudflare.tf`, proxied by Cloudflare. Public today: pocket-id
   (`auth.${DOMAIN}`), Stalwart's JMAP (`mail.${DOMAIN}`) and Bulwark webmail
-  (`webmail.${DOMAIN}`). Inbound mail has two MX: mx1 is Stalwart's SMTP
+  (`webmail.${DOMAIN}`), the Sync API (`sync.${MAIL_DOMAIN_2}`) and Drive
+  (`drive.${MAIL_DOMAIN_2}`). Inbound mail has two MX: mx1 is Stalwart's SMTP
   port on its own opwan IP (`MX_INGRESS_V4`), mx2 is peeper, a hardened
   Hetzner VPS (`nixos/lib/mx-edge.nix`, `terraform/mx.tf`) that forwards port
   25 over the tailnet. Mail domains are `${DOMAIN}`, `${MAIL_DOMAIN_2}` and
@@ -218,6 +220,27 @@ Documents are private to their owner. **Paperless (Famille)** files documents
 shared with the paperless group `famille`, which every pocket-id login joins;
 tags, correspondents and types are one set shared with that group
 (`taxonomy-share.yaml`). nutgood is a superuser and sees everything.
+
+## Sync and Drive
+
+[Sync](https://github.com/nutgood/sync) runs from its own Helm chart, pinned to a
+commit; both images are pinned to the digests built from it, so move the three
+together ([`kubernetes/apps/mcnug/sync`](kubernetes/apps/mcnug/sync/sync/helmrelease.yaml)).
+The API is at `https://sync.${MAIL_DOMAIN_2}`, Drive at
+`https://drive.${MAIL_DOMAIN_2}`, and the admin console only at
+`https://sync-admin.<tailnet>.ts.net/admin/`.
+
+- **Sign-in** is pocket-id only. Members of `drive_users` get an account at their
+  first sign-in, without an invitation; members of `sync_admins` get the admin
+  console.
+- **Storage:** metadata is in Postgres 19 (`sync-db`, 3 x 100Gi on ceph-block,
+  one synchronous standby), the encrypted files are in `/nuggets/sync` on the NAS.
+  Accounts default to a 1TiB quota.
+- **Backups:** WAL and daily base backups go to versitygw (`cnpg-sync`), the
+  files to FUTO Backups at 04:00 UTC. Restore both, with the database at the
+  time the file backup started. Users keep their own recovery key.
+- **One API pod** writes the files. If its node dies, make sure the node is off
+  before force-deleting the pod.
 
 ## Immich PR instances
 

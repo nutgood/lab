@@ -38,6 +38,16 @@ data "sops_file" "bulwark_oidc" {
   source_file = "../kubernetes/apps/mcnug/mail/bulwark/oidc.sops.yaml"
 }
 
+# client-secret: what the Sync API presents to pocket-id for Drive sign-in
+data "sops_file" "drive_oidc" {
+  source_file = "../kubernetes/apps/mcnug/sync/sync/drive-oidc.sops.yaml"
+}
+
+# client-secret: what the Sync API presents to pocket-id for its admin console
+data "sops_file" "sync_admin_oidc" {
+  source_file = "../kubernetes/apps/mcnug/sync/sync/admin-oidc.sops.yaml"
+}
+
 # admin_id, admin_username, admin_email, admin_first_name, admin_last_name:
 # the pocket-id admin, managed by pocketid_user.admin
 data "sops_file" "pocket_id_users" {
@@ -65,6 +75,9 @@ locals {
   grafana_url   = "https://grafana.${local.tailnet}"
   webmail_url   = "https://webmail.${local.domain}"
   stalwart_url  = "https://stalwart.${local.tailnet}"
+  drive_url     = "https://drive.${local.mail_domains.d2.name}"
+  # the only host with Sync's admin console
+  sync_admin_url = "https://sync-admin.${local.tailnet}"
 
   # policy_<name> in secrets.sops.yaml becomes ${<name>} in the policy template
   policy_vars = {

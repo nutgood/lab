@@ -37,3 +37,29 @@ spec:
   issuerRef:
     kind: ClusterIssuer
     name: letsencrypt
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: sync
+  namespace: gateway
+spec:
+  secretName: sync-tls
+  dnsNames:
+    - sync.${MAIL_DOMAIN_2}
+  issuerRef:
+    kind: ClusterIssuer
+    name: letsencrypt
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: drive
+  namespace: gateway
+spec:
+  secretName: drive-tls
+  dnsNames:
+    - drive.${MAIL_DOMAIN_2}
+  issuerRef:
+    kind: ClusterIssuer
+    name: letsencrypt

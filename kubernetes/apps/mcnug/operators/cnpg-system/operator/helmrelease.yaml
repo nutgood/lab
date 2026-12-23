@@ -17,3 +17,8 @@ spec:
     crds: CreateReplace
   upgrade:
     crds: CreateReplace
+  values:
+    # Postgres 19 (sync-db) needs 1.30.3, which has no chart of its own: drop
+    # this override with the next chart version
+    image:
+      tag: 1.30.3

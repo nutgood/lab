@@ -1,0 +1,31 @@
+# Daily restic backup of the encrypted objects to FUTO Backups (see
+# cliproxyapi/cliproxyapi/replicationsource.yaml). The database refers to these
+# files: restore it (WAL archive, objectstore.yaml) to the time this backup
+# started, together with this copy, never one of the two alone.
+apiVersion: volsync.backube/v1alpha1
+kind: ReplicationSource
+metadata:
+  name: sync-objects
+  namespace: sync
+  annotations:
+    backups.futo.tech/enabled: "true"
+spec:
+  sourcePVC: sync-objects
+  trigger:
+    schedule: "0 4 * * *"
+  restic:
+    repository: sync-objects-restic
+    # NFS (objects-nfs.yaml): no snapshots, read the share directly
+    copyMethod: Direct
+    pruneIntervalDays: 7
+    retain:
+      daily: 7
+      weekly: 4
+      monthly: 6
+    moverSecurityContext:
+      runAsNonRoot: true
+      runAsUser: 10001
+      runAsGroup: 10001
+      fsGroup: 10001
+      seccompProfile:
+        type: RuntimeDefault

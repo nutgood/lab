@@ -17,6 +17,7 @@ resources:
   - monitoring
   - paperless
   - pocket-id
+  - sync
   - tailscale
   - versitygw
   - vms

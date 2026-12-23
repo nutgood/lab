@@ -1,0 +1,108 @@
+# Sync API + admin console (one writer, encrypted objects on NFS), Drive's
+# static web app (two stateless pods) and their Postgres 19 (three instances on
+# ceph-block, one synchronous standby). Public hosts are in httproute.yaml, the
+# tailnet-only admin host in ingress.yaml. Sign-in is pocket-id only
+# (terraform/pocket-id.tf): members of drive_users get a Drive account at their
+# first sign-in, members of sync_admins get the admin console.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: sync
+  namespace: sync
+spec:
+  interval: 30m
+  timeout: 15m
+  chart:
+    spec:
+      chart: ./charts/sync
+      sourceRef:
+        kind: GitRepository
+        name: sync
+  values:
+    image:
+      repository: ghcr.io/nutgood/sync
+      digest: sha256:03e4278650bbdc07dfbf6c96722c88e20f37b3e2016ba1cbc5d9b3606cfb8c53
+    publicUrl: https://sync.${MAIL_DOMAIN_2}
+    web:
+      enabled: true
+      publicUrl: https://drive.${MAIL_DOMAIN_2}
+      replicas: 2
+      image:
+        repository: ghcr.io/nutgood/drive
+        digest: sha256:738bd97038945098fd987f3f852149475c931eeec6a24fa8669695e0cfc035cd
+    # both proxies set X-Forwarded-For to the client alone, and networkPolicy
+    # lets nothing else reach the pods
+    trustProxy: true
+    networkPolicy:
+      enabled: true
+      ingressFrom:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: envoy-gateway-system
+          podSelector:
+            matchLabels:
+              gateway.envoyproxy.io/owning-gateway-namespace: gateway
+              gateway.envoyproxy.io/owning-gateway-name: public
+        # only the proxy of ingress.yaml, not the namespace's other ones
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: tailscale
+          podSelector:
+            matchLabels:
+              tailscale.com/parent-resource-ns: sync
+              tailscale.com/parent-resource: sync-admin
+    oidc:
+      enabled: true
+      issuer: https://auth.${DOMAIN}
+      name: Pocket ID
+      clientId: drive
+      existingSecret: sync-drive-oidc
+      localLogin: false
+      # pocket-id only lets drive_users sign in to this client
+      registration: open
+    admin:
+      publicUrl: https://sync-admin.${TAILNET}
+      # break glass: true mounts a key generated on the volume
+      keyLogin: false
+      oidc:
+        enabled: true
+        issuer: https://auth.${DOMAIN}
+        name: Pocket ID
+        clientId: sync-admin
+        existingSecret: sync-admin-oidc
+        groups: [sync_admins]
+    # per account; reserves nothing
+    quota: 1TiB
+    persistence:
+      existingClaim: sync-objects
+      requireNfs: true
+    resources:
+      requests:
+        cpu: 500m
+        memory: 1Gi
+      limits:
+        memory: 4Gi
+    database:
+      mode: cnpg
+      poolSize: 24
+      cnpg:
+        instances: 3
+        synchronous: required
+        storage:
+          size: 100Gi
+          storageClass: ceph-block
+        resources:
+          requests:
+            cpu: 500m
+            memory: 2Gi
+          limits:
+            memory: 4Gi
+        parameters:
+          shared_buffers: 1GB
+          effective_cache_size: 3GB
+        # WAL archive and base backups in versitygw (objectstore.yaml)
+        plugins:
+          - name: barman-cloud.cloudnative-pg.io
+            isWALArchiver: true
+            parameters:
+              barmanObjectName: versitygw

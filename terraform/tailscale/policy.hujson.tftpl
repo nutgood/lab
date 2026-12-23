@@ -49,6 +49,8 @@
 		"tag:stalwart-smtp":          ["tag:k8s-operator"],
 		// the vmetrics/vlogs ingresses, where hosts push metrics and journals
 		"tag:monitoring":             ["tag:k8s-operator"],
+		// Sync's admin console (kubernetes/apps/mcnug/sync)
+		"tag:sync-admin":             ["tag:k8s-operator"],
 		"tag:shitos":                 ["tag:k8s-operator"],
 		"tag:pve":                    ["autogroup:admin"],
 		"tag:dns-profile-my-devices": ["autogroup:admin"],
@@ -294,6 +296,12 @@
 			// paperless's tailscale ingress, and nothing else in the cluster
 			"src": ["group:paperless"],
 			"dst": ["tag:paperless"],
+			"ip":  ["tcp:443"],
+		},
+		{
+			// Sync's admin console, for admins only
+			"src": ["autogroup:admin"],
+			"dst": ["tag:sync-admin"],
 			"ip":  ["tcp:443"],
 		},
 		{

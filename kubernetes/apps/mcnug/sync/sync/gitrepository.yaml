@@ -1,0 +1,15 @@
+# The chart, from the commit both images in helmrelease.yaml were built from.
+# Move the commit and the two digests together.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: sync
+  namespace: sync
+spec:
+  interval: 12h
+  url: https://github.com/nutgood/sync
+  ref:
+    commit: 0403fa4b878d0bb3a209ecb9016e95d6140ccf31
+  ignore: |
+    /*
+    !/charts/
