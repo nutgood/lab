@@ -17,6 +17,10 @@ spec:
     repository: sync-objects-restic
     # NFS (objects-nfs.yaml): no snapshots, read the share directly
     copyMethod: Direct
+    # ceph-block can't do the source's ReadWriteMany
+    cacheAccessModes: [ReadWriteOnce]
+    cacheStorageClassName: ceph-block
+    cacheCapacity: 10Gi
     pruneIntervalDays: 7
     retain:
       daily: 7
