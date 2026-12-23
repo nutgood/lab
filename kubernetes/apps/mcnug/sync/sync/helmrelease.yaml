@@ -33,7 +33,7 @@ spec:
   values:
     image:
       repository: ghcr.io/nutgood/sync
-      digest: sha256:03e4278650bbdc07dfbf6c96722c88e20f37b3e2016ba1cbc5d9b3606cfb8c53
+      digest: sha256:c55dc24462515301b76c3c4a1a0d184b3cc016ab402feb2fde7f2e49c0bbfa45
     publicUrl: https://sync.${MAIL_DOMAIN_2}
     web:
       enabled: true
@@ -41,7 +41,7 @@ spec:
       replicas: 2
       image:
         repository: ghcr.io/nutgood/drive
-        digest: sha256:738bd97038945098fd987f3f852149475c931eeec6a24fa8669695e0cfc035cd
+        digest: sha256:eace73c9fbf07eff59ecc12e20d02080409676e39f7428b7e222381cc9714b45
     # both proxies set X-Forwarded-For to the client alone, and networkPolicy
     # lets nothing else reach the pods
     trustProxy: true
