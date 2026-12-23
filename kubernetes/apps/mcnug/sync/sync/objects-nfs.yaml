@@ -2,8 +2,8 @@
 # and lock, on the nuggets NFS share (10.5.0.5:/nuggets/sync, see
 # csi-driver-nfs/helmrelease.yaml). The chart runs everything as 10001 and the
 # server wants a private directory, so unlike the other apps' it's 10001's,
-# mode 0700: the job below creates it as 10001, with the share's group 988 only
-# to be allowed to. Until the job has run, the API pod waits on the mount.
+# mode 0700: the job below creates it as 10001. Everything that mounts it still
+# needs the supplemental group 988, to traverse the share's root. Until the job has run, the API pod waits on the mount.
 # RWX so volsync can read it (replicationsource.yaml); the API is the one
 # writer (Recreate, plus a lock file).
 apiVersion: v1

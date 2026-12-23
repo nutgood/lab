@@ -27,5 +27,7 @@ spec:
       runAsUser: 10001
       runAsGroup: 10001
       fsGroup: 10001
+      # to traverse /nuggets (helmrelease.yaml)
+      supplementalGroups: [988]
       seccompProfile:
         type: RuntimeDefault
