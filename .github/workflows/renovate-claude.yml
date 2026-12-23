@@ -79,7 +79,7 @@ jobs:
           fi
           { echo "number=$PR"; echo "branch=$branch"; echo "sha=$sha"; } >>"$GITHUB_OUTPUT"
 
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ steps.pr.outputs.sha }}
           fetch-depth: 0
@@ -225,7 +225,7 @@ jobs:
           name: renovate-claude
           path: ${{ runner.temp }}/out
 
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.review.outputs.sha }}
           fetch-depth: 0
