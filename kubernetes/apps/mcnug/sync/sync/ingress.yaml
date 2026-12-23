@@ -1,0 +1,21 @@
+# https://sync-admin.<tailnet>.ts.net via the tailscale operator: the admin
+# console, on this host only (the API refuses it on any other, and
+# httproute.yaml blocks it at the public edge). Its own tag, so the tailnet
+# policy can grant it to admins and not to everything that reaches tag:k8s.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: sync-admin
+  namespace: sync
+  annotations:
+    tailscale.com/tags: tag:sync-admin
+spec:
+  ingressClassName: tailscale
+  defaultBackend:
+    service:
+      name: sync
+      port:
+        name: http
+  tls:
+    - hosts:
+        - sync-admin

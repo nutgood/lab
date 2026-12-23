@@ -173,6 +173,57 @@ resource "pocketid_api_client_access" "stalwart" {
   user_delegated_permissions = []
 }
 
+# Who may use Drive (kubernetes/apps/mcnug/sync). It's public and members get an
+# account at their first sign-in, so add someone here (or in pocket-id's UI) to
+# onboard them.
+resource "pocketid_group" "drive_users" {
+  name          = "drive_users"
+  friendly_name = "Drive users"
+
+  depends_on = [cloudflare_dns_record.public_ingress]
+}
+
+resource "pocketid_client" "drive" {
+  name      = "Drive"
+  client_id = "drive"
+  # only read when the client is created; to rotate, change it in the sops file
+  # and replace the resource (terraform apply -replace=pocketid_client.drive)
+  client_secret = data.sops_file.drive_oidc.data["stringData.client-secret"]
+  callback_urls = [
+    "${local.drive_url}/drive/oidc/callback",
+  ]
+  launch_url          = local.drive_url
+  pkce_enabled        = true
+  allowed_user_groups = [pocketid_group.drive_users.id]
+
+  depends_on = [cloudflare_dns_record.public_ingress]
+}
+
+# Operators of Sync's admin console, which is on the tailnet only. The console
+# also checks for this group in the ID token itself.
+resource "pocketid_group" "sync_admins" {
+  name          = "sync_admins"
+  friendly_name = "Sync admins"
+
+  depends_on = [cloudflare_dns_record.public_ingress]
+}
+
+resource "pocketid_client" "sync_admin" {
+  name      = "Sync admin"
+  client_id = "sync-admin"
+  # only read when the client is created; to rotate, change it in the sops file
+  # and replace the resource (terraform apply -replace=pocketid_client.sync_admin)
+  client_secret = data.sops_file.sync_admin_oidc.data["stringData.client-secret"]
+  callback_urls = [
+    "${local.sync_admin_url}/admin/oidc/callback",
+  ]
+  launch_url          = "${local.sync_admin_url}/admin/"
+  pkce_enabled        = true
+  allowed_user_groups = [pocketid_group.sync_admins.id]
+
+  depends_on = [cloudflare_dns_record.public_ingress]
+}
+
 # The admin's account, adopted from the one made at /setup. Everything that
 # names them comes from pocket-id-users.sops.yaml. Groups listed here are the
 # whole set: one added in the UI is removed on the next apply.
@@ -196,5 +247,7 @@ resource "pocketid_user" "admin" {
     pocketid_group.paperless_admins.id,
     pocketid_group.grafana_admins.id,
     pocketid_group.mail_users.id,
+    pocketid_group.drive_users.id,
+    pocketid_group.sync_admins.id,
   ]
 }

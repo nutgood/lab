@@ -1,0 +1,19 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  # client-secret: what the API presents to pocket-id for Drive sign-in and for
+  # the admin console; their own files so the terraform CI key can read them
+  # (.sops.yaml)
+  - drive-oidc.sops.yaml
+  - admin-oidc.sops.yaml
+  # ACCESS_KEY_ID / ACCESS_SECRET_KEY: this namespace's versitygw user, for
+  # the database backups
+  - versitygw-cnpg.sops.yaml
+  - objects-nfs.yaml
+  - objectstore.yaml
+  - scheduledbackup.yaml
+  - gitrepository.yaml
+  - helmrelease.yaml
+  - httproute.yaml
+  - ingress.yaml
+  - replicationsource.yaml

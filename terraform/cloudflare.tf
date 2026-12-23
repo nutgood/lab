@@ -17,3 +17,17 @@ resource "cloudflare_dns_record" "public_ingress" {
   proxied = true
   comment = "envoy gateway on opwan (nutgood/lab)"
 }
+
+# The same for hosts on the second domain: Sync and Drive
+# (kubernetes/apps/mcnug/sync).
+resource "cloudflare_dns_record" "public_ingress_d2" {
+  for_each = toset(["sync", "drive"])
+
+  zone_id = local.mail_domains.d2.zone_id
+  name    = "${each.key}.${local.mail_domains.d2.name}"
+  type    = "A"
+  content = local.public_ingress_ipv4
+  ttl     = 1
+  proxied = true
+  comment = "envoy gateway on opwan (nutgood/lab)"
+}

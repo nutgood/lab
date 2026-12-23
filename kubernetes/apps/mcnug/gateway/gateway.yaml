@@ -61,3 +61,31 @@ spec:
           selector:
             matchLabels:
               kubernetes.io/metadata.name: mail
+    - name: https-sync
+      protocol: HTTPS
+      port: 443
+      hostname: sync.${MAIL_DOMAIN_2}
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: sync-tls
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: sync
+    - name: https-drive
+      protocol: HTTPS
+      port: 443
+      hostname: drive.${MAIL_DOMAIN_2}
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: drive-tls
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: sync

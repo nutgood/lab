@@ -13,6 +13,8 @@ on:
       - kubernetes/clusters/mcnug/cluster-settings.sops.yaml
       - kubernetes/apps/mcnug/pocket-id/pocket-id/api-key.sops.yaml
       - kubernetes/apps/mcnug/paperless/paperless/oidc.sops.yaml
+      - kubernetes/apps/mcnug/sync/sync/drive-oidc.sops.yaml
+      - kubernetes/apps/mcnug/sync/sync/admin-oidc.sops.yaml
       - .github/workflows/terraform.yml
   push:
     branches: [main]
@@ -22,6 +24,8 @@ on:
       - kubernetes/clusters/mcnug/cluster-settings.sops.yaml
       - kubernetes/apps/mcnug/pocket-id/pocket-id/api-key.sops.yaml
       - kubernetes/apps/mcnug/paperless/paperless/oidc.sops.yaml
+      - kubernetes/apps/mcnug/sync/sync/drive-oidc.sops.yaml
+      - kubernetes/apps/mcnug/sync/sync/admin-oidc.sops.yaml
       - .github/workflows/terraform.yml
   workflow_dispatch:
 

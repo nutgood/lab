@@ -1,0 +1,85 @@
+# objects: the end-to-end encrypted files, upload staging and the host's marker
+# and lock, on the nuggets NFS share (10.5.0.5:/nuggets/sync, see
+# csi-driver-nfs/helmrelease.yaml). The chart runs everything as 10001 and the
+# server wants a private directory, so unlike the other apps' it's 10001's,
+# mode 0700: the job below creates it as 10001, with the share's group 988 only
+# to be allowed to. Until the job has run, the API pod waits on the mount.
+# RWX so volsync can read it (replicationsource.yaml); the API is the one
+# writer (Recreate, plus a lock file).
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: sync-objects
+spec:
+  capacity:
+    storage: 10Ti # informational: NFS has no quota here
+  accessModes: [ReadWriteMany]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  mountOptions: [nfsvers=4.1, hard, noatime, nconnect=4]
+  csi:
+    driver: nfs.csi.k8s.io
+    volumeHandle: 10.5.0.5#nuggets#sync
+    volumeAttributes:
+      server: 10.5.0.5
+      share: /nuggets/sync
+  claimRef:
+    namespace: sync
+    name: sync-objects
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: sync-objects
+  namespace: sync
+spec:
+  accessModes: [ReadWriteMany]
+  storageClassName: ""
+  volumeName: sync-objects
+  resources:
+    requests:
+      storage: 10Ti
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: sync-objects-dir
+  namespace: sync
+spec:
+  backoffLimit: 10
+  template:
+    spec:
+      restartPolicy: OnFailure
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        supplementalGroups: [988]
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: mkdir
+          image: valkey/valkey:9.0.9-alpine
+          # an existing directory is only checked, never changed
+          command:
+            - sh
+            - -ec
+            - |
+              d=/nuggets/sync
+              [ -e "$d" ] || mkdir -m 0700 "$d"
+              [ "$(stat -c '%u %a' "$d")" = "10001 700" ]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - { name: nuggets, mountPath: /nuggets }
+      volumes:
+        - name: nuggets
+          csi:
+            driver: nfs.csi.k8s.io
+            volumeAttributes:
+              server: 10.5.0.5
+              share: /nuggets
+              mountOptions: nfsvers=4.1,hard,noatime,nconnect=4

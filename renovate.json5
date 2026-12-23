@@ -97,6 +97,11 @@
       enabled: false,
     },
     {
+      description: 'the API, Drive and chart commit move together by hand (kubernetes/apps/mcnug/sync)',
+      matchPackageNames: ['ghcr.io/nutgood/sync', 'ghcr.io/nutgood/drive', 'https://github.com/nutgood/sync'],
+      enabled: false,
+    },
+    {
       groupName: 'rook-ceph',
       matchDepNames: ['rook-ceph', 'rook-ceph-cluster'],
     },
