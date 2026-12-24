@@ -27,7 +27,7 @@ spec:
         # lives on the PVC. The secret only seeds it on first boot; edit it
         # afterwards in the panel, or delete /data/config.yaml to re-seed.
         - name: seed-config
-          image: &image eceasy/cli-proxy-api:v8.1.34@sha256:f5b2697cf0e36c1194cd2c9ce0ae95525f14a7ba96018df59b9983f7be97af32
+          image: &image eceasy/cli-proxy-api:v8.1.35@sha256:116e4cbd0acab81f61dc78bdcc30c703ebc0ec47cef584d574345d3a15e6b370
           command: [sh, -c, "mkdir -p /data/auths && { [ -e /data/config.yaml ] || cp /seed/config.yaml /data/config.yaml; }"]
           securityContext: &containerSecurity
             allowPrivilegeEscalation: false
