@@ -26,7 +26,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: pocket-id
-          image: ghcr.io/pocket-id/pocket-id:v3.3.0
+          image: ghcr.io/pocket-id/pocket-id:v3.4.0
           env:
             - name: APP_URL
               value: https://auth.${DOMAIN}
