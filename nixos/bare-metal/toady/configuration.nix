@@ -12,6 +12,7 @@ in
     ./disk.nix
     ../../lib/dev-box
     ./git.nix
+    ./ssh.nix
   ];
 
   boot.kernelModules = [ "kvm-amd" ];

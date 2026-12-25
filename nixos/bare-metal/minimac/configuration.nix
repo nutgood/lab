@@ -21,7 +21,11 @@
 
   users.users.leca = {
     home = "/Users/leca";
-    openssh.authorizedKeys.keyFiles = [ ../../keys/leca.pub ];
+    openssh.authorizedKeys.keyFiles = [
+      ../../keys/leca.pub
+      # toady's leca (bare-metal/toady/ssh.nix)
+      ../../keys/leca-toady.pub
+    ];
   };
   nix.settings.trusted-users = [ "leca" ];
   # sudo without a password, like toady (agents and T3 run as leca)
