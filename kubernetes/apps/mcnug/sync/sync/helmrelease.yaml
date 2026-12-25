@@ -30,12 +30,18 @@ spec:
               - op: add
                 path: /spec/template/spec/securityContext/supplementalGroups
                 value: [988]
+          # temporary: the API upgrades the database before Drive starts
+          - target:
+              kind: Deployment
+              name: sync-web
+            patch: |
+              - op: replace
+                path: /spec/replicas
+                value: 0
   values:
-    # temporary: schema 5 upgrade
-    maintenance: true
     image:
       repository: ghcr.io/nutgood/sync
-      digest: sha256:840f4c7b2d519488ff69257525f52fc4ff40b1a8c8148d4018f8159f6982e3b7
+      digest: sha256:dd3c7ddef885705d8cbd84b66b19279d3b2f03f77525c91ba3031008d8f4041d
     publicUrl: https://sync.${MAIL_DOMAIN_2}
     web:
       enabled: true
@@ -43,7 +49,7 @@ spec:
       replicas: 2
       image:
         repository: ghcr.io/nutgood/drive
-        digest: sha256:83e08435cab61c160aed5bdbf04f8870deb6a5d2fe248868a9ac43ef29811151
+        digest: sha256:788b1e8518ca7e1a3970720bf1ea681943c2e736d6f2a34a8a79b4a0d0c4c294
     # both proxies set X-Forwarded-For to the client alone, and networkPolicy
     # lets nothing else reach the pods
     trustProxy: true

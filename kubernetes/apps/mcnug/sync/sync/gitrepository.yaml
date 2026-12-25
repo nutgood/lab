@@ -9,7 +9,7 @@ spec:
   interval: 12h
   url: https://github.com/nutgood/sync
   ref:
-    commit: 9f555eeb69c2641c8a2250636ca17226c1f5a54d
+    commit: d5b6b36dbd593d7268d901f232c55eda934b29d8
   ignore: |
     /*
     !/charts/
