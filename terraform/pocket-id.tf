@@ -243,6 +243,8 @@ resource "pocketid_user" "admin" {
   display_name = "${data.sops_file.pocket_id_users.data["admin_first_name"]} ${data.sops_file.pocket_id_users.data["admin_last_name"]}"
   locale       = "en"
   is_admin     = true
+  # the provider defaults it to false; the address is verified in pocket-id
+  email_verified = true
   groups = [
     pocketid_group.paperless_admins.id,
     pocketid_group.grafana_admins.id,
