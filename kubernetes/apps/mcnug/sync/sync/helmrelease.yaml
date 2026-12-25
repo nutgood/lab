@@ -30,14 +30,6 @@ spec:
               - op: add
                 path: /spec/template/spec/securityContext/supplementalGroups
                 value: [988]
-          # temporary: the API upgrades the database before Drive starts
-          - target:
-              kind: Deployment
-              name: sync-web
-            patch: |
-              - op: replace
-                path: /spec/replicas
-                value: 0
   values:
     image:
       repository: ghcr.io/nutgood/sync
