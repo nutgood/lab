@@ -48,7 +48,13 @@ spec:
     networkPolicy:
       enabled: true
       ingressFrom:
-        # temporary: closed to the public gateway during the schema 5 upgrade
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: envoy-gateway-system
+          podSelector:
+            matchLabels:
+              gateway.envoyproxy.io/owning-gateway-namespace: gateway
+              gateway.envoyproxy.io/owning-gateway-name: public
         # only the proxy of ingress.yaml, not the namespace's other ones
         - namespaceSelector:
             matchLabels:
