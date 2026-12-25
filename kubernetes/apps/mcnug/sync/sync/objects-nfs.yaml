@@ -59,7 +59,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: mkdir
-          image: valkey/valkey:9.2.1-alpine
+          image: valkey/valkey:9.2.2-alpine
           # an existing directory is only checked, never changed
           command:
             - sh
