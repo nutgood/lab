@@ -8,6 +8,12 @@
 		"group:paperless": [${paperless_members}],
 	},
 
+	// tailnet IPs of single devices; policy_<name>_ip
+	"hosts": {
+		"toady":   "${toady_ip}",
+		"minimac": "${minimac_ip}",
+	},
+
 	"tagOwners": {
 		"tag:mullvad":                ["autogroup:admin"],
 		"tag:secured":                ["autogroup:admin"],
@@ -315,6 +321,12 @@
 			"src": ["tag:nuggets"],
 			"dst": ["tag:k8s"],
 			"ip":  ["tcp:443"],
+		},
+		{
+			// toady SSHes to minimac (nixos/bare-metal/toady/ssh.nix)
+			"src": ["toady"],
+			"dst": ["minimac"],
+			"ip":  ["tcp:22"],
 		},
 		{
 			// the MX hosts forward SMTP to Stalwart, and nothing else
