@@ -41,7 +41,7 @@ spec:
       replicas: 2
       image:
         repository: ghcr.io/nutgood/drive
-        digest: sha256:51bc8abd7afecd83fbe9d795e09978a80f5410062c9fcae386a87af3015b424d
+        digest: sha256:53502e175879c519718f738243dff15a32733f811097f12b0c326b2507a68ae4
     # both proxies set X-Forwarded-For to the client alone, and networkPolicy
     # lets nothing else reach the pods
     trustProxy: true
