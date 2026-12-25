@@ -31,6 +31,8 @@ spec:
                 path: /spec/template/spec/securityContext/supplementalGroups
                 value: [988]
   values:
+    # temporary: schema 5 upgrade
+    maintenance: true
     image:
       repository: ghcr.io/nutgood/sync
       digest: sha256:840f4c7b2d519488ff69257525f52fc4ff40b1a8c8148d4018f8159f6982e3b7
@@ -48,13 +50,7 @@ spec:
     networkPolicy:
       enabled: true
       ingressFrom:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: envoy-gateway-system
-          podSelector:
-            matchLabels:
-              gateway.envoyproxy.io/owning-gateway-namespace: gateway
-              gateway.envoyproxy.io/owning-gateway-name: public
+        # temporary: closed to the public gateway during the schema 5 upgrade
         # only the proxy of ingress.yaml, not the namespace's other ones
         - namespaceSelector:
             matchLabels:
