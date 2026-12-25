@@ -323,10 +323,10 @@
 			"ip":  ["tcp:443"],
 		},
 		{
-			// toady SSHes to minimac (nixos/bare-metal/toady/ssh.nix)
+			// toady reaches minimac's SSH (nixos/bare-metal/toady/ssh.nix) and T3
 			"src": ["toady"],
 			"dst": ["minimac"],
-			"ip":  ["tcp:22"],
+			"ip":  ["tcp:22", "tcp:3773"],
 		},
 		{
 			// the MX hosts forward SMTP to Stalwart, and nothing else
