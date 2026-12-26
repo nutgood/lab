@@ -15,6 +15,8 @@ spec:
   chart:
     spec:
       chart: ./charts/sync
+      # upstream changes the chart without a version bump
+      reconcileStrategy: Revision
       sourceRef:
         kind: GitRepository
         name: sync
@@ -30,12 +32,18 @@ spec:
               - op: add
                 path: /spec/template/spec/securityContext/supplementalGroups
                 value: [988]
+          # temporary: check the new API before Drive starts
+          - target:
+              kind: Deployment
+              name: sync-web
+            patch: |
+              - op: replace
+                path: /spec/replicas
+                value: 0
   values:
-    # temporary: upgrade
-    maintenance: true
     image:
       repository: ghcr.io/nutgood/sync
-      digest: sha256:dd3c7ddef885705d8cbd84b66b19279d3b2f03f77525c91ba3031008d8f4041d
+      digest: sha256:12af1ea5f111b34b408608c2c100aa73b4d0763404222e9a62ed90281cccebfc
     publicUrl: https://sync.${MAIL_DOMAIN_2}
     web:
       enabled: true
@@ -43,7 +51,10 @@ spec:
       replicas: 2
       image:
         repository: ghcr.io/nutgood/drive
-        digest: sha256:53502e175879c519718f738243dff15a32733f811097f12b0c326b2507a68ae4
+        digest: sha256:8bcc2a56338e8aefbd4b1782d80e9026f0cc6732f7da4c293f119941c59f7e61
+    # offers shared-refs/1; each library still needs its owner's approval
+    spaces:
+      sharedReferences: grants
     # both proxies set X-Forwarded-For to the client alone, and networkPolicy
     # lets nothing else reach the pods
     trustProxy: true
