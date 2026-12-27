@@ -10,8 +10,10 @@
 
 	// tailnet IPs of single devices; policy_<name>_ip
 	"hosts": {
-		"toady":   "${toady_ip}",
-		"minimac": "${minimac_ip}",
+		"toady":         "${toady_ip}",
+		"minimac":       "${minimac_ip}",
+		// the HAOS VM's Tailscale add-on (nixos/lib/haos-vm.nix)
+		"homeassistant": "${homeassistant_ip}",
 	},
 
 	"tagOwners": {
@@ -327,6 +329,12 @@
 			"src": ["toady"],
 			"dst": ["minimac"],
 			"ip":  ["tcp:22", "tcp:3773"],
+		},
+		{
+			// minimac reaches Home Assistant: its UI and the add-on's HTTPS proxy
+			"src": ["minimac"],
+			"dst": ["homeassistant"],
+			"ip":  ["tcp:8123", "tcp:443"],
 		},
 		{
 			// the MX hosts forward SMTP to Stalwart, and nothing else
