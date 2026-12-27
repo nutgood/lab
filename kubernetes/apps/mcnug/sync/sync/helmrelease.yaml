@@ -35,7 +35,7 @@ spec:
   values:
     image:
       repository: ghcr.io/nutgood/sync
-      digest: sha256:12af1ea5f111b34b408608c2c100aa73b4d0763404222e9a62ed90281cccebfc
+      digest: sha256:7a31952a9b6529bb0e96e3be41651b8b1d3674355972e523c9dd4c035e9ff361
     publicUrl: https://sync.${MAIL_DOMAIN_2}
     web:
       enabled: true
@@ -43,7 +43,7 @@ spec:
       replicas: 2
       image:
         repository: ghcr.io/nutgood/drive
-        digest: sha256:8bcc2a56338e8aefbd4b1782d80e9026f0cc6732f7da4c293f119941c59f7e61
+        digest: sha256:854e3727436890542545cde617b234ab5f5a0a2abe436347cd25663624100402
     # offers shared-refs/1; each library still needs its owner's approval
     spaces:
       sharedReferences: grants
