@@ -1,4 +1,4 @@
-# Daily restic backup of the encrypted objects to FUTO Backups (see
+# Daily restic backup of the objects to FUTO Backups (see
 # cliproxyapi/cliproxyapi/replicationsource.yaml). The database refers to these
 # files: restore it (WAL archive, objectstore.yaml) to the time this backup
 # started, together with this copy, never one of the two alone.

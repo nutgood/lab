@@ -1,4 +1,4 @@
-# Sync API + admin console (one writer, encrypted objects on NFS), Drive's
+# Sync API + admin console (one writer, objects on NFS), Drive's
 # static web app (two stateless pods) and their Postgres 19 (three instances on
 # ceph-block, one synchronous standby). Public hosts are in httproute.yaml, the
 # tailnet-only admin host in ingress.yaml. Sign-in is pocket-id only
@@ -44,9 +44,15 @@ spec:
       image:
         repository: ghcr.io/nutgood/drive
         digest: sha256:854e3727436890542545cde617b234ab5f5a0a2abe436347cd25663624100402
-    # offers shared-refs/1; each library still needs its owner's approval
     spaces:
+      # offers shared-refs/1; each library still needs its owner's approval
       sharedReferences: grants
+      # Drive can also create server-readable (unencrypted) spaces, in the same
+      # store as the encrypted ones; homes stay encrypted, and a new device
+      # still needs the primary key to reach a readable one
+      allowPlaintext: true
+      home: e2ee
+      plaintextLogin: false
     # both proxies set X-Forwarded-For to the client alone, and networkPolicy
     # lets nothing else reach the pods
     trustProxy: true

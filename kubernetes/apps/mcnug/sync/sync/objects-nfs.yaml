@@ -1,5 +1,5 @@
-# objects: the end-to-end encrypted files, upload staging and the host's marker
-# and lock, on the nuggets NFS share (10.5.0.5:/nuggets/sync, see
+# objects: encrypted files and readable spaces' files, upload staging and the
+# host's marker and lock, on the nuggets NFS share (10.5.0.5:/nuggets/sync, see
 # csi-driver-nfs/helmrelease.yaml). The chart runs everything as 10001 and the
 # server wants a private directory, so unlike the other apps' it's 10001's,
 # mode 0700: the job below creates it as 10001. Everything that mounts it still
