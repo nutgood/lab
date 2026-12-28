@@ -236,10 +236,18 @@ The API is at `https://sync.${MAIL_DOMAIN_2}`, Drive at
   console.
 - **Storage:** metadata is in Postgres 19 (`sync-db`, 3 x 100Gi on ceph-block,
   one synchronous standby), the encrypted files are in `/nuggets/sync` on the NAS.
-  Accounts default to a 1TiB quota.
-- **Backups:** WAL and daily base backups go to versitygw (`cnpg-sync`), the
-  files to FUTO Backups at 04:00 UTC. Restore both, with the database at the
-  time the file backup started. Users keep their own recovery key.
+  Server-readable (unencrypted) spaces are plain files in `/nuggets/sync-shared`
+  ([`pools.toml`](kubernetes/apps/mcnug/sync/sync/pools.toml)). Accounts default
+  to a 1TiB quota.
+- **Shared folder:** `/nuggets/sync-shared/files` can be one space shared with
+  every Drive user. The owner creates an empty server-readable space, an admin
+  offers it the "Shared" source under **Sync Admin → Users → Space storage →
+  Import a folder**, and the owner approves the import in Drive (**External
+  files**) and turns on **Everyone on this server**.
+- **Backups:** WAL and daily base backups go to versitygw (`cnpg-sync`), both
+  NFS directories to FUTO Backups at 04:00 UTC. Restore all three together, with
+  the database at the time the file backups started. Users keep their own
+  recovery key.
 - **One API pod** writes the files. If its node dies, make sure the node is off
   before force-deleting the pod.
 

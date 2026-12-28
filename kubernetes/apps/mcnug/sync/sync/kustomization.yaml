@@ -10,6 +10,7 @@ resources:
   # the database backups
   - versitygw-cnpg.sops.yaml
   - objects-nfs.yaml
+  - shared-nfs.yaml
   - objectstore.yaml
   - scheduledbackup.yaml
   - gitrepository.yaml
@@ -17,3 +18,11 @@ resources:
   - httproute.yaml
   - ingress.yaml
   - replicationsource.yaml
+  - replicationsource-shared.yaml
+# pools.toml holds no secret; the chart only reads it from a Secret. A fixed
+# name, so restart the API after changing it.
+secretGenerator:
+  - name: sync-pools
+    files: [pools.toml]
+    options:
+      disableNameSuffixHash: true
