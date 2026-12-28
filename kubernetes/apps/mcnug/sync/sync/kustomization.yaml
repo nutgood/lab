@@ -23,6 +23,7 @@ resources:
 # name, so restart the API after changing it.
 secretGenerator:
   - name: sync-pools
+    namespace: sync
     files: [pools.toml]
     options:
       disableNameSuffixHash: true
