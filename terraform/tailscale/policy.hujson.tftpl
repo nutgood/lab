@@ -12,6 +12,7 @@
 	"hosts": {
 		"toady":         "${toady_ip}",
 		"minimac":       "${minimac_ip}",
+		"froggy":        "${froggy_ip}",
 		// the HAOS VM's Tailscale add-on (nixos/lib/haos-vm.nix)
 		"homeassistant": "${homeassistant_ip}",
 	},
@@ -296,7 +297,8 @@
 			"ip":  ["*"],
 		},
 		{
-			"src": ["tag:k8s", "tag:omlx-client"],
+			// oMLX on giantmac; toady and froggy for opencode (nixos/lib/agents)
+			"src": ["tag:k8s", "tag:omlx-client", "toady", "froggy"],
 			"dst": ["tag:omlx"],
 			"ip":  ["8000"],
 		},
