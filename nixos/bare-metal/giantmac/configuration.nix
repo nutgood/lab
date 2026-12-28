@@ -16,8 +16,11 @@
     ./homebrew.nix
     ../../lib/agents
   ];
-  # claude installs itself to ~/.local; codex is a Homebrew cask
+  # claude installs itself to ~/.local, opencode to ~/.opencode; codex is a
+  # Homebrew cask
   lab.agents.installCli = false;
+  # oMLX runs here
+  lab.agents.omlxUrl = "http://127.0.0.1:8000/v1";
 
   nixpkgs.hostPlatform = "aarch64-darwin";
   networking.hostName = "giantmac";

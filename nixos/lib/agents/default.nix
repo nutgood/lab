@@ -1,7 +1,9 @@
-# Claude Code and Codex for leca on the T3 hosts (NixOS and nix-darwin), set up
+# Claude Code, Codex and OpenCode for leca on the T3 hosts (NixOS and
+# nix-darwin), set up
 # from this repo:
 #   - instructions.md is CLAUDE.md (managed) and AGENTS.md for every home
-#   - claude-settings.nix and codex-config.nix are the system-wide settings
+#   - claude-settings.nix, codex-config.nix and opencode-config.nix are the
+#     system-wide settings; opencode only ever uses nemochunk on oMLX (giantmac)
 #   - each subscription in `accounts` gets its own home, ~/.claude-<account>
 #     and ~/.codex-<account>, which a T3 provider instance points at. Only the
 #     login lives there: sessions, memory, plans, skills and history are links
@@ -27,6 +29,8 @@ let
   };
   # Claude Code's managed (highest-precedence) files
   claudeManaged = if isDarwin then "/Library/Application Support/ClaudeCode" else "/etc/claude-code";
+  # OpenCode's managed (highest-precedence) config directory
+  opencodeManaged = if isDarwin then "/Library/Application Support/opencode" else "/etc/opencode";
   ph = config.sops.placeholder;
   quokka =
     if cfg.quokka then
@@ -126,7 +130,13 @@ in
     installCli = lib.mkOption {
       type = lib.types.bool;
       default = true;
-      description = "Install claude-code and codex from nixos-unstable.";
+      description = "Install claude-code, codex and opencode from nixos-unstable.";
+    };
+    omlxUrl = lib.mkOption {
+      type = lib.types.str;
+      # giantmac over the tailnet (MagicDNS); the grant is in terraform/tailscale
+      default = "http://giantmac:8000/v1";
+      description = "oMLX's OpenAI-compatible endpoint, for opencode.";
     };
   };
 
@@ -134,12 +144,16 @@ in
     environment.systemPackages = lib.optionals cfg.installCli [
       unstable.claude-code
       unstable.codex
+      unstable.opencode
     ];
 
     sops.secrets =
       lib.genAttrs
         (
-          [ "work_domain" ]
+          [
+            "work_domain"
+            "omlx_api_key"
+          ]
           ++ lib.optionals cfg.quokka [
             "claude_base_url"
             "claude_auth_token"
@@ -173,6 +187,14 @@ in
           }
         );
         "codex-AGENTS.md" = forLeca "/etc/codex/AGENTS.md" instructions;
+        "opencode.json" = forLeca "${opencodeManaged}/opencode.json" (
+          builtins.toJSON (
+            import ./opencode-config.nix {
+              baseUrl = cfg.omlxUrl;
+              apiKey = ph.omlx_api_key;
+            }
+          )
+        );
       };
 
     system.activationScripts = lib.mkIf shared (
