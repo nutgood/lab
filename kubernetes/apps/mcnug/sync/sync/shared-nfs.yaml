@@ -1,0 +1,94 @@
+# shared: the folder Drive shares with everyone, on the nuggets NFS share
+# (10.5.0.5:/nuggets/sync-shared), mounted in the API at /pools/shared (see
+# pools.toml):
+#   managed/  the private pool: Sync's managed copy, history and publication
+#             journal. 10001's, mode 0700.
+#   files/    the shared files, as plain files, imported into one
+#             server-readable space. 10001:988, mode 2770, so other apps in
+#             group 988 can use them too.
+# Both are on one mount, so Sync stages edits in managed/ and renames them into
+# files/; the source needs no prepare-native-source. The job below creates the
+# directories as 10001; an existing one is only checked.
+# RWX so volsync can read it (replicationsource.yaml); the API is the one
+# writer.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: sync-shared
+spec:
+  capacity:
+    storage: 10Ti # informational: NFS has no quota here
+  accessModes: [ReadWriteMany]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  mountOptions: [nfsvers=4.1, hard, noatime, nconnect=4]
+  csi:
+    driver: nfs.csi.k8s.io
+    volumeHandle: 10.5.0.5#nuggets#sync-shared
+    volumeAttributes:
+      server: 10.5.0.5
+      share: /nuggets/sync-shared
+  claimRef:
+    namespace: sync
+    name: sync-shared
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: sync-shared
+  namespace: sync
+spec:
+  accessModes: [ReadWriteMany]
+  storageClassName: ""
+  volumeName: sync-shared
+  resources:
+    requests:
+      storage: 10Ti
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: sync-shared-dirs
+  namespace: sync
+spec:
+  backoffLimit: 10
+  template:
+    spec:
+      restartPolicy: OnFailure
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        supplementalGroups: [988]
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: mkdir
+          image: valkey/valkey:9.2.2-alpine
+          command:
+            - sh
+            - -ec
+            - |
+              d=/nuggets/sync-shared
+              mk() { [ -e "$1" ] || { mkdir -m "$2" "$1"; chgrp "$3" "$1"; chmod "$2" "$1"; }; }
+              mk "$d" 0750 988
+              mk "$d/managed" 0700 10001
+              mk "$d/files" 2770 988
+              [ "$(stat -c '%u %g %a' "$d")" = "10001 988 750" ]
+              [ "$(stat -c '%u %a' "$d/managed")" = "10001 700" ]
+              [ "$(stat -c '%u %g %a' "$d/files")" = "10001 988 2770" ]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - { name: nuggets, mountPath: /nuggets }
+      volumes:
+        - name: nuggets
+          csi:
+            driver: nfs.csi.k8s.io
+            volumeAttributes:
+              server: 10.5.0.5
+              share: /nuggets
+              mountOptions: nfsvers=4.1,hard,noatime,nconnect=4

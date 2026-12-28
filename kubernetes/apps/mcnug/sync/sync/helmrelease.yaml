@@ -35,7 +35,7 @@ spec:
   values:
     image:
       repository: ghcr.io/nutgood/sync
-      digest: sha256:7a31952a9b6529bb0e96e3be41651b8b1d3674355972e523c9dd4c035e9ff361
+      digest: sha256:a2bf90c85e2cbefd6ac722005c53a00c97171d86c120ed9a2904d3b5b3b4202e
     publicUrl: https://sync.${MAIL_DOMAIN_2}
     web:
       enabled: true
@@ -43,16 +43,21 @@ spec:
       replicas: 2
       image:
         repository: ghcr.io/nutgood/drive
-        digest: sha256:854e3727436890542545cde617b234ab5f5a0a2abe436347cd25663624100402
+        digest: sha256:140fff996a05422db09ecc7e74a23026a2ed624db3cd467abff50eb0a7e3607e
     spaces:
       # offers shared-refs/1; each library still needs its owner's approval
       sharedReferences: grants
-      # Drive can also create server-readable (unencrypted) spaces, in the same
-      # store as the encrypted ones; homes stay encrypted, and a new device
-      # still needs the primary key to reach a readable one
+      # Drive can also create server-readable (unencrypted) spaces, as plain
+      # files on the shared pool (pools.toml, shared-nfs.yaml); homes stay
+      # encrypted, and a new device still needs the primary key to reach a
+      # readable one
       allowPlaintext: true
       home: e2ee
       plaintextLogin: false
+      existingSecret: sync-pools
+      mounts:
+        - name: shared
+          claim: sync-shared
     # both proxies set X-Forwarded-For to the client alone, and networkPolicy
     # lets nothing else reach the pods
     trustProxy: true

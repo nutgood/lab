@@ -1,0 +1,20 @@
+# Sync's storage pools (FSYNC_STORAGE_FILE), in the sync-pools Secret; paths
+# are inside the API (shared-nfs.yaml). No credentials: the pool is a mount.
+# Never rename a pool or source, or point one at a different directory.
+# Restart the API after a change: the Secret has a fixed name.
+
+# New server-readable spaces go to the shared pool as plain files. Encrypted
+# spaces, and every existing space, stay where they are.
+[defaults]
+plaintext = { pool = "nas", layout = "native" }
+
+[pools.nas]
+driver = "filesystem"
+mount = "nfs"
+root = "/pools/shared/managed"
+
+# Offered to a space in Sync Admin. On the pool's mount, so no `mount` here.
+[sources.shared]
+name = "Shared"
+pool = "nas"
+root = "/pools/shared/files"
