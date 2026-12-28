@@ -1,0 +1,17 @@
+# oMLX on giantmac, reached through a tailscale egress proxy (its device is
+# tag:k8s, which the tailnet policy lets reach tag:omlx on 8000). The Pi calls
+# http://omlx.pi-roam.svc:8000/v1 (policy/models.json).
+apiVersion: v1
+kind: Service
+metadata:
+  name: omlx
+  namespace: pi-roam
+  annotations:
+    tailscale.com/tailnet-fqdn: "giantmac.${TAILNET}"
+spec:
+  type: ExternalName
+  externalName: placeholder # the operator points it at the egress proxy
+  ports:
+    - name: http
+      port: 8000
+      protocol: TCP

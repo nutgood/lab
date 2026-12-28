@@ -1,9 +1,18 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
+  - omlx.sops.yaml
+  - omlx-egress.yaml
   - pvc.yaml
   - deployment.yaml
   - service.yaml
   - ingress.yaml
   - netpol.yaml
   - replicationsource.yaml
+configMapGenerator:
+  # device policy files, mounted read-only into /etc/pi (root's, as Pi requires)
+  - name: pi-roam-policy
+    namespace: pi-roam
+    files:
+      - policy/models.json
+      - policy/pi.json

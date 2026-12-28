@@ -1,0 +1,15 @@
+// Device policy (/etc/pi/pi.json): new sessions start on oMLX's nemochunk.
+// Pushed when this value changes; a change made in the app stands until then.
+{
+  "kinds": {
+    "pi.sessions.defaults": {
+      "value": {
+        "model": {
+          "provider": { "thing": "pi.providers.compatible:omlx" },
+          "model": "nemochunk",
+          "thinking": "medium"
+        }
+      }
+    }
+  }
+}
