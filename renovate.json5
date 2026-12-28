@@ -30,6 +30,14 @@
   flux: {managerFilePatterns: ['/^kubernetes/.+\\.ya?ml$/']},
   kubernetes: {managerFilePatterns: ['/^kubernetes/.+\\.ya?ml$/']},
 
+  // Pi Roam's stable channel (images/pi-roam): the manifest names one build
+  customDatasources: {
+    'pi-roam': {
+      defaultRegistryUrlTemplate: 'https://dl.earendil.com/pi-roam/stable/manifest.json',
+      transformTemplates: ['{"releases": [{"version": build}]}'],
+    },
+  },
+
   customManagers: [
     {
       customType: 'regex',
@@ -72,6 +80,15 @@
     },
     {
       customType: 'regex',
+      description: 'the Pi Roam build: the image installs it and the deployment pulls the image tagged with it',
+      managerFilePatterns: ['/^images/pi-roam/Dockerfile$/', '/^kubernetes/apps/mcnug/pi-roam/.+\\.yaml$/'],
+      matchStrings: ['ARG PI_ROAM_BUILD=(?<currentValue>\\d{12})', 'ghcr\\.io/nutgood/lab-pi-roam:(?<currentValue>\\d{12})'],
+      depNameTemplate: 'pi-roam',
+      datasourceTemplate: 'custom.pi-roam',
+      versioningTemplate: 'loose',
+    },
+    {
+      customType: 'regex',
       description: 'CNPG cluster images',
       managerFilePatterns: ['/^kubernetes/.+\\.ya?ml$/'],
       matchStrings: ['imageName: (?<depName>[^:\\s]+):(?<currentValue>\\S+)'],
@@ -99,6 +116,12 @@
     {
       description: 'the API, Drive and chart commit move together by hand (kubernetes/apps/mcnug/sync)',
       matchPackageNames: ['ghcr.io/nutgood/sync', 'ghcr.io/nutgood/drive', 'https://github.com/nutgood/sync'],
+      enabled: false,
+    },
+    {
+      description: 'built here with the Pi Roam build as its tag; the pi-roam custom manager bumps it',
+      matchDatasources: ['docker'],
+      matchPackageNames: ['ghcr.io/nutgood/lab-pi-roam'],
       enabled: false,
     },
     {

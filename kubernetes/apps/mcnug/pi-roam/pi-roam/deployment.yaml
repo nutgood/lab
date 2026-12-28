@@ -1,0 +1,68 @@
+# Pi Roam (images/pi-roam): leca's Pi at https://pi.<tailnet>.ts.net
+# (ingress.yaml). It runs in the foreground (the pod restarts it) on every
+# interface, admitting only that host name, which the tailscale proxy passes
+# in Host. Its agents get a shell in this container as user pi.
+#
+# The first start logs an owner link at the tailnet address (once, for 10
+# minutes). For another: kubectl -n pi-roam exec deploy/pi-roam -- pi-roam
+# --host 0.0.0.0 --public-host pi.<tailnet>.ts.net
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pi-roam
+  namespace: pi-roam
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate # RWO volume
+  selector:
+    matchLabels:
+      app: pi-roam
+  template:
+    metadata:
+      labels:
+        app: pi-roam
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: pi-roam
+          # tag: the Pi Roam build, PI_ROAM_BUILD in images/pi-roam/Dockerfile
+          image: ghcr.io/nutgood/lab-pi-roam:202612251826
+          imagePullPolicy: Always
+          args: [server, --host, 0.0.0.0, --public-host, "pi.${TAILNET}"]
+          ports:
+            - name: http
+              containerPort: 8799
+          # TCP only: an HTTP probe's Host isn't one the Pi admits
+          readinessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 60
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 250m
+              memory: 1Gi
+            limits:
+              memory: 8Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - { name: home, mountPath: /home/pi }
+      volumes:
+        - name: home
+          persistentVolumeClaim:
+            claimName: pi-roam-home

@@ -1,0 +1,32 @@
+# Daily restic backup of pi-roam-home to FUTO Backups. The
+# volsync-futo-backups operator creates the pi-roam-restic Secret and its
+# repository (mcnug_pi-roam_pi-roam-restic).
+apiVersion: volsync.backube/v1alpha1
+kind: ReplicationSource
+metadata:
+  name: pi-roam-home
+  namespace: pi-roam
+  annotations:
+    backups.futo.tech/enabled: "true"
+spec:
+  sourcePVC: pi-roam-home
+  trigger:
+    schedule: "0 3 * * *"
+  restic:
+    repository: pi-roam-restic
+    copyMethod: Snapshot
+    volumeSnapshotClassName: ceph-block
+    pruneIntervalDays: 7
+    retain:
+      daily: 7
+      weekly: 4
+      monthly: 3
+    # same identity as the app, so the unprivileged mover can read the volume
+    # and passes the namespace's restricted pod security
+    moverSecurityContext:
+      runAsNonRoot: true
+      runAsUser: 1000
+      runAsGroup: 1000
+      fsGroup: 1000
+      seccompProfile:
+        type: RuntimeDefault

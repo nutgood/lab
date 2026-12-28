@@ -1,0 +1,20 @@
+# https://pi.<tailnet>.ts.net via the tailscale operator (cert from Let's
+# Encrypt). Its own tag, so the tailnet policy grants it to admins only: the
+# Pi's agents have a shell on this pod.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: pi-roam
+  namespace: pi-roam
+  annotations:
+    tailscale.com/tags: tag:pi-roam
+spec:
+  ingressClassName: tailscale
+  defaultBackend:
+    service:
+      name: pi-roam
+      port:
+        name: http
+  tls:
+    - hosts:
+        - pi

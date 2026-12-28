@@ -60,6 +60,8 @@
 		"tag:monitoring":             ["tag:k8s-operator"],
 		// Sync's admin console (kubernetes/apps/mcnug/sync)
 		"tag:sync-admin":             ["tag:k8s-operator"],
+		// Pi Roam (kubernetes/apps/mcnug/pi-roam): its agents have a shell
+		"tag:pi-roam":                ["tag:k8s-operator"],
 		"tag:shitos":                 ["tag:k8s-operator"],
 		"tag:pve":                    ["autogroup:admin"],
 		"tag:dns-profile-my-devices": ["autogroup:admin"],
@@ -312,6 +314,12 @@
 			// Sync's admin console, for admins only
 			"src": ["autogroup:admin"],
 			"dst": ["tag:sync-admin"],
+			"ip":  ["tcp:443"],
+		},
+		{
+			// Pi Roam, for admins only
+			"src": ["autogroup:admin"],
+			"dst": ["tag:pi-roam"],
 			"ip":  ["tcp:443"],
 		},
 		{

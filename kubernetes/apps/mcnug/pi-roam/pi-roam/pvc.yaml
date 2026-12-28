@@ -1,0 +1,13 @@
+# The pi user's home: the Pi's config (~/.config/pi), data, sign-ins and log
+# (~/.local), and whatever its agents check out and build.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pi-roam-home
+  namespace: pi-roam
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: ceph-block
+  resources:
+    requests:
+      storage: 30Gi
