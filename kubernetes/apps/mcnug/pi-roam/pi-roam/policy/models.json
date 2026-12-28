@@ -1,0 +1,23 @@
+// Device policy (/etc/pi/models.json): oMLX on giantmac, the Pi's primary
+// provider, with the same model as opencode (nixos/lib/agents). The key is
+// mounted from the pi-roam-omlx secret and read per request, never stored.
+{
+  "providers": {
+    "omlx": {
+      "baseUrl": "http://omlx.pi-roam.svc:8000/v1",
+      "api": "openai-completions",
+      "apiKey": "!cat /run/secrets/omlx/api-key",
+      "models": [
+        {
+          "id": "nemochunk",
+          "name": "nemochunk",
+          // it always thinks first (reasoning_content), whatever it is asked
+          "reasoning": true,
+          "input": ["text", "image"],
+          "contextWindow": 1048576,
+          "maxTokens": 32768
+        }
+      ]
+    }
+  }
+}

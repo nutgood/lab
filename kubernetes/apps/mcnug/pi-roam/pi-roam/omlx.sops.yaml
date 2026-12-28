@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: pi-roam-omlx
+    namespace: pi-roam
+stringData:
+    api-key: ENC[AES256_GCM,data:KHKyDf1n37yx3Eeky/y2im0LPPeG1ZC8XiIgTk9IRwE=,iv:e/fhWePSzAW9lLB8XE9EZXXQ8nvDW3qazUMT+ZnXhX0=,tag:Z+wOUnuAqyHWNPPl33oRdg==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBnTjh2RHZZTFF5RjMvWFZa
+            NEh6dVVyRy9FYm9zQlQxbnpPZ3UvOERUZXlZCm5PWG9scHN2OW1iVUpjRnNOaWg5
+            VHQ4UkhicDVGUFMxVVhLVXV5dDdsTVEKLS0tIHpZMm5qcDkyNyt5UjlFaExoTERw
+            a29FMGhHV3FPSWxwTk9HMU5PdVdDYXMKwZbCm0J0B+MnrEk4XxNPOQL7PeSA5twH
+            qEEoNNYuzmqECG2QLErnY/YWY7+sufsdHMaobK5AI9kMjf2ZYMuKbg==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1escq6npv53nh8rgdt74dqa4s8nn6d0jed87y0lpapea5hr88dc9qds24hx
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBjZVhoUklGWGtNbVBoNzRy
+            TXFQNXNrdGdRd09admZvbFNwNzJyNWZpWmtVCkNxV1VkcHdPM1pDQ0RUZnB2cHRP
+            L055WWMvV3N2ekVwRmpvaERSaENlbTAKLS0tIHBHVUNHNERod2RzVHJJNlhWQmFi
+            cXhuTjVER043Zkxmcng2L2RMREJFbHMKaqUOgdOzACb3fJi8QCyZw10EtKbZWVmT
+            7pxpIeuERVhCiuT6iTZfX2hJZb7Xwrv6YF+d1oM/+cs5iZ85cN3f3w==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1k8ezk76uugjmtetagdzx0x54nda0fllr8jcplmh9lutn9m2ec52qujx5hs
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-28T15:09:15Z"
+    mac: ENC[AES256_GCM,data:3INqfQCgzJnC72eB1/QYAZh9me7CyvSJfpfswTScE9Oa8aoNaqxek4pNcwQPtf73oqUz1x8whyDLSZ+xpmKZbcAXSLjufKBhjhQ+oVDdr7LQVqTbAV1IfyFO+DV4aT+0ik8QUl8/XBZ4A8nADMcmnRjGrBIpLGEUtrg5OouVR5s=,iv:0hC+vbdPDyr125f5oHV3Xm25nOS4rXaSOr8ysaMXyho=,tag:7NM3cO/BStfCKmQwoxSzvQ==,type:str]
+    version: 3.13.3
