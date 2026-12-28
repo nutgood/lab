@@ -1,0 +1,19 @@
+# The Pi listens on every interface and trusts the proxy's TLS, so only the
+# tailscale proxy reaches it (probes come from the node, which Cilium allows).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: pi-roam
+  namespace: pi-roam
+spec:
+  podSelector:
+    matchLabels:
+      app: pi-roam
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: tailscale
+      ports:
+        - port: 8799

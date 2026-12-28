@@ -84,6 +84,7 @@ kubernetes/
   apps/mcnug/mail/          Stalwart (JMAP, pocket-id sign-in) + Bulwark webmail
   apps/mcnug/sync/          Sync API + admin and Drive (github.com/nutgood/sync)
   apps/mcnug/immich-pr/     throwaway immich instances for upstream PRs
+  apps/mcnug/pi-roam/       Pi Roam (image in images/pi-roam), on the tailnet for admins
 terraform/                  cloudflare DNS, tailnet policy, pocket-id clients
 images/                     container images built by .github/workflows
 scripts/                    install, secrets check, renovate-nix

@@ -16,6 +16,7 @@ resources:
   - mail
   - monitoring
   - paperless
+  - pi-roam
   - pocket-id
   - sync
   - tailscale
