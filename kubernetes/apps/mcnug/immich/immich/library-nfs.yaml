@@ -43,6 +43,10 @@ kind: Job
 metadata:
   name: immich-library-dir
   namespace: immich
+  annotations:
+    # recreated when its template changes (Renovate bumps the image): a Job's
+    # template is immutable, and a failed patch blocks all of apps
+    kustomize.toolkit.fluxcd.io/force: enabled
 spec:
   backoffLimit: 10
   template:
