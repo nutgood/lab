@@ -1,5 +1,6 @@
-# Claude Code managed settings: highest precedence, so every claude (and
-# T3's), in any home, gets them. `quokka` is null, or the sops placeholders for
+# Claude Code managed settings: every claude (and T3's), in any home, gets them,
+# unless its org pushes remote settings, which replace this file (default.nix
+# covers attribution for that case). `quokka` is null, or the sops placeholders for
 # the cliproxyapi URL and token to send claude there instead of a login.
 { quokka }:
 {

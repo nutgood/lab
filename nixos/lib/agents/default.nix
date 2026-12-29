@@ -93,6 +93,20 @@ let
       _agents_link ${dir}/AGENTS.md /etc/codex/AGENTS.md
     '';
 
+  # An org that pushes its own remote settings replaces the managed file
+  # entirely (no merge), so the no-attribution settings also go in each home's
+  # user settings, merged into whatever claude keeps there.
+  claudeUserSettings =
+    let
+      managed = import ./claude-settings.nix { quokka = null; };
+    in
+    pkgs.writeText "claude-user-settings.json" (
+      builtins.toJSON {
+        inherit (managed) attribution;
+        env = { inherit (managed.env) CLAUDE_CODE_SUPPRESS_SESSION_ATTRIBUTION; };
+      }
+    );
+
   # Idempotent, and never replaces a real file or directory with a link.
   homesScript = ''
     _agents_group=$(id -gn ${user})
@@ -109,11 +123,24 @@ let
         echo "agents: $1 is not a link, leaving it (move it into $2 to share it)" >&2
       fi
     }
+    _agents_claude_settings() {
+      [ -s "$1" ] || { echo '{}' >"$1" && chown ${user}:"$_agents_group" "$1" && chmod 0600 "$1"; }
+      if _agents_json=$(${lib.getExe pkgs.jq} -s '.[0] * .[1]' "$1" ${claudeUserSettings}); then
+        [ "$_agents_json" = "$(cat "$1")" ] || printf '%s\n' "$_agents_json" >"$1"
+      else
+        echo "agents: $1 is not valid JSON, leaving it" >&2
+      fi
+    }
     _agents_dir ${home}/.claude-shared
     _agents_dir ${home}/.codex-shared
   ''
   + lib.concatMapStrings (
-    a: linkHome "claude" claudeShared a + linkHome "codex" codexShared a
+    a:
+    linkHome "claude" claudeShared a
+    + ''
+      _agents_claude_settings ${home}/.claude-${a}/settings.json
+    ''
+    + linkHome "codex" codexShared a
   ) cfg.accounts;
 in
 {
