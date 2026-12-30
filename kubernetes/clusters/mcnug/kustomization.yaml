@@ -4,3 +4,5 @@ kind: Kustomization
 resources:
   - cluster-settings.sops.yaml
   - ks.yaml
+  - private-repo-key.sops.yaml
+  - private.yaml

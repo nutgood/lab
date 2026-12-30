@@ -18,6 +18,8 @@ Never commit, push, paste into an issue or PR, or print in output:
 - real public hostnames or domains: reference them as `${DOMAIN}` (or similar)
   through `kubernetes/clusters/mcnug/cluster-settings.sops.yaml`
 - personal data: names, emails, addresses, account IDs
+- anything about the workloads in the private repo
+  (`kubernetes/clusters/mcnug/private.yaml`): app names, namespaces, hostnames
 
 How secrets are handled here:
 

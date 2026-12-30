@@ -1,0 +1,38 @@
+# Workloads kept out of this public repo. Never name them here. The read-only
+# deploy key is in private-repo-key.sops.yaml.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: private
+  namespace: flux-system
+spec:
+  interval: 5m
+  url: ssh://git@github.com/nutgood/lab-private
+  ref:
+    branch: main
+  secretRef:
+    name: private-repo-key
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: private
+  namespace: flux-system
+spec:
+  dependsOn:
+    - name: rook-ceph-cluster
+    - name: operators
+  interval: 10m
+  path: ./apps
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: private
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
+  postBuild:
+    substituteFrom:
+      - kind: Secret
+        name: cluster-settings
