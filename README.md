@@ -1,12 +1,17 @@
 # lab
 
-Homelab v2, managed with GitOps; this repo is the single source of truth.
+Homelab v2, managed with GitOps; this repo is the source of truth for
+everything except the workloads in `lab-private`.
 
 - **NixOS** runs on every host, defined in [`nixos/`](nixos/). Installs use
   nixos-anywhere. After that, [comin](https://github.com/nlewo/comin) on each
   host pulls `main` and switches to its own configuration.
 - **Kubernetes** (k3s) runs the workloads and is reconciled by Flux from
   [`kubernetes/`](kubernetes/).
+- **Private workloads** live in `nutgood/lab-private`, a private repo that Flux
+  applies to the same cluster
+  ([`private.yaml`](kubernetes/clusters/mcnug/private.yaml)). They are never
+  named here.
 - **Cloud resources** (Cloudflare DNS, the tailnet policy, pocket-id clients)
   are Terraform in [`terraform/`](terraform/), planned on pull requests and
   applied from `main` by GitHub Actions, with state in Cloudflare R2 and every
@@ -77,8 +82,7 @@ nixos/
 kubernetes/
   clusters/mcnug/           Flux entrypoint: cluster-settings (DOMAIN etc.) + ordering
   clusters/mcnug/private.yaml
-                            second Flux source: a private repo, whose workloads
-                            are never named here
+                            second Flux source: nutgood/lab-private
   apps/mcnug/               workloads, one dir per namespace (may use ${DOMAIN})
   apps/mcnug/rook-ceph/     storage operator + Ceph cluster
   apps/mcnug/operators/     cnpg, cert-manager, envoy-gateway, multus, victoria-metrics,

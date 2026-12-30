@@ -3,6 +3,12 @@
 Homelab v2: NixOS hosts, a k3s cluster managed by Flux, and a Home Assistant OS
 VM. See [README.md](README.md) for the layout and bootstrap chain.
 
+Workloads that must stay private live in a second, private repo,
+`nutgood/lab-private` (usually cloned next to this one, at `../lab-private`).
+Flux applies its `apps/` to the same cluster through
+`kubernetes/clusters/mcnug/private.yaml`. Add private apps there, following its
+own `AGENTS.md`, and never here.
+
 ## THIS REPOSITORY IS PUBLIC. NEVER COMMIT OR PUSH A SECRET.
 
 Everything committed here is published to the internet and stays in git history
@@ -18,8 +24,8 @@ Never commit, push, paste into an issue or PR, or print in output:
 - real public hostnames or domains: reference them as `${DOMAIN}` (or similar)
   through `kubernetes/clusters/mcnug/cluster-settings.sops.yaml`
 - personal data: names, emails, addresses, account IDs
-- anything about the workloads in the private repo
-  (`kubernetes/clusters/mcnug/private.yaml`): app names, namespaces, hostnames
+- anything about the workloads in `lab-private`: app names, namespaces,
+  hostnames. Only the repo's existence is public.
 
 How secrets are handled here:
 
