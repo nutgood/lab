@@ -76,6 +76,9 @@ nixos/
   secrets/hosts/*.yaml      host SSH + age private keys (admin only)
 kubernetes/
   clusters/mcnug/           Flux entrypoint: cluster-settings (DOMAIN etc.) + ordering
+  clusters/mcnug/private.yaml
+                            second Flux source: a private repo, whose workloads
+                            are never named here
   apps/mcnug/               workloads, one dir per namespace (may use ${DOMAIN})
   apps/mcnug/rook-ceph/     storage operator + Ceph cluster
   apps/mcnug/operators/     cnpg, cert-manager, envoy-gateway, multus, victoria-metrics,
